@@ -1349,6 +1349,17 @@ class XuLy(BaseHTTPRequestHandler):
                 except ValueError as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
                 return self.gui(404, {"loi": "không có"})
+            if u.path == "/api/lich-tuan":            # 📅 lịch làm việc & checklist tuần trên màn hình chính (lưu du-lieu/lich_tuan.json)
+                p_lt = os.path.join(GOC, "du-lieu", "lich_tuan.json")
+                if d.get("luu") and isinstance(d.get("du_lieu"), dict):
+                    os.makedirs(os.path.dirname(p_lt), exist_ok=True)
+                    json.dump(d["du_lieu"], open(p_lt, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+                    return self.gui(200, {"ok": True})
+                try:
+                    dl_lt = json.load(open(p_lt, encoding="utf-8")) if os.path.exists(p_lt) else {}
+                except Exception:
+                    dl_lt = {}
+                return self.gui(200, {"ok": True, "du_lieu": dl_lt})
             if u.path.startswith("/api/pnc/"):       # 🔬 phiếu nghiên cứu bài học
                 import phieu_nghien_cuu as PNC
                 viec = u.path.rsplit("/", 1)[1]
