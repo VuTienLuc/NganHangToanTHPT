@@ -6,11 +6,65 @@ Luồng: chọn nhiều bài (mỗi bài một số câu) → prompt() cho AI (C
 Word K12Online chỉ đánh số câu — không có "Phần I" vì đề chỉ có một phần) hoặc nhập vào ngân hàng.
 Câu hỏi chỉ ở mức Nhận biết (N) và Thông hiểu (H); phương án nhiễu là các cách NHỚ SAI hay gặp (bẫy).
 """
-import re
+import os, re, json, time
 import kho_kien_thuc
-from nh_core import tai_id_map
+from nh_core import GOC, tai_id_map, ten_khong_dau
 
 DOI_TUONG_KT = 2600          # độ dài tối đa phần kiến thức tham khảo mỗi bài trong prompt
+TEP_MAU = os.path.join(GOC, "du-lieu", "otlt_mau.json")
+THU_MUC_PROMPT = os.path.join(GOC, "prompt-ai", "otlt")
+
+
+def ds_mau():
+    if not os.path.exists(TEP_MAU):
+        return []
+    try:
+        ds = json.load(open(TEP_MAU, encoding="utf-8"))
+        return ds if isinstance(ds, list) else []
+    except Exception:
+        return []
+
+
+def _ghi_mau(ds):
+    os.makedirs(os.path.dirname(TEP_MAU), exist_ok=True)
+    json.dump(ds, open(TEP_MAU, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
+def luu_mau(ten_mau, cfg, prompt_text=""):
+    ten_mau = (ten_mau or "").strip() or (cfg or {}).get("ten") or "Mẫu ôn lý thuyết"
+    cfg = dict(cfg or {})
+    if not prompt_text and cfg.get("bai"):
+        try:
+            prompt_text = prompt(cfg)
+        except Exception:
+            prompt_text = ""
+    ds = ds_mau()
+    mid = time.strftime("%Y%m%d_%H%M%S")
+    item = {
+        "id": mid,
+        "ten_mau": ten_mau,
+        "luu_luc": time.strftime("%d/%m/%Y %H:%M"),
+        "cfg": cfg,
+        "prompt": prompt_text,
+    }
+    # Nếu trùng tên mẫu thì cập nhật đè lên mẫu cũ, đẩy lên đầu danh sách
+    ds = [x for x in ds if x.get("ten_mau") != ten_mau]
+    ds.insert(0, item)
+    _ghi_mau(ds[:60])
+    tep_md = ""
+    if prompt_text:
+        os.makedirs(THU_MUC_PROMPT, exist_ok=True)
+        ten_f = f"{time.strftime('%Y-%m-%d')}_{ten_khong_dau(ten_mau, 60) or mid}.md"
+        p_md = os.path.join(THU_MUC_PROMPT, ten_f)
+        open(p_md, "w", encoding="utf-8").write(prompt_text)
+        tep_md = os.path.relpath(p_md, GOC)
+    return {"item": item, "ds": ds[:60], "tep_md": tep_md}
+
+
+def xoa_mau(mid):
+    ds = [x for x in ds_mau() if x.get("id") != mid]
+    _ghi_mau(ds)
+    return ds
 
 
 def chia_muc(n, ti_le_n):
@@ -52,6 +106,16 @@ def prompt(cfg):
     chung, dm, so_dm = de_ngoai._phan_chung([b for b, _ in ds])
     ghi = (cfg.get("ghi_chu") or "").strip()
     ten = (cfg.get("ten") or "").strip()
+    dot = (cfg.get("dot") or "").strip()
+    khac_dot = bool(cfg.get("khac_dot", True))
+    khoi_dot = ""
+    if dot or khac_dot:
+        nhan_dot = f"**{dot}**" if dot else "**đợt sinh đề mới**"
+        khoi_dot = (
+            "## Đợt sinh đề & yêu cầu tạo đề KHÁC các đợt trước\n"
+            f"- Đây là {nhan_dot} (sinh độc lập để học sinh luyện nhiều đợt khác nhau trên cùng ma trận).\n"
+            "- **BẮT BUỘC đổi mới toàn diện so với các đợt trước**: thay đổi cách đặt câu hỏi (luân phiên giữa hỏi công thức đúng, khẳng định **sai**, điền khuyết, nhận dạng, áp dụng 1 bước với số liệu mới), khai thác các góc kiến thức/tính chất/hệ quả khác nhau trong mỗi bài, đổi phương án nhiễu (bẫy) và vị trí đáp án đúng — KHÔNG lặp lại câu hỏi hay khuôn bài y hệt các đợt trước.\n"
+        )
     p = f"""# NHIỆM VỤ
 Bạn là giáo viên Toán THPT giỏi (chương trình GDPT 2018, sách Kết nối tri thức). Soạn **{tong} câu trắc nghiệm 4 phương án**
 để học sinh **ÔN THI HỌC KÌ PHẦN LÝ THUYẾT**{(' — ' + ten) if ten else ''}: câu hỏi **CHỈ kiểm tra công thức, định nghĩa, tính chất,
@@ -85,7 +149,7 @@ Bạn là giáo viên Toán THPT giỏi (chương trình GDPT 2018, sách Kết 
 ## Lời giải (để học sinh tự ôn)
 `\\loigiai{{…}}` gồm: dòng đầu nêu **công thức / định nghĩa / tính chất đúng**; sau đó dòng **“Bẫy:”** chỉ ngắn gọn vì sao từng phương án nhiễu sai
 (vd “A sai vì đảo tử – mẫu; B sai vì quên điều kiện $a\\ne 0$; …”). Mỗi ý một dòng, cuối dòng `\\\\`.
-{('## Yêu cầu thêm của giáo viên' + chr(10) + ghi + chr(10)) if ghi else ''}
+{khoi_dot}{('## Yêu cầu thêm của giáo viên' + chr(10) + ghi + chr(10)) if ghi else ''}
 ## Định dạng riêng của lần này
 - **Mọi câu** là `\\begin{{ex}}%[mã dạng có chữ mức] … \\choice{{…}}{{…}}{{…}}{{…}} \\loigiai{{…}} \\end{{ex}}` với **đúng một** `\\True`.
 - KHÔNG dùng `\\choiceTF` (Đúng/Sai), KHÔNG `\\shortans` (trả lời ngắn), KHÔNG tự luận.

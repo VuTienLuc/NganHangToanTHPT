@@ -1332,6 +1332,13 @@ class XuLy(BaseHTTPRequestHandler):
                 try:
                     if viec == "prompt":
                         return self.gui(200, {"ok": True, "noi_dung": OT.prompt(d.get("cfg") or {})})
+                    if viec == "mau-ds":
+                        return self.gui(200, {"ok": True, "ds": OT.ds_mau()})
+                    if viec == "mau-luu":
+                        r = OT.luu_mau(d.get("ten_mau") or "", d.get("cfg") or {}, d.get("prompt") or "")
+                        return self.gui(200, {"ok": True, **r})
+                    if viec == "mau-xoa":
+                        return self.gui(200, {"ok": True, "ds": OT.xoa_mau(d.get("id") or "")})
                     if viec == "ai":
                         OT.prompt(d.get("cfg") or {})                      # báo lỗi cấu hình ngay
                         if cong_viec.get("dang_chay"):
@@ -1549,6 +1556,49 @@ class XuLy(BaseHTTPRequestHandler):
                 so = nhap_cau.nhap(duong, thu=d.get("thu", True), in_ra=dong.append, ma_dang=(d.get("ma_dang") or None), ma_ra=ma_ra)
                 shutil.rmtree(thu_muc, ignore_errors=True)
                 return self.gui(200, {"ok": True, "so_cau": so, "nhat_ky": "\n".join(dong), "ma": ma_ra, "dang_cua": dang_cua_ma(ma_ra)})
+            if u.path == "/api/lich-su-nhap":
+                # Lịch sử các lượt nhập từ ai-nhap/da-nhap; chỉ đọc, không sửa kho.
+                thu = os.path.join(GOC, "ai-nhap", "da-nhap")
+                ra = []
+                for ten in sorted(os.listdir(thu), reverse=True) if os.path.isdir(thu) else []:
+                    if not ten.lower().endswith((".tex", ".txt", ".md")):
+                        continue
+                    p = os.path.join(thu, ten)
+                    try:
+                        van = open(p, encoding="utf-8", errors="replace").read()
+                        khoi = tach_khoi(van)
+                        ma = []
+                        for k in khoi:
+                            m = MA_CAU.search(k.split("\\n", 1)[0])
+                            if m: ma.append(m.group(1))
+                        ra.append({"ten": ten, "so": len(khoi), "ma": ma,
+                                   "kich_thuoc": os.path.getsize(p),
+                                   "sua": time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))})
+                    except OSError:
+                        continue
+                return self.gui(200, {"ok": True, "luot": ra})
+            if u.path == "/api/xoa-luot-nhap":
+                ten = os.path.basename(str(d.get("ten") or ""))
+                thu = os.path.join(GOC, "ai-nhap", "da-nhap")
+                p = os.path.join(thu, ten)
+                if not ten or not os.path.isfile(p) or os.path.commonpath([thu, p]) != thu:
+                    return self.gui(200, {"ok": False, "loi": "Không tìm thấy file lượt nhập."})
+                van = open(p, encoding="utf-8", errors="replace").read()
+                khoi = tach_khoi(van)
+                ma = []
+                for k in khoi:
+                    m = MA_CAU.search(k.split("\\n", 1)[0])
+                    if m: ma.append(m.group(1))
+                if not ma:
+                    return self.gui(200, {"ok": False, "loi": "File không có mã câu để xoá an toàn."})
+                # xoa() tạo bản sao trong du-lieu/da_xoa/ trước khi gỡ khỏi kho.
+                import cau_trung
+                log = []
+                cau_trung.xoa(ma, in_ra=log.append, nhan="xoa_luot_nhap", lap_lai=True)
+                cu = os.path.join(GOC, "_cu", "luot_nhap")
+                os.makedirs(cu, exist_ok=True)
+                shutil.move(p, os.path.join(cu, ten))
+                return self.gui(200, {"ok": True, "da_xoa": len(ma), "nhat_ky": "\\n".join(log), "file": ten})
             if u.path == "/api/lich-su":
                 p = os.path.join(GOC, "du-lieu", "lich_su_dung.json")
                 cu_dir = os.path.join(GOC, "du-lieu", "_cu")

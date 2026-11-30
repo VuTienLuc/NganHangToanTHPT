@@ -657,6 +657,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <button id="nut-nhap" title="Thêm câu từ file .tex / .txt / .json (đúng cấu trúc \\begin{ex}…, hoặc JSON các trường Nội dung, Lựa chọn, Đáp án, Lời giải) vào ngân hàng">Nhập câu hỏi</button>
     <input type="file" id="tep-nhap" accept=".tex,.txt,.md,.json" multiple hidden>
     <button id="nut-cap-nhat" title="Đọc lại cau-hoi/ sau khi thầy thêm/sửa câu">Cập nhật kho</button>
+    <button id="nut-lich-su-nhap" title="Xem các lượt câu đã nhập vào ngân hàng; có thể xoá an toàn một lượt và lưu bản sao">Lịch sử nhập câu</button>
     <button id="nut-sao-luu" title="Kiểm tra ngân hàng đã lên GitHub chưa; tạo file sao lưu khoá AI, bí mật thi trực tuyến, thư mục đề, toàn bộ kho; hướng dẫn cài sang máy mới (Mac / Windows)">💾 Sao lưu &amp; chuyển máy</button>
     <button id="nut-bang-ma" title="Tra cứu mã dạng %[..] theo lớp – chương – bài – dạng">Bảng mã dạng</button>
     <div class="nm-tieu">Làm sạch kho</div>
@@ -1005,15 +1006,28 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <div class="o" style="background:#f8fafc">Chọn <b>nhiều bài</b> (được chọn ở nhiều lớp) và số câu mỗi bài → <b>prompt</b> cho AI soạn trắc nghiệm 4 phương án
         <b>chỉ hỏi công thức, định nghĩa, tính chất</b> (mức Nhận biết – Thông hiểu), phương án nhiễu là các <b>cách nhớ sai hay gặp</b> (bẫy)
         → dán kết quả → xem, soát → <b>trộn nhiều mã đề</b>: PDF đề + lời giải từng mã, đáp án Excel, Word K12Online <b>chỉ đánh số câu</b> (không “Phần I”).</div>
+      <div class="o" style="background:#eff6ff;border-color:#bfdbfe">
+        <div class="hang" style="margin:0"><b>📂 Mẫu ma trận &amp; prompt đã lưu:</b>
+          <select id="ot-mau-ds" style="flex:1;min-width:220px"><option value="">— Chưa có mẫu đã lưu —</option></select>
+          <button id="ot-mau-mo" title="Nạp lại toàn bộ bài, số câu, tỉ lệ, ghi chú và câu prompt đã lưu">📂 Mở mẫu</button>
+          <button id="ot-mau-luu" class="chinh" title="Lưu ma trận hiện tại cùng câu prompt vào máy (dùng lại cho các đợt khác)">💾 Lưu ma trận &amp; prompt</button>
+          <button id="ot-mau-xoa" title="Xoá mẫu đang chọn khỏi danh sách">🗑</button>
+        </div>
+        <small id="ot-mau-tt" class="nho" style="display:block;margin-top:4px"></small>
+      </div>
       <div class="o"><h3>1. Bài đã chọn <small id="ot-tong" style="font-weight:400;color:#4f46e5"></small></h3>
         <div id="ot-chon"><span class="nho">Tích bài ở cột trái.</span></div>
         <div class="hang"><label>Số câu mặc định mỗi bài <input type="number" id="ot-so-md" min="1" max="60" value="10"></label>
           <label title="Phần còn lại là Thông hiểu">Nhận biết <input type="number" id="ot-ti-le" min="0" max="100" step="10" value="60"> % · còn lại Thông hiểu</label></div>
         <div class="hang"><label>Tên đề <input type="text" id="ot-ten" size="34" value="ÔN TẬP LÝ THUYẾT HỌC KÌ I"></label>
           <label class="hop" title="Gửi kèm kiến thức trọng tâm đã lưu của từng bài để AI bám sát"><input type="checkbox" id="ot-kt" checked> Kèm kiến thức đã lưu của bài</label></div>
+        <div class="hang"><label style="flex:1">Đợt sinh đề / Ghi chú khác đợt <input type="text" id="ot-dot" style="width:100%" placeholder="vd: Đợt 1 – lớp 11A1, Đợt 2 – đề dự phòng (đổi mới hoàn toàn so với Đợt 1)…"></label>
+          <label class="hop" title="Chèn chỉ thị bắt AI đổi mới cách hỏi, góc kiến thức, bẫy và đáp án khác hẳn các đợt trước"><input type="checkbox" id="ot-khac-dot" checked> Ghi chú sinh đề KHÁC các đợt trước</label></div>
         <div class="hang"><label style="flex:1">Yêu cầu thêm <input type="text" id="ot-ghi" style="width:100%" placeholder="vd: tập trung công thức lượng giác, thêm câu về điều kiện xác định…"></label></div></div>
       <div class="o" style="border-color:#ddd6fe;background:#faf5ff"><h3>2. Nhờ AI soạn</h3>
         <div class="hang"><button id="ot-p">📝 Tạo prompt</button><button id="ot-chep">📋 Chép prompt</button>
+          <button id="ot-luu-prompt" title="Lưu câu prompt và ma trận hiện tại để dùng lại cho các đợt sau">💾 Lưu mẫu prompt</button>
+          <button id="ot-tai-prompt" title="Tải file prompt (.md) về máy">⬇ Tải prompt (.md)</button>
           <button id="ot-api" title="Gọi AI bằng khoá API đã lưu (⚙ Khoá AI…)">⚡ Nhờ AI soạn luôn (API)</button><small class="nho">Chép prompt → dán vào ChatGPT / Gemini / Claude → chép khối mã trả về dán xuống ô dưới.</small></div>
         <textarea id="ot-pv" rows="7" hidden readonly style="width:100%;font:12px/1.4 ui-monospace,monospace"></textarea>
         <textarea id="ot-dan" rows="6" style="width:100%;font:12px/1.4 ui-monospace,monospace;margin-top:6px" placeholder="Dán kết quả AI ở đây (khối ```latex … ``` gồm các \begin{ex} … \end{ex})"></textarea>
@@ -1808,6 +1822,21 @@ async function moLichSu(){
   hopThoai("Lịch sử câu đã dùng",noi,nut);
 }
 $("#nut-lich-su").onclick=moLichSu;
+async function moLichSuNhap(){
+  const r=await api("/api/lich-su-nhap");
+  if(!r.ok){hopThoai("Lịch sử nhập câu",r.loi||"Không đọc được lịch sử.");return}
+  const ds=r.luot||[];
+  const noi=ds.length?ds.map((x,i)=>`${i+1}. ${x.ten} — ${x.so} câu — ${x.sua}`).join("\\n"):
+    "Chưa có lượt nhập nào trong ai-nhap/da-nhap.";
+  const nut=ds.map(x=>["🗑 Xoá "+x.ten,async()=>{
+    if(!confirm(`Xoá lượt ${x.ten} khỏi ngân hàng?\\n\\n${x.so} câu sẽ được lưu bản sao trong du-lieu/da_xoa và file nguồn chuyển vào _cu/luot_nhap.`))return;
+    const z=await api("/api/xoa-luot-nhap",{ten:x.ten});
+    alert(z.ok?`Đã xoá ${z.da_xoa} câu.\\n${z.nhat_ky||""}`:(z.loi||"Xoá thất bại."));
+    await tai(); moLichSuNhap();
+  }]);
+  hopThoai("Lịch sử nhập câu — các lượt đã nhập",noi,nut);
+}
+$("#nut-lich-su-nhap").onclick=moLichSuNhap;
 async function moSapXep(r){
   r=r||await api("/api/thu-muc-de",{viec:"xem"});
   const cay=r.cay.map(([p,n])=>{const sau=p.split("/").length-1;return "   ".repeat(sau)+"📁 "+p.split("/").pop()+`  (${n})`}).join("\n")||"(chưa có)";
@@ -1974,10 +2003,14 @@ $("#tron-chay").onclick=async()=>{
 };
 
 // ---------------- 📚 ÔN THI HỌC KÌ — LÝ THUYẾT: nhiều bài → prompt AI (công thức, định nghĩa, tính chất; bẫy) → đọc → trộn mã đề
-const OT={lop:10,bai:{},chon:[],cau:[]};       // chon: [{bai,ten,lop,so}]
+const OT={lop:10,bai:{},chon:[],cau:[],mau:[]};       // chon: [{bai,ten,lop,so}]
 try{const x=JSON.parse(localStorage.getItem("nh_ot")||"{}");OT.chon=x.chon||[];OT.lop=x.lop||10;
-  $("#ot-dan").value=x.dan||"";if(x.ten)$("#ot-ten").value=x.ten;if(x.ti_le!=null)$("#ot-ti-le").value=x.ti_le}catch(_){}
-function otLuu(){try{localStorage.setItem("nh_ot",JSON.stringify({chon:OT.chon,lop:OT.lop,dan:$("#ot-dan").value.slice(0,200000),ten:$("#ot-ten").value,ti_le:$("#ot-ti-le").value}))}catch(_){}}
+  $("#ot-dan").value=x.dan||"";if(x.ten)$("#ot-ten").value=x.ten;if(x.ti_le!=null)$("#ot-ti-le").value=x.ti_le;
+  if(x.dot!=null)$("#ot-dot").value=x.dot;if(x.khac_dot!=null)$("#ot-khac-dot").checked=!!x.khac_dot;
+  if(x.ghi!=null)$("#ot-ghi").value=x.ghi;if(x.kt!=null)$("#ot-kt").checked=!!x.kt}catch(_){}
+function otLuu(){try{localStorage.setItem("nh_ot",JSON.stringify({chon:OT.chon,lop:OT.lop,dan:$("#ot-dan").value.slice(0,200000),
+  ten:$("#ot-ten").value,ti_le:$("#ot-ti-le").value,dot:$("#ot-dot").value,khac_dot:$("#ot-khac-dot").checked,
+  ghi:$("#ot-ghi").value,kt:$("#ot-kt").checked}))}catch(_){}}
 async function otMoLop(l){OT.lop=l;otLuu();$("#ot-lop").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.l===l));
   if(!OT.bai[l]){$("#ot-ds").innerHTML="<p class='nho' style='padding:8px'>Đang tải…</p>";const r=await api("/api/pnc/bai",{lop:l});OT.bai[l]=r.bai||[]}
   otVeDs()}
@@ -1999,8 +2032,59 @@ function otVeChon(){otTong();
   $("#ot-chon").querySelectorAll("input").forEach(x=>x.oninput=()=>{OT.chon[+x.dataset.i].so=+x.value||0;$("#ot-pv").hidden=true;otLuu();otTong()});
   $("#ot-chon").querySelectorAll("button[data-x]").forEach(x=>x.onclick=()=>{OT.chon.splice(+x.dataset.x,1);otVeChon();otVeDs()});
   $("#ot-pv").hidden=true;otLuu()}
-function otCfg(){return {bai:OT.chon.map(x=>({bai:x.bai,so:+x.so||0})),ti_le_n:+$("#ot-ti-le").value,ten:$("#ot-ten").value.trim(),
-  ghi_chu:$("#ot-ghi").value.trim(),kem_kt:$("#ot-kt").checked}}
+function otCfg(){return {bai:OT.chon.map(x=>({bai:x.bai,so:+x.so||0,ten:x.ten,lop:x.lop})),ti_le_n:+$("#ot-ti-le").value,ten:$("#ot-ten").value.trim(),
+  dot:$("#ot-dot").value.trim(),khac_dot:$("#ot-khac-dot").checked,ghi_chu:$("#ot-ghi").value.trim(),kem_kt:$("#ot-kt").checked}}
+function otVeMau(ds){
+  OT.mau=ds||[];
+  const sel=$("#ot-mau-ds");
+  if(!OT.mau.length){sel.innerHTML=`<option value="">— Chưa có mẫu đã lưu —</option>`;return}
+  sel.innerHTML=OT.mau.map(m=>{
+    const bai=(m.cfg&&m.cfg.bai)||[], tong=bai.reduce((a,x)=>a+(+x.so||0),0);
+    const dot=m.cfg&&m.cfg.dot?` · ${m.cfg.dot}`:"";
+    return `<option value="${esc(m.id)}">${esc(m.ten_mau)} (${bai.length} bài, ${tong} câu${esc(dot)} · ${esc(m.luu_luc||"")})</option>`;
+  }).join("");
+}
+async function otTaiMau(){const r=await api("/api/otlt/mau-ds",{});if(r.ok)otVeMau(r.ds)}
+async function otLuuMau(){
+  if(!OT.chon.length){alert("Chọn ít nhất một bài trước khi lưu mẫu.");return}
+  const p=$("#ot-pv").hidden?await otPrompt():$("#ot-pv").value;
+  const goiY=($("#ot-ten").value.trim()||"Ôn lý thuyết")+($("#ot-dot").value.trim()?` — ${$("#ot-dot").value.trim()}`:"");
+  const tenMau=prompt("Đặt tên mẫu ma trận & prompt để dùng lại cho các đợt sau:",goiY);
+  if(!tenMau||!tenMau.trim()) return;
+  const r=await api("/api/otlt/mau-luu",{ten_mau:tenMau.trim(),cfg:otCfg(),prompt:p||""});
+  if(!r.ok){alert(r.loi||"Chưa lưu được.");return}
+  otVeMau(r.ds); $("#ot-mau-ds").value=r.item.id;
+  $("#ot-mau-tt").textContent=`✓ Đã lưu mẫu “${r.item.ten_mau}”`+(r.tep_md?` và file prompt ${r.tep_md}`:"");
+}
+$("#ot-mau-luu").onclick=otLuuMau;
+$("#ot-luu-prompt").onclick=otLuuMau;
+$("#ot-mau-mo").onclick=()=>{
+  const id=$("#ot-mau-ds").value, m=OT.mau.find(x=>x.id===id);
+  if(!m){alert("Chưa có mẫu nào để mở.");return}
+  const cfg=m.cfg||{};
+  OT.chon=(cfg.bai||[]).map(x=>({bai:x.bai,so:+x.so||10,lop:x.lop||OT.lop,ten:x.ten||x.bai}));
+  if(cfg.ten!=null)$("#ot-ten").value=cfg.ten;
+  if(cfg.ti_le_n!=null)$("#ot-ti-le").value=cfg.ti_le_n;
+  $("#ot-dot").value=cfg.dot||"";
+  $("#ot-khac-dot").checked=cfg.khac_dot!==false;
+  $("#ot-ghi").value=cfg.ghi_chu||"";
+  $("#ot-kt").checked=cfg.kem_kt!==false;
+  otVeChon(); otVeDs();
+  if(m.prompt){$("#ot-pv").value=m.prompt;$("#ot-pv").hidden=false}
+  $("#ot-mau-tt").textContent=`✓ Đã mở mẫu “${m.ten_mau}” — thầy có thể đổi ô “Đợt sinh đề” rồi bấm Tạo prompt để sinh đợt mới khác hẳn đợt cũ.`;
+};
+$("#ot-mau-xoa").onclick=async()=>{
+  const id=$("#ot-mau-ds").value, m=OT.mau.find(x=>x.id===id);
+  if(!m) return;
+  if(!confirm(`Xoá mẫu “${m.ten_mau}” khỏi danh sách?`)) return;
+  const r=await api("/api/otlt/mau-xoa",{id});
+  if(r.ok){otVeMau(r.ds);$("#ot-mau-tt").textContent=`Đã xoá mẫu “${m.ten_mau}”.`}
+};
+$("#ot-tai-prompt").onclick=async()=>{
+  const p=$("#ot-pv").hidden?await otPrompt():$("#ot-pv").value; if(!p)return;
+  const ten=(boDau(($("#ot-ten").value.trim()||"Prompt_on_ly_thuyet")+($("#ot-dot").value.trim()?"_"+$("#ot-dot").value.trim():"")).replace(/[^a-z0-9]+/gi,"_").replace(/^_|_$/g,"").slice(0,60)||"Prompt_on_ly_thuyet")+".md";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([p],{type:"text/markdown;charset=utf-8"}));a.download=ten;a.click();
+};
 async function otPrompt(){if(!OT.chon.length){alert("Chọn ít nhất một bài.");return null}
   const r=await api("/api/otlt/prompt",{cfg:otCfg()});if(!r.ok){alert(r.loi);return null}
   $("#ot-pv").value=r.noi_dung;$("#ot-pv").hidden=false;return r.noi_dung}
@@ -2049,12 +2133,14 @@ $("#ot-tron").onclick=()=>{if(!otSanSang())return;
   $("#tron-pdf").disabled=!DL.pdflatex;$("#tron-pdf").checked=!!DL.pdflatex;$("#tron-k12").checked=true;$("#tron-xao-pa").checked=true;
   $("#hop-ot").style.display="none";$("#hop-tron").style.display="flex"};
 $("#ot-tim").oninput=otVeDs;$("#ot-dan").oninput=otLuu;$("#ot-ten").oninput=otLuu;$("#ot-ti-le").oninput=()=>{$("#ot-pv").hidden=true;otLuu()};
+$("#ot-dot").oninput=()=>{$("#ot-pv").hidden=true;otLuu()};$("#ot-khac-dot").onchange=()=>{$("#ot-pv").hidden=true;otLuu()};
+$("#ot-ghi").oninput=()=>{$("#ot-pv").hidden=true;otLuu()};$("#ot-kt").onchange=()=>{$("#ot-pv").hidden=true;otLuu()};
 $("#ot-dong").onclick=()=>$("#hop-ot").style.display="none";
 $("#nut-ot-lt").onclick=async()=>{if(!DL)await tai();
   const lops=[...new Set(DL.dang.map(d=>d.lop))].sort((a,b)=>a-b);
   $("#ot-lop").innerHTML=lops.map(l=>`<button data-l="${l}">Lớp ${l}</button>`).join("");
   $("#ot-lop").querySelectorAll("button").forEach(b=>b.onclick=()=>otMoLop(+b.dataset.l));
-  $("#hop-ot").style.display="flex";otVeChon();otMoLop(lops.includes(OT.lop)?OT.lop:lops[0]);
+  $("#hop-ot").style.display="flex";otVeChon();otMoLop(lops.includes(OT.lop)?OT.lop:lops[0]);otTaiMau();
   if($("#ot-dan").value.trim()&&!OT.cau.length)otDoc()};
 
 // ---------------- ĐỀ TỪ NGUỒN NGOÀI (Word / PDF / ảnh) → prompt AI → dán kết quả → xem trước, hình TikZ → trộn đề
