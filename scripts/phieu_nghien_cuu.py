@@ -577,8 +577,8 @@ def _o_tln(mau, dap=None):
         + x + "};" for x in ch) + r"\par")
 
 
-def cau_latex(k, loai, so, mau, giai=False, nhan=None, hep=False, dong=0):
-    """Một câu (đã đảo nếu cần) → LaTeX in thường. giai: kèm đáp án + lời giải."""
+def cau_latex(k, loai, so, mau, giai=False, nhan=None, hep=False, dong=0, khung=True):
+    """Một câu (đã đảo nếu cần) → LaTeX in thường. giai: kèm đáp án + lời giải; khung=False: không đóng khung (cho bản 2 cột)."""
     p = _tach({"loai": loai, "noi_dung": k})
     da = dap_an(k, loai)
     t = [r"\par\medskip\noindent{\color{" + mau + r"}\bfseries " + (nhan or f"Câu {so}.") + r"}\ " + p["de"]]
@@ -596,9 +596,16 @@ def cau_latex(k, loai, so, mau, giai=False, nhan=None, hep=False, dong=0):
             dau_lg, ys, cuoi_lg = p["y_giai"]
             lg = (dau_lg.strip() + r"\par" if dau_lg.strip() else "") + "".join(
                 r"\par\noindent\textbf{" + "abcd"[i] + r")} " + chuan_vecto(y)[0].strip() for i, y in enumerate(ys)) + (r"\par " + cuoi_lg if cuoi_lg.strip() else "")
-        t.append(r"\par\noindent\begin{tcolorbox}[enhanced,breakable,colback=" + mau + r"!4,colframe=" + mau + r"!45,boxrule=0.5pt,arc=1.5mm,"
-                 r"left=2mm,right=2mm,top=1mm,bottom=1mm,title={\small\bfseries Lời giải}" + (r"\hfill{\small Đáp án: \textbf{" + thoat(da.replace('{,}', ',')) + "}}" if da else "") + ","
-                 r"coltitle=white,colbacktitle=" + mau + r"!80,fonttitle=\small]" + (lg or r"\textit{(chưa có lời giải)}") + r"\end{tcolorbox}")
+        da_txt = thoat(da.replace("{,}", ","))
+        if khung:
+            t.append(r"\par\noindent\begin{tcolorbox}[enhanced,breakable,colback=" + mau + r"!4,colframe=" + mau + r"!45,boxrule=0.5pt,arc=1.5mm,"
+                     r"left=2mm,right=2mm,top=1mm,bottom=1mm,title={\small\bfseries Lời giải}" + (r"\hfill{\small Đáp án: \textbf{" + da_txt + "}}" if da else "") + ","
+                     r"coltitle=white,colbacktitle=" + mau + r"!80,fonttitle=\small]" + (lg or r"\textit{(chưa có lời giải)}") + r"\end{tcolorbox}")
+        else:
+            t.append(r"\par\smallskip\noindent{\color{" + mau + r"}\bfseries Lời giải.}"
+                     + (r"\ {\small\color{black!75}(Đáp án: \textbf{" + da_txt + "})}" if da else "")
+                     + r"\par\nopagebreak{\setlength{\parindent}{0pt}" + (lg or r"\textit{(chưa có lời giải)}")
+                     + r"\par}\smallskip\noindent{\color{" + mau + r"!35}\rule{\linewidth}{0.4pt}}\par")
     return "\n".join(t)
 
 
@@ -620,9 +627,10 @@ TIEN_TO_TK = r"""
 \newcommand{\phanNC}[4]{\par\smallskip\noindent{\raggedright\color{#1}\bfseries #2\ PHẦN #3. #4\par}\nopagebreak\noindent{\color{#1}\rule{\linewidth}{0.6pt}}\par\nopagebreak}
 \newtcolorbox{vdMau}[2]{enhanced,breakable,colback=white,colframe=#1!70,boxrule=0.4pt,arc=1mm,left=1.5mm,right=1.5mm,top=0.8mm,bottom=0.8mm,
   title={\faSearch\ #2},fonttitle=\bfseries\small,coltitle=#1,colbacktitle=white,toptitle=0.3mm,bottomtitle=0mm,titlerule=0pt}
+\newcommand{\vdMuc}[2]{\par\smallskip\noindent{\raggedright\color{#1}\bfseries\faSearch\ #2\par}\nopagebreak\noindent{\color{#1}\rule{\linewidth}{0.55pt}}\par\nopagebreak}
 \newcommand{\apDung}[2]{\par\smallskip\noindent{\color{#1}\bfseries\small\faPencilSquareO\ ÁP DỤNG TƯƠNG TỰ}\ {\scriptsize\color{black!60}#2}\par\nopagebreak}
 \usepackage{multicol}\setlength{\columnsep}{0.5cm}\setlength{\columnseprule}{0.3pt}
-\AtBeginEnvironment{multicols}{\tikzset{every picture/.append style={scale=0.75,transform shape}}}
+\AtBeginEnvironment{multicols}{\tikzset{every picture/.append style={scale=0.75}}}
 \renewcommand{\immini}[3][]{{\tieudehinh #2}\par\nopagebreak{\centering #3\par}}
 """
 
@@ -758,8 +766,12 @@ def tao(cfg, in_ra=print, chi_tinh=False):
                 vd = (r"\begin{vdMau}{mauVD}{VÍ DỤ MINH HOẠ " + str(so_vd) + r" — " + thoat(ten_dang(g["dang"])) + "}\n"
                       + cau_latex(k_vd, l, 0, "mauVD", giai=True, nhan="Ví dụ.") + "\n\\end{vdMau}")
                 hs.append(vd); gv_.append(vd)
-                hs_tk.append(r"\begin{vdMau}{mauVD}{VÍ DỤ " + str(so_vd) + r" — " + thoat(ten_dang(g["dang"])) + "}\n"
-                             + cau_latex(k_vd, l, 0, "mauVD", giai=True, nhan="Ví dụ.", hep=hai_cot) + "\n\\end{vdMau}")
+                if hai_cot:
+                    hs_tk.append(r"\vdMuc{mauVD}{VÍ DỤ " + str(so_vd) + r" — " + thoat(ten_dang(g["dang"])) + "}\n"
+                                 + cau_latex(k_vd, l, 0, "mauVD", giai=True, nhan="Ví dụ.", hep=True, khung=False))
+                else:
+                    hs_tk.append(r"\begin{vdMau}{mauVD}{VÍ DỤ " + str(so_vd) + r" — " + thoat(ten_dang(g["dang"])) + "}\n"
+                                 + cau_latex(k_vd, l, 0, "mauVD", giai=True, nhan="Ví dụ.", hep=False) + "\n\\end{vdMau}")
                 if mi == 0:
                     tc_nhom.append({"loai": l, "so_vd": so_vd, "dang": ten_dang(g["dang"]), "vd": k_vd, "tt": []})
                 if not g["tt"]:
