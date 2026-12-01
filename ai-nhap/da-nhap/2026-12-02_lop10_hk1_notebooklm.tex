@@ -1,0 +1,580 @@
+% ============================================================================
+% BỔ SUNG NGÂN HÀNG TOÁN 10 KNTT HỌC KÌ 1 — NGUỒN NOTEBOOKLM (ÔN THI HK1 TOÁN 10)
+% 35 câu chất lượng cao (đã giải kiểm lại đáp số, chuẩn hoá LaTeX và kiểm tra trùng kho)
+% ============================================================================
+
+% ==================== CHƯƠNG I. MỆNH ĐỀ VÀ TẬP HỢP ====================
+
+\begin{ex}%[0D1H3-3]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Quế Sơn (Đà Nẵng), Mã 102, Phần II Câu 1
+	Cho hai tập hợp $A = (-3; 4]$ và $B = \{x \in \mathbb{R} \mid x < 2\}$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True $-3 \notin A$}
+	{$B = (2; +\infty)$}
+	{\True $A \cap B = (-3; 2)$}
+	{\True $A \cup B = (-\infty; 4]$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Tập $A = (-3; 4]$ là nửa khoảng không chứa đầu mút $-3$ nên $-3 \notin A$.
+			\itemch Sai. Vì $B = \{x \in \mathbb{R} \mid x < 2\} = (-\infty; 2)$.
+			\itemch Đúng. Giao của hai tập hợp là $A \cap B = (-3; 4] \cap (-\infty; 2) = (-3; 2)$.
+			\itemch Đúng. Hợp của hai tập hợp là $A \cup B = (-3; 4] \cup (-\infty; 2) = (-\infty; 4]$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[0D1H3-1]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Nguyễn Trãi (Đà Nẵng), Mã 1001, Phần II Câu 1
+	Cho hai tập hợp $A = \{-3; 1; 3; 5\}$ và $B = \{-2; 0; 1; 3; 4\}$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{$\{-1; 0\} \subset B$}
+	{\True $A \cap B = \{1; 3\}$}
+	{$A \cup B = \{-3; -2; 0; 1; 2; 3; 4; 5\}$}
+	{\True $A \setminus B = \{-3; 5\}$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Sai. Phần tử $-1 \notin B$ nên $\{-1; 0\}$ không phải là tập con của $B$.
+			\itemch Đúng. Các phần tử chung của $A$ và $B$ là $1$ và $3$ nên $A \cap B = \{1; 3\}$.
+			\itemch Sai. Số $2$ không thuộc $A$ và cũng không thuộc $B$ nên $2 \notin A \cup B$.
+			\itemch Đúng. Các phần tử thuộc $A$ nhưng không thuộc $B$ gồm $-3$ và $5$ nên $A \setminus B = \{-3; 5\}$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0D1V3-5]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 7, Phần III Bài 3
+	Trong kì thi học sinh giỏi cấp trường, lớp $10\text{A}$ có $17$ bạn được công nhận học sinh giỏi môn Vật lí, $25$ bạn được công nhận học sinh giỏi môn Toán. Tìm số học sinh được công nhận giỏi cả môn Vật lí và môn Toán, biết rằng lớp $10\text{A}$ có $45$ học sinh và có $13$ học sinh không đạt học sinh giỏi.
+	\shortans{10}
+	\loigiai{
+		Số học sinh giỏi ít nhất một trong hai môn Vật lí hoặc Toán là $45 - 13 = 32$ (học sinh).\\
+		Gọi $A$ là tập hợp học sinh giỏi Vật lí, $B$ là tập hợp học sinh giỏi Toán. Ta có $n(A) = 17$, $n(B) = 25$ và $n(A \cup B) = 32$.\\
+		Số học sinh giỏi cả hai môn là:
+		$$n(A \cap B) = n(A) + n(B) - n(A \cup B) = 17 + 25 - 32 = 10.$$
+	}
+\end{bt}
+
+% ==================== CHƯƠNG II. BPT VÀ HỆ BPT BẬC NHẤT HAI ẨN ====================
+
+\begin{ex}%[0D2V2-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 1, Phần II Bài 2
+	Một công ty may mặc có hai loại máy là máy cắt vải CNC và máy may công nghiệp để sản xuất hai loại sản phẩm áo sơ mi nam và quần tây nữ. Để sản xuất $1$ cái áo sơ mi nam cần dùng máy cắt vải CNC trong $3$ giờ và máy may công nghiệp trong $2$ giờ. Để sản xuất $1$ cái quần tây nữ cần dùng máy cắt vải CNC trong $1$ giờ và máy may công nghiệp trong $1$ giờ. Mỗi máy không thể sản xuất đồng thời hai loại sản phẩm; máy cắt vải CNC làm việc không quá $9$ giờ một ngày, máy may công nghiệp làm việc không quá $8$ giờ một ngày. Một cái áo sơ mi nam lãi $97$ ngàn đồng và một cái quần tây nữ lãi $107$ ngàn đồng. Gọi $x, y$ lần lượt là số cái áo sơ mi nam và quần tây nữ cần sản xuất trong ngày ($x, y \ge 0$). Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True $3x + y - 9 \le 0$}
+	{\True $2x + y - 8 \le 0$}
+	{Với $x = 1, y = 10$ thì lợi nhuận thu được trong một ngày là lớn nhất}
+	{Lợi nhuận lớn nhất đạt được trong một ngày là $860$ ngàn đồng}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Thời gian dùng máy cắt vải CNC không quá $9$ giờ nên $3x + y \le 9 \Leftrightarrow 3x + y - 9 \le 0$.
+			\itemch Đúng. Thời gian dùng máy may công nghiệp không quá $8$ giờ nên $2x + y \le 8 \Leftrightarrow 2x + y - 8 \le 0$.
+			\itemch Sai. Với $x = 1, y = 10$ thì $2(1) + 10 = 12 > 8$, không thỏa mãn ràng buộc thời gian máy may công nghiệp.
+			\itemch Sai. Miền nghiệm của hệ là tứ giác có các đỉnh $O(0; 0)$, $A(3; 0)$, $B(1; 6)$, $C(0; 8)$. Hàm lợi nhuận $F(x; y) = 97x + 107y$ đạt giá trị $F(0; 0) = 0$, $F(3; 0) = 291$, $F(1; 6) = 739$, $F(0; 8) = 856$ (ngàn đồng). Vậy lợi nhuận lớn nhất trong ngày là $856$ ngàn đồng.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0D2C2-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 12, Phần III Bài 3
+	Một nông trại thu hoạch được $180\text{ kg}$ cà chua và $15\text{ kg}$ hành tây để làm các hũ tương cà đem bán. Để làm một hũ tương cà loại A cần $10\text{ kg}$ cà chua cùng với $1\text{ kg}$ hành tây và bán lãi $200$ nghìn đồng; để làm một hũ tương cà loại B cần $5\text{ kg}$ cà chua cùng với $0{,}25\text{ kg}$ hành tây và bán lãi $150$ nghìn đồng. Qua khảo sát thị hiếu khách hàng, cần làm số hũ tương loại A ít nhất gấp $3{,}5$ lần số hũ tương loại B. Gọi $x, y$ lần lượt là số hũ tương cà loại A và loại B cần làm để thu được nhiều tiền lãi nhất. Tính giá trị của $9x + 10y$.
+	\shortans{166}
+	\loigiai{
+		Điều kiện $x, y \ge 0$ và hệ bất phương trình ràng buộc:
+		$$\begin{cases} 10x + 5y \le 180 \\ x + 0{,}25y \le 15 \\ x \ge 3{,}5y \end{cases} \Leftrightarrow \begin{cases} 2x + y \le 36 \\ 4x + y \le 60 \\ x - 3{,}5y \ge 0. \end{cases}$$
+		Miền nghiệm là tam giác có các đỉnh $O(0; 0)$, $M(15; 0)$ và $N(14; 4)$ (giao của $4x + y = 60$ và $x = 3{,}5y$, thỏa mãn $2 \cdot 14 + 4 = 32 \le 36$).\\
+		Hàm lợi nhuận $F(x; y) = 200x + 150y$ (nghìn đồng) có $F(0; 0) = 0$, $F(15; 0) = 3000$, $F(14; 4) = 2800 + 600 = 3400$.\\
+		Lợi nhuận lớn nhất đạt tại $x = 14$, $y = 4$. Khi đó $9x + 10y = 9 \cdot 14 + 10 \cdot 4 = 166$.
+	}
+\end{bt}
+
+\begin{bt}%[0D2V2-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 14, Phần III Bài 2
+	Một cửa hàng điện máy dự định kinh doanh hai loại ti vi thông minh là Android TV và Tizen OS với số vốn ban đầu không vượt quá $3$ tỉ đồng. Giá mua vào của Android TV là $10$ triệu đồng/ti vi và lợi nhuận dự kiến là $2$ triệu đồng/ti vi; giá mua vào của Tizen OS là $15$ triệu đồng/ti vi và lợi nhuận dự kiến là $2{,}8$ triệu đồng/ti vi. Cửa hàng ước tính tổng nhu cầu hằng tháng của thị trường không vượt quá $250$ ti vi cả hai loại. Gọi $x, y$ lần lượt là số lượng ti vi Android TV và Tizen OS cần nhập để lợi nhuận thu được cao nhất. Tính tổng số ti vi $x + y$ cần nhập.
+	\shortans{250}
+	\loigiai{
+		Với $x, y \in \mathbb{N}$, ta có hệ bất phương trình ràng buộc vốn ($3$ tỉ $= 3000$ triệu đồng) và nhu cầu thị trường:
+		$$\begin{cases} x \ge 0,\; y \ge 0 \\ x + y \le 250 \\ 10x + 15y \le 3000 \end{cases} \Leftrightarrow \begin{cases} x \ge 0,\; y \ge 0 \\ x + y \le 250 \\ 2x + 3y \le 600. \end{cases}$$
+		Miền nghiệm là tứ giác có các đỉnh $O(0; 0)$, $A(250; 0)$, $B(0; 200)$, $C(150; 100)$.\\
+		Hàm lợi nhuận $F(x; y) = 2x + 2{,}8y$ đạt $F(0; 0) = 0$, $F(250; 0) = 500$, $F(0; 200) = 560$, $F(150; 100) = 580$ (triệu đồng).\\
+		Vậy lợi nhuận cao nhất khi $(x; y) = (150; 100)$, tổng số ti vi cần nhập là $x + y = 250$.
+	}
+\end{bt}
+
+% ==================== CHƯƠNG III. HÀM SỐ VÀ ĐỒ THỊ, HÀM SỐ BẬC HAI ====================
+
+\begin{ex}%[0D3H1-6]
+% nguon: 15 chuyên đề VD-VDC môn Toán 10 (Trần Đình Cư) – Câu 33
+	Cho hàm số $f(x)$ có tập xác định $\mathbb{R}$ và đồ thị đối xứng qua gốc tọa độ $O(0; 0)$. Giá trị của biểu thức $P = f(\sqrt{2018}) + f(-\sqrt{2018})$ bằng
+	\choice
+	{$-2018$}
+	{\True $0$}
+	{$2018$}
+	{$4036$}
+	\loigiai{
+		Vì đồ thị hàm số $f(x)$ nhận gốc tọa độ $O(0; 0)$ làm tâm đối xứng nên $f(x)$ là hàm số lẻ trên $\mathbb{R}$.\\
+		Theo tính chất hàm số lẻ, $f(-x) = -f(x) \Leftrightarrow f(x) + f(-x) = 0$ với mọi $x \in \mathbb{R}$.\\
+		Do đó $P = f(\sqrt{2018}) + f(-\sqrt{2018}) = 0$.
+	}
+\end{ex}
+
+\begin{ex}%[0D3V2-5]
+% nguon: 15 chuyên đề VD-VDC môn Toán 10 (Trần Đình Cư) – Câu 51
+	Biết tập hợp tất cả các giá trị của tham số $m$ để phương trình $|x|\sqrt{x^2 - 4|x| + 4} = m$ có $6$ nghiệm phân biệt là khoảng $(a; b)$. Giá trị của $a + b$ bằng
+	\choice
+	{$6$}
+	{$4$}
+	{\True $1$}
+	{$2$}
+	\loigiai{
+		Ta có $|x|\sqrt{x^2 - 4|x| + 4} = m \Leftrightarrow |x|\sqrt{(|x| - 2)^2} = m \Leftrightarrow \big||x|(|x| - 2)\big| = m$.\\
+		Xét parabol $(P)\colon y = x^2 - 2x$ có đỉnh $I(1; -1)$, giao trục hoành tại $(0; 0)$ và $(2; 0)$.\\
+		Từ $(P)$ suy ra đồ thị hàm số chẵn $y = |x|(|x| - 2)$ bằng cách giữ phần đồ thị với $x \ge 0$ và lấy đối xứng qua trục $Oy$, được hai điểm cực tiểu có tung độ $-1$ tại $x = \pm 1$.\\
+		Tiếp tục suy ra đồ thị hàm số $y = \big||x|(|x| - 2)\big|$ bằng cách giữ phần phía trên trục $Ox$ và lấy đối xứng phần phía dưới qua trục $Ox$, khi đó hai điểm cực đại mới có tung độ bằng $1$.\\
+		Đường thẳng $y = m$ cắt đồ thị tại đúng $6$ điểm phân biệt khi và chỉ khi $0 < m < 1$, tức $(a; b) = (0; 1)$. Suy ra $a + b = 1$.
+	}
+\end{ex}
+
+\begin{ex}%[0D3V2-6]
+% nguon: 15 chuyên đề VD-VDC môn Toán 10 (Trần Đình Cư) – Câu 63
+	Một chiếc cổng hình parabol có chiều rộng $6\text{ m}$ và chiều cao $4{,}5\text{ m}$. Một chiếc xe tải có chiều rộng $2{,}2\text{ m}$ và chiều cao $3\text{ m}$ cần đi qua cổng. Khoảng cách tối thiểu $a$ (mét) từ mép bên trái xe tải tới chân cổng để xe không chạm vào cổng thuộc khoảng nào sau đây?
+	\choice
+	{\True $(1{,}1; 1{,}3)$}
+	{$(0{,}8; 1)$}
+	{$(0{,}9; 1{,}1)$}
+	{$(1; 1{,}2)$}
+	\loigiai{
+		Chọn hệ trục tọa độ $Oxy$ sao cho một chân cổng trùng $O(0; 0)$, chân còn lại là $(6; 0)$ và đỉnh parabol là $I(3; 4{,}5)$.\\
+		Parabol có dạng $y = ax(x - 6)$; đi qua $(3; 4{,}5)$ nên $4{,}5 = a \cdot 3 \cdot (-3) \Rightarrow a = -\dfrac{1}{2}$, tức $y = -\dfrac{1}{2}x^2 + 3x$.\\
+		Để xe cao $3\text{ m}$ không chạm vòm cổng thì $-\dfrac{1}{2}x^2 + 3x > 3 \Leftrightarrow x^2 - 6x + 6 < 0 \Leftrightarrow 3 - \sqrt{3} < x < 3 + \sqrt{3}$.\\
+		Ta có $3 - \sqrt{3} \approx 1{,}268\text{ m}$ và bề rộng khoảng an toàn là $2\sqrt{3} \approx 3{,}464 > 2{,}2\text{ m}$. Do đó khoảng cách tối thiểu từ mép xe tới chân cổng là $a \approx 1{,}27\text{ m} \in (1{,}1; 1{,}3)$.
+	}
+\end{ex}
+
+% ==================== CHƯƠNG IV. HỆ THỨC LƯỢNG TRONG TAM GIÁC ====================
+
+\begin{bt}%[0H4H1-2]
+% nguon: Đề HK1 Toán 10 2025-2026 – THPT Kiến An (Hải Phòng), Mã 101, Phần III Câu 2
+	Cho góc $\alpha$ thỏa mãn $90^\circ < \alpha < 180^\circ$ và $\sin(180^\circ - \alpha) = \dfrac{\sqrt{7}}{4}$. Tính giá trị của biểu thức $A = 2\cos\alpha - 3\sin^3\alpha$ (kết quả làm tròn đến hàng phần mười).
+	\shortans{-2,4}
+	\loigiai{
+		Ta có $\sin\alpha = \sin(180^\circ - \alpha) = \dfrac{\sqrt{7}}{4}$.\\
+		Vì $90^\circ < \alpha < 180^\circ$ nên $\cos\alpha < 0$, suy ra:
+		$$\cos\alpha = -\sqrt{1 - \sin^2\alpha} = -\sqrt{1 - \dfrac{7}{16}} = -\dfrac{3}{4} = -0{,}75.$$
+		Thay vào biểu thức $A$:
+		$$A = 2\left(-\dfrac{3}{4}\right) - 3\left(\dfrac{\sqrt{7}}{4}\right)^3 = -\dfrac{3}{2} - \dfrac{21\sqrt{7}}{64} \approx -1{,}5 - 0{,}868 = -2{,}368 \approx -2{,}4.$$
+	}
+\end{bt}
+
+\begin{bt}%[0H4H1-2]
+% nguon: Đề HK1 Toán 10 2025-2026 – THPT Kiến An (Hải Phòng), Mã 102, Phần III Câu 2
+	Cho góc $\alpha$ ($90^\circ < \alpha < 180^\circ$) thỏa mãn $\sin(180^\circ - \alpha) = \dfrac{\sqrt{21}}{5}$. Tính giá trị của biểu thức $A = 3\cos\alpha - 4\sin^3\alpha$ (kết quả làm tròn đến hàng phần mười).
+	\shortans{-4,3}
+	\loigiai{
+		Ta có $\sin\alpha = \sin(180^\circ - \alpha) = \dfrac{\sqrt{21}}{5}$.\\
+		Vì $90^\circ < \alpha < 180^\circ$ nên $\cos\alpha < 0$, suy ra:
+		$$\cos\alpha = -\sqrt{1 - \sin^2\alpha} = -\sqrt{1 - \dfrac{21}{25}} = -\dfrac{2}{5} = -0{,}4.$$
+		Thay vào biểu thức $A$:
+		$$A = 3(-0{,}4) - 4\left(\dfrac{\sqrt{21}}{5}\right)^3 = -1{,}2 - \dfrac{84\sqrt{21}}{125} \approx -1{,}2 - 3{,}079 = -4{,}279 \approx -4{,}3.$$
+	}
+\end{bt}
+
+\begin{ex}%[0H4H1-3]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Ngô Gia Tự 1 (Đắk Lắk), Mã 101, Phần I Câu 10
+	Giá trị của biểu thức $B = \cos 0^\circ + \cos 20^\circ + \cos 40^\circ + \cdots + \cos 160^\circ + \cos 180^\circ$ bằng
+	\choice
+	{$-1$}
+	{$1$}
+	{$2$}
+	{\True $0$}
+	\loigiai{
+		Áp dụng tính chất hai góc bù nhau $\cos(180^\circ - \alpha) = -\cos\alpha$, ta nhóm các cặp số hạng cách đều hai đầu:
+		$$B = (\cos 0^\circ + \cos 180^\circ) + (\cos 20^\circ + \cos 160^\circ) + (\cos 40^\circ + \cos 140^\circ) + (\cos 60^\circ + \cos 120^\circ) + (\cos 80^\circ + \cos 100^\circ).$$
+		Mỗi cặp đều có tổng bằng $0$, suy ra $B = 0$.
+	}
+\end{ex}
+
+\begin{ex}%[0H4H2-2]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT chuyên Nguyễn Tất Thành (Quảng Ngãi), Mã 1001, Phần II Câu 1
+	Cho tam giác $ABC$ có $AC = 8\text{ cm}$, $\widehat{B} = 45^\circ$, $\widehat{C} = 60^\circ$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{$\dfrac{BC}{\sin A} = \dfrac{AC}{\sin B} = \dfrac{AB}{\sin C} = R$ với $R$ là bán kính đường tròn ngoại tiếp tam giác $ABC$}
+	{\True Bán kính đường tròn ngoại tiếp tam giác $ABC$ bằng $4\sqrt{2}\text{ cm}$}
+	{Độ dài cạnh $BC$ bằng $10{,}92\text{ cm}$ (làm tròn đến hàng phần trăm)}
+	{\True Diện tích tam giác $ABC$ bằng $24 + 8\sqrt{3}\text{ cm}^2$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Sai. Theo định lí sin trong tam giác $ABC$, $\dfrac{BC}{\sin A} = \dfrac{AC}{\sin B} = \dfrac{AB}{\sin C} = 2R$.
+			\itemch Đúng. Ta có $2R = \dfrac{AC}{\sin B} = \dfrac{8}{\sin 45^\circ} = 8\sqrt{2} \Rightarrow R = 4\sqrt{2}\text{ cm}$.
+			\itemch Sai. Vì $\widehat{A} = 180^\circ - 45^\circ - 60^\circ = 75^\circ$ nên $BC = 2R\sin A = 8\sqrt{2}\sin 75^\circ \approx 10{,}93\text{ cm}$.
+			\itemch Đúng. Ta có $AB = 2R\sin C = 8\sqrt{2}\sin 60^\circ = 4\sqrt{6}\text{ cm}$, do đó $S = \dfrac{1}{2}AB \cdot AC \cdot \sin A = \dfrac{1}{2} \cdot 4\sqrt{6} \cdot 8 \cdot \dfrac{\sqrt{6} + \sqrt{2}}{4} = 24 + 8\sqrt{3}\text{ cm}^2$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[0H4H2-2]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – Sở GD&ĐT Hưng Yên, Mã 0101, Phần II Câu 3
+	Cho tam giác $ABC$ có $AB = 3$, $AC = 4$, diện tích $S = 3\sqrt{3}$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True $\cos^2 A = \dfrac{1}{4}$}
+	{$\sin A = -\dfrac{\sqrt{3}}{2}$}
+	{\True $BC^2 = AB^2 + AC^2 - 2AB \cdot AC \cdot \cos A$}
+	{$2\cos^2 A + \sqrt{3}\sin A = 1$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Từ $S = \dfrac{1}{2}AB \cdot AC \cdot \sin A \Leftrightarrow 3\sqrt{3} = \dfrac{1}{2} \cdot 3 \cdot 4 \cdot \sin A \Rightarrow \sin A = \dfrac{\sqrt{3}}{2}$, suy ra $\cos^2 A = 1 - \sin^2 A = \dfrac{1}{4}$.
+			\itemch Sai. Vì $0^\circ < A < 180^\circ$ nên $\sin A > 0$, tức $\sin A = \dfrac{\sqrt{3}}{2}$.
+			\itemch Đúng. Đây là hệ thức định lí côsin trong tam giác $ABC$.
+			\itemch Sai. Ta có $2\cos^2 A + \sqrt{3}\sin A = 2 \cdot \dfrac{1}{4} + \sqrt{3} \cdot \dfrac{\sqrt{3}}{2} = \dfrac{1}{2} + \dfrac{3}{2} = 2 \ne 1$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0H4V2-1]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT chuyên Nguyễn Tất Thành (Quảng Ngãi), Mã 1001, Phần III Câu 2
+	Một chiếc thuyền du lịch xuất phát từ điểm $A$ trên mặt hồ đi thẳng đến điểm $B$, từ $B$ tiếp tục đi thẳng đến điểm $C$ rồi quay trở lại điểm xuất phát $A$ theo đường thẳng. Biết $\widehat{BAC} = 45^\circ$, $\widehat{ABC} = 60^\circ$ và khoảng cách $AC = 12\text{ km}$. Tính tổng quãng đường thuyền đã đi được (đơn vị km, làm tròn kết quả đến hàng phần mười).
+	\shortans{35,2}
+	\loigiai{
+		Trong tam giác $ABC$, ta có $\widehat{ACB} = 180^\circ - (45^\circ + 60^\circ) = 75^\circ$.\\
+		Áp dụng định lí sin:
+		$$\dfrac{BC}{\sin 45^\circ} = \dfrac{AC}{\sin 60^\circ} = \dfrac{AB}{\sin 75^\circ} \Rightarrow \begin{cases} BC = \dfrac{12\sin 45^\circ}{\sin 60^\circ} = 4\sqrt{6} \approx 9{,}798\text{ km}, \\ AB = \dfrac{12\sin 75^\circ}{\sin 60^\circ} \approx 13{,}381\text{ km}. \end{cases}$$
+		Tổng quãng đường thuyền đã đi là $S = AB + BC + CA \approx 13{,}381 + 9{,}798 + 12 = 35{,}179 \approx 35{,}2\text{ km}$.
+	}
+\end{bt}
+
+% ==================== CHƯƠNG V. VECTƠ (CHƯA XÉT TỌA ĐỘ) ====================
+
+\begin{ex}%[0H5H1-3]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Hòa Vang (Đà Nẵng), Mã 123, Phần II Câu 1
+	Cho tam giác $ABC$ đều cạnh $a$, có trọng tâm $G$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{$\overrightarrow{AB} = \overrightarrow{AC}$}
+	{$\overrightarrow{AB} - \overrightarrow{CB} = \overrightarrow{CA}$}
+	{\True $|\overrightarrow{AB} + \overrightarrow{AC}| = a\sqrt{3}$}
+	{\True Gọi $CM$ là đường trung tuyến của tam giác $ABC$ thì $\overrightarrow{CM} + 3\overrightarrow{MG} = \overrightarrow{0}$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Sai. Hai vectơ $\overrightarrow{AB}$ và $\overrightarrow{AC}$ có độ dài bằng nhau nhưng không cùng hướng nên $\overrightarrow{AB} \ne \overrightarrow{AC}$.
+			\itemch Sai. Ta có $\overrightarrow{AB} - \overrightarrow{CB} = \overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC} = -\overrightarrow{CA}$.
+			\itemch Đúng. Gọi $I$ là trung điểm của $BC$, ta có $\overrightarrow{AB} + \overrightarrow{AC} = 2\overrightarrow{AI}$ và $AI = \dfrac{a\sqrt{3}}{2}$, nên $|\overrightarrow{AB} + \overrightarrow{AC}| = 2 \cdot \dfrac{a\sqrt{3}}{2} = a\sqrt{3}$.
+			\itemch Đúng. Trọng tâm $G$ nằm trên trung tuyến $CM$ thỏa mãn $CG = \dfrac{2}{3}CM$, suy ra $\overrightarrow{MG} = -\dfrac{1}{3}\overrightarrow{CM} \Leftrightarrow \overrightarrow{CM} + 3\overrightarrow{MG} = \overrightarrow{0}$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0H5V1-6]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Ngô Gia Tự 1 (Đắk Lắk), Mã 101, Phần III Câu 3
+	Cho ba lực $\overrightarrow{F}_1$, $\overrightarrow{F}_2$, $\overrightarrow{F}$ cùng tác động đến một vật tại vị trí $M$. Biết cường độ $|\overrightarrow{F}_1| = 20\text{ N}$, $|\overrightarrow{F}_2| = 30\text{ N}$, góc giữa hai lực $\overrightarrow{F}_1$ và $\overrightarrow{F}_2$ bằng $120^\circ$ và vật ở trạng thái cân bằng. Tính cường độ của lực $\overrightarrow{F}$ (đơn vị N, làm tròn kết quả đến hàng phần mười).
+	\shortans{26,5}
+	\loigiai{
+		Vì vật ở trạng thái cân bằng nên $\overrightarrow{F}_1 + \overrightarrow{F}_2 + \overrightarrow{F} = \overrightarrow{0} \Rightarrow \overrightarrow{F} = -(\overrightarrow{F}_1 + \overrightarrow{F}_2)$.\\
+		Do đó cường độ của lực $\overrightarrow{F}$ bằng:
+		$$|\overrightarrow{F}| = |\overrightarrow{F}_1 + \overrightarrow{F}_2| = \sqrt{|\overrightarrow{F}_1|^2 + |\overrightarrow{F}_2|^2 + 2|\overrightarrow{F}_1||\overrightarrow{F}_2|\cos 120^\circ} = \sqrt{20^2 + 30^2 + 2 \cdot 20 \cdot 30 \cdot \left(-\dfrac{1}{2}\right)} = \sqrt{700} \approx 26{,}5\text{ N}.$$
+	}
+\end{bt}
+
+\begin{ex}%[0H5H2-4]
+% nguon: Chuyên đề vectơ cơ bản và nâng cao Toán 10 – Bài 8 Đề 1, Phần I Câu 11
+	Hai lực có cùng độ lớn $20\text{ N}$ cùng tác dụng vào một vật và hợp với nhau một góc $120^\circ$. Độ lớn của hợp lực bằng
+	\choice
+	{$40\text{ N}$}
+	{$20\sqrt{3}\text{ N}$}
+	{$0\text{ N}$}
+	{\True $20\text{ N}$}
+	\loigiai{
+		Gọi $F$ là độ lớn của hợp lực, ta có:
+		$$F = \sqrt{F_1^2 + F_2^2 + 2F_1F_2\cos 120^\circ} = \sqrt{20^2 + 20^2 + 2 \cdot 20 \cdot 20 \cdot \left(-\dfrac{1}{2}\right)} = \sqrt{400} = 20\text{ N}.$$
+	}
+\end{ex}
+
+\begin{ex}%[0H5V2-6]
+% nguon: Chuyên đề vectơ cơ bản và nâng cao Toán 10 – Bài 8 Đề 1, Phần II Câu 4
+	Một flycam cần bay từ điểm $A$ đến điểm $B$ cách $A$ một khoảng $1{,}2\text{ km}$ về phía đông. Gió thổi về hướng nam với vận tốc $6\text{ m/s}$; vận tốc riêng của flycam (so với không khí) có độ lớn $10\text{ m/s}$. Người điều khiển chọn hướng bay sao cho flycam di chuyển đúng theo đường thẳng $AB$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True Vectơ vận tốc riêng của flycam phải chếch về phía bắc so với hướng đông}
+	{Vận tốc thực của flycam (so với mặt đất) có độ lớn khoảng $11{,}7\text{ m/s}$}
+	{\True Flycam bay từ $A$ đến $B$ hết $150$ giây}
+	{Góc giữa hướng của vận tốc riêng và hướng đông lớn hơn $40^\circ$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Vận tốc thực $\overrightarrow{v} = \overrightarrow{v}_r + \overrightarrow{v}_g$ hướng về phía đông, mà gió hướng nam nên $\overrightarrow{v}_r$ phải chếch về phía bắc để triệt tiêu vận tốc gió.
+			\itemch Sai. Vectơ $\overrightarrow{v}_r$ là cạnh huyền của tam giác vuông vận tốc với cạnh góc vuông $|\overrightarrow{v}_g| = 6\text{ m/s}$, nên $|\overrightarrow{v}| = \sqrt{10^2 - 6^2} = 8\text{ m/s}$.
+			\itemch Đúng. Đổi $1{,}2\text{ km} = 1200\text{ m}$, thời gian bay là $t = \dfrac{1200}{8} = 150$ giây.
+			\itemch Sai. Gọi $\theta$ là góc giữa $\overrightarrow{v}_r$ và hướng đông, ta có $\sin\theta = \dfrac{6}{10} = 0{,}6 \Rightarrow \theta \approx 36{,}9^\circ < 40^\circ$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0H5V2-6]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT chuyên Nguyễn Tất Thành (Quảng Ngãi), Mã 1001, Phần III Câu 3
+	Một người đàn ông và một người phụ nữ cùng kéo chiếc thuyền theo hai hướng khác nhau bởi hai sợi dây cột vào mũi thuyền; các lực kéo lần lượt là $\overrightarrow{F}_1, \overrightarrow{F}_2$ với $|\overrightarrow{F}_1| = |\overrightarrow{F}_2| = 100\text{ N}$ và góc tạo bởi hai lực kéo $\overrightarrow{F}_1, \overrightarrow{F}_2$ bằng $45^\circ$. Chiếc thuyền chịu tác động của hợp lực $\overrightarrow{F}_1 + \overrightarrow{F}_2$. Tính độ lớn của hợp lực $\overrightarrow{F}_1 + \overrightarrow{F}_2$ (đơn vị N, làm tròn kết quả đến hàng đơn vị).
+	\shortans{185}
+	\loigiai{
+		Gọi $\overrightarrow{F} = \overrightarrow{F}_1 + \overrightarrow{F}_2$. Ta có:
+		$$|\overrightarrow{F}| = \sqrt{|\overrightarrow{F}_1|^2 + |\overrightarrow{F}_2|^2 + 2|\overrightarrow{F}_1||\overrightarrow{F}_2|\cos 45^\circ} = \sqrt{100^2 + 100^2 + 2 \cdot 100 \cdot 100 \cdot \dfrac{\sqrt{2}}{2}} = 100\sqrt{2 + \sqrt{2}} \approx 184{,}78\text{ N}.$$
+		Làm tròn đến hàng đơn vị được kết quả $185\text{ N}$.
+	}
+\end{bt}
+
+\begin{ex}%[0H5V4-6]
+% nguon: Đề HK1 Toán 10 2025-2026 – THPT Lê Trọng Tấn (TP HCM), Mã 101, Phần II Câu 2
+	Cho hình vuông $ABCD$ có độ dài cạnh bằng $a$. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True $\overrightarrow{BC} + \overrightarrow{BA} = \overrightarrow{BD}$}
+	{Độ dài của vectơ $\overrightarrow{BD}$ bằng $2a$}
+	{$\overrightarrow{BA} \cdot \overrightarrow{DB} = a^2$}
+	{Với điểm $M$ bất kì, giá trị nhỏ nhất của $T = |\overrightarrow{MA} + \overrightarrow{MB} + \overrightarrow{MC} + \overrightarrow{MD}|$ bằng $2025a$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Theo quy tắc hình bình hành áp dụng cho hình vuông $ABCD$, ta có $\overrightarrow{BC} + \overrightarrow{BA} = \overrightarrow{BD}$.
+			\itemch Sai. Đường chéo hình vuông cạnh $a$ có độ dài $|\overrightarrow{BD}| = a\sqrt{2} \ne 2a$.
+			\itemch Sai. Vì $\widehat{ABD} = 45^\circ$ nên $(\overrightarrow{BA}, \overrightarrow{DB}) = 180^\circ - 45^\circ = 135^\circ$, suy ra $\overrightarrow{BA} \cdot \overrightarrow{DB} = a \cdot a\sqrt{2} \cdot \cos 135^\circ = -a^2$.
+			\itemch Sai. Gọi $O$ là tâm hình vuông $ABCD$, ta có $\overrightarrow{OA} + \overrightarrow{OB} + \overrightarrow{OC} + \overrightarrow{OD} = \overrightarrow{0}$, nên $T = |4\overrightarrow{MO}| = 4MO \ge 0$. Giá trị nhỏ nhất của $T$ là $0$ khi $M \equiv O$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[0H5V4-7]
+% nguon: Chuyên đề vectơ cơ bản và nâng cao Toán 10 – Bài 11 Đề 1, Phần II Câu 4
+	Một người kéo xe chở hàng bằng sợi dây hợp với phương ngang một góc $45^\circ$, lực kéo có độ lớn $100\text{ N}$; xe đi được $20\text{ m}$ trên đường nằm ngang. Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True Công của lực kéo bằng $1000\sqrt{2}\text{ J}$}
+	{\True Nếu kéo theo phương ngang với lực có cùng độ lớn trên cùng quãng đường thì công của lực kéo lớn hơn}
+	{Thành phần của lực kéo vuông góc với mặt đường sinh công dương}
+	{\True Muốn công của lực kéo chỉ bằng $1000\text{ J}$ (cùng độ lớn lực và quãng đường) thì dây phải hợp với phương ngang một góc $60^\circ$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Công của lực kéo là $A = F \cdot d \cdot \cos 45^\circ = 100 \cdot 20 \cdot \dfrac{\sqrt{2}}{2} = 1000\sqrt{2}\text{ J}$.
+			\itemch Đúng. Khi kéo theo phương ngang, góc bằng $0^\circ$ nên công sinh ra là $100 \cdot 20 \cdot \cos 0^\circ = 2000\text{ J} > 1000\sqrt{2}\text{ J}$.
+			\itemch Sai. Thành phần vuông góc với phương dịch chuyển hợp với hướng dịch chuyển góc $90^\circ$ nên sinh công bằng $0$.
+			\itemch Đúng. Ta có $100 \cdot 20 \cdot \cos\alpha = 1000 \Leftrightarrow \cos\alpha = \dfrac{1}{2} \Leftrightarrow \alpha = 60^\circ$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0H5V4-7]
+% nguon: Chuyên đề vectơ cơ bản và nâng cao Toán 10 – Bài 11 Đề 2, Phần III Câu 6
+	Một du khách kéo vali lên một con dốc thẳng nghiêng $10^\circ$ so với phương ngang, đi được $30\text{ m}$ dọc theo mặt dốc. Tay kéo hợp với phương ngang một góc $50^\circ$ (cùng phía với mặt dốc), lực kéo có độ lớn $60\text{ N}$. Tính công của lực kéo trên quãng đường đó (đơn vị J, làm tròn kết quả đến hàng đơn vị).
+	\shortans{1379}
+	\loigiai{
+		Góc giữa vectơ lực kéo $\overrightarrow{F}$ và hướng dịch chuyển dọc theo mặt dốc $\overrightarrow{d}$ là $\alpha = 50^\circ - 10^\circ = 40^\circ$.\\
+		Công của lực kéo trên quãng đường $30\text{ m}$ là:
+		$$A = |\overrightarrow{F}| \cdot |\overrightarrow{d}| \cdot \cos 40^\circ = 60 \cdot 30 \cdot \cos 40^\circ = 1800\cos 40^\circ \approx 1378{,}88 \approx 1379\text{ J}.$$
+	}
+\end{bt}
+
+% ==================== CHƯƠNG VI. THỐNG KÊ ====================
+
+\begin{bt}%[0D6V1-1]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 14, Phần III Bài 1 (đã hiệu chỉnh đơn vị sai số tuyệt đối)
+	Số $\overline{a}$ được cho bởi số gần đúng $a = 5{,}7824$ với sai số tương đối không vượt quá $0{,}5\%$. Sai số tuyệt đối của số gần đúng $a$ không vượt quá bao nhiêu? (làm tròn kết quả đến hàng phần trăm).
+	\shortans{0,03}
+	\loigiai{
+		Gọi $\Delta_a$ là sai số tuyệt đối của số gần đúng $a$. Theo công thức sai số tương đối:
+		$$\delta_a = \dfrac{\Delta_a}{|a|} \le 0{,}5\% \Rightarrow \Delta_a \le 0{,}5\% \cdot 5{,}7824 = 0{,}005 \cdot 5{,}7824 = 0{,}028912.$$
+		Làm tròn kết quả đến hàng phần trăm, ta được sai số tuyệt đối không vượt quá $0{,}03$.
+	}
+\end{bt}
+
+\begin{ex}%[0D6H1-1]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 10, Phần I Câu 5
+	Một công ty sử dụng $3$ dây chuyền I, II, III để đóng gói ngũ cốc lần lượt có thông tin trên bao bì là $1{,}5 \pm 0{,}06\text{ kg}$; $2 \pm 0{,}1\text{ kg}$; $5 \pm 0{,}15\text{ kg}$. Nếu dựa vào tiêu chí sai số tương đối để đánh giá chất lượng đóng gói của các dây chuyền thì khẳng định nào sau đây \textbf{đúng}?
+	\choice
+	{Chất lượng của dây chuyền I tốt hơn dây chuyền III}
+	{Chất lượng của dây chuyền I tốt nhất trong $3$ dây chuyền}
+	{\True Chất lượng của dây chuyền III tốt hơn dây chuyền II}
+	{Chất lượng của dây chuyền II tốt hơn dây chuyền I}
+	\loigiai{
+		Sai số tương đối của các dây chuyền lần lượt là:
+		$$\delta_1 = \dfrac{0{,}06}{1{,}5} = 4\%, \quad \delta_2 = \dfrac{0{,}1}{2} = 5\%, \quad \delta_3 = \dfrac{0{,}15}{5} = 3\%.$$
+		Sai số tương đối càng nhỏ thì chất lượng càng tốt. Vì $\delta_3 < \delta_1 < \delta_2$ nên dây chuyền III có chất lượng tốt hơn dây chuyền II.
+	}
+\end{ex}
+
+\begin{ex}%[0D6H1-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 8, Phần I Câu 4
+	Cho số gần đúng $a = 15\,453\,286$ với độ chính xác $d = 300$. Số quy tròn của số gần đúng $a$ là
+	\choice
+	{$15\,453\,300$}
+	{\True $15\,453\,000$}
+	{$15\,453\,200$}
+	{$15\,454\,000$}
+	\loigiai{
+		Vì độ chính xác $d = 300$ có hàng lớn nhất là hàng trăm nên ta quy tròn số $a$ đến hàng nghìn.\\
+		Chữ số hàng trăm là $2 < 5$ nên giữ nguyên chữ số hàng nghìn và thay các chữ số sau nó bằng chữ số $0$, được số quy tròn là $15\,453\,000$.
+	}
+\end{ex}
+
+\begin{ex}%[0D6H2-1]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Hòa Vang (Đà Nẵng), Mã 123, Phần II Câu 2
+	Cho bảng phân bố tần số về số tiền thưởng cho nhân viên trong một công ty A cuối năm $2025$ như sau:
+	\begin{center}
+		\begin{tabular}{|l|c|c|c|c|c|}
+			\hline
+			Số tiền thưởng (triệu đồng) & $7$ & $8$ & $9$ & $10$ & $11$ \\
+			\hline
+			Tần số & $5$ & $15$ & $10$ & $6$ & $7$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True Công ty A có $43$ nhân viên}
+	{\True Không có nhân viên nào có số tiền thưởng dưới $7$ triệu đồng}
+	{Có $6$ nhân viên có số tiền thưởng từ $10$ triệu đồng trở lên}
+	{\True Mốt của bảng phân bố tần số đã cho là $8$ triệu đồng}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Tổng số nhân viên của công ty bằng tổng các tần số: $n = 5 + 15 + 10 + 6 + 7 = 43$.
+			\itemch Đúng. Giá trị nhỏ nhất trong bảng là $7$ triệu đồng nên không có nhân viên nào nhận thưởng dưới $7$ triệu đồng.
+			\itemch Sai. Số nhân viên nhận thưởng từ $10$ triệu đồng trở lên gồm mức $10$ triệu và $11$ triệu, có tất cả $6 + 7 = 13$ nhân viên.
+			\itemch Đúng. Giá trị có tần số lớn nhất là $8$ triệu đồng (tần số $15$), nên mốt là $8$ triệu đồng.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[0D6N3-1]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 6, Phần I Câu 10
+	Số đặc trưng nào sau đây đo xu thế trung tâm của mẫu số liệu?
+	\choice
+	{Khoảng biến thiên}
+	{Khoảng tứ phân vị}
+	{\True Trung vị}
+	{Độ lệch chuẩn}
+	\loigiai{
+		Các số đặc trưng đo xu thế trung tâm gồm số trung bình cộng, trung vị, tứ phân vị và mốt; còn khoảng biến thiên, khoảng tứ phân vị, phương sai và độ lệch chuẩn đo mức độ phân tán.
+	}
+\end{ex}
+
+\begin{ex}%[0D6H3-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 11, Phần I Câu 1 (đã kiểm tính lại trung vị chính xác)
+	Trong kì thi tốt nghiệp THPT năm $2022$, $10$ địa phương có điểm trung bình môn Toán cao nhất cả nước lần lượt là: $7{,}4$; $7{,}3$; $7{,}15$; $7{,}06$; $7{,}0$; $7{,}0$; $6{,}98$; $6{,}92$; $6{,}92$; $6{,}82$. Trung vị của mẫu số liệu thống kê trên bằng
+	\choice
+	{\True $7{,}0$}
+	{$6{,}99$}
+	{$7{,}06$}
+	{$6{,}98$}
+	\loigiai{
+		Sắp xếp mẫu số liệu theo thứ tự không giảm ($n = 10$):
+		$$6{,}82;\; 6{,}92;\; 6{,}92;\; 6{,}98;\; 7{,}0;\; 7{,}0;\; 7{,}06;\; 7{,}15;\; 7{,}3;\; 7{,}4.$$
+		Vì cỡ mẫu $n = 10$ chẵn nên trung vị là trung bình cộng của số thứ $5$ và số thứ $6$: $M_e = \dfrac{7{,}0 + 7{,}0}{2} = 7{,}0$.
+	}
+\end{ex}
+
+\begin{ex}%[0D6N3-5]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 1, Phần I Câu 8
+	Số áo bán được trong một quý ở cửa hàng bán áo sơ mi nam được thống kê trong bảng sau:
+	\begin{center}
+		\begin{tabular}{|l|c|c|c|c|c|c|}
+			\hline
+			Cỡ áo & $37$ & $38$ & $39$ & $40$ & $41$ & $42$ \\
+			\hline
+			Tần số & $45$ & $126$ & $125$ & $110$ & $40$ & $12$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	Giá trị mốt của bảng phân bố tần số trên bằng
+	\choice
+	{$42$}
+	{$126$}
+	{\True $38$}
+	{$12$}
+	\loigiai{
+		Mốt của mẫu số liệu là giá trị có tần số lớn nhất. Trong bảng trên, tần số lớn nhất là $126$ ứng với cỡ áo $38$, nên mốt bằng $38$.
+	}
+\end{ex}
+
+\begin{ex}%[0D6H4-2]
+% nguon: Đề cuối HK1 Toán 10 2025-2026 – THPT Ngô Gia Tự 1 (Đắk Lắk), Mã 101, Phần II Câu 1
+	Mẫu số liệu sau cho biết chiều cao (đơn vị cm) của $10$ bạn trong tổ:
+	$$163;\quad 159;\quad 172;\quad 167;\quad 165;\quad 160;\quad 168;\quad 170;\quad 161;\quad 162.$$
+	Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{Phương sai của mẫu số liệu là $s^2 = 17{,}6$}
+	{\True Khoảng tứ phân vị của mẫu số liệu là $\Delta_Q = 7$}
+	{\True Số trung vị của mẫu số liệu là $M_e = 164$}
+	{Khoảng biến thiên của mẫu số liệu là $R = 12$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Sai. Số trung bình là $\overline{x} = \dfrac{1647}{10} = 164{,}7$, suy ra phương sai $s^2 = \dfrac{1}{10}\sum_{i=1}^{10}(x_i - 164{,}7)^2 = 17{,}61 \ne 17{,}6$.
+			\itemch Đúng. Sắp xếp mẫu theo thứ tự tăng dần: $159; 160; 161; 162; 163; 165; 167; 168; 170; 172$. Nửa trái gồm $5$ số đầu có trung vị $Q_1 = 161$, nửa phải gồm $5$ số cuối có trung vị $Q_3 = 168$, nên $\Delta_Q = 168 - 161 = 7$.
+			\itemch Đúng. Vì $n = 10$ chẵn nên $M_e = \dfrac{163 + 165}{2} = 164$.
+			\itemch Sai. Khoảng biến thiên là $R = 172 - 159 = 13 \ne 12$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{ex}%[0D6V4-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 4, Phần II Bài 2
+	Số lượng thiệp xuân của các lớp làm được trong cuộc thi thiết kế được thống kê trong bảng sau:
+	\begin{center}
+		\begin{tabular}{|l|c|c|c|c|c|c|}
+			\hline
+			Số lượng thiệp & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ \\
+			\hline
+			Số lớp & $10$ & $12$ & $7$ & $15$ & $7$ & $4$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	Xét tính đúng, sai của các khẳng định sau:
+	\choiceTF
+	{\True Mẫu số liệu không có giá trị bất thường}
+	{\True Trung bình mỗi lớp làm được khoảng $7$ thiệp (làm tròn đến hàng đơn vị)}
+	{Mốt của mẫu số liệu bằng $6$}
+	{\True Khoảng tứ phân vị của mẫu số liệu bằng $2$}
+	\loigiai{
+		\begin{itemchoice}
+			\itemch Đúng. Cỡ mẫu $n = 55$, ta có $Q_2 = x_{28} = 7$, $Q_1 = x_{14} = 6$, $Q_3 = x_{42} = 8$ nên $\Delta_Q = 2$. Đoạn giới hạn $[Q_1 - 1{,}5\Delta_Q; Q_3 + 1{,}5\Delta_Q] = [3; 11]$ chứa toàn bộ các giá trị từ $5$ đến $10$, nên mẫu không có giá trị bất thường.
+			\itemch Đúng. Số trung bình là $\overline{x} = \dfrac{5 \cdot 10 + 6 \cdot 12 + 7 \cdot 7 + 8 \cdot 15 + 9 \cdot 7 + 10 \cdot 4}{55} = \dfrac{394}{55} \approx 7{,}16 \approx 7$.
+			\itemch Sai. Giá trị có tần số lớn nhất là $8$ (tần số $15$) nên mốt bằng $8$.
+			\itemch Đúng. Khoảng tứ phân vị là $\Delta_Q = Q_3 - Q_1 = 8 - 6 = 2$.
+		\end{itemchoice}
+	}
+\end{ex}
+
+\begin{bt}%[0D6V4-3]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 1, Phần III Bài 2
+	Hàm lượng Natri (đơn vị mg) trong $100\text{ g}$ một số loại ngũ cốc được ghi lại như sau:
+	$$0;\; 340;\; 70;\; 140;\; 200;\; 180;\; 210;\; 150;\; 100;\; 130;\; 140;\; 180;\; 190;\; 160;\; 290;\; 50;\; 220;\; 180;\; 200;\; 210.$$
+	Gọi $T$ là tổng các giá trị bất thường của mẫu số liệu trên. Giá trị của $T$ bằng bao nhiêu?
+	\shortans{340}
+	\loigiai{
+		Sắp xếp mẫu số liệu ($n = 20$) theo thứ tự tăng dần:
+		$$0; 50; 70; 100; 130; 140; 140; 150; 160; 180; 180; 180; 190; 200; 200; 210; 210; 220; 290; 340.$$
+		Ta có $Q_1 = \dfrac{130 + 140}{2} = 135$, $Q_3 = \dfrac{200 + 210}{2} = 205$, suy ra $\Delta_Q = 205 - 135 = 70$.\\
+		Ngưỡng dưới $Q_1 - 1{,}5\Delta_Q = 135 - 105 = 30$; ngưỡng trên $Q_3 + 1{,}5\Delta_Q = 205 + 105 = 310$.\\
+		Các giá trị bất thường của mẫu gồm $0$ và $340$, nên $T = 0 + 340 = 340$.
+	}
+\end{bt}
+
+\begin{bt}%[0D6H4-4]
+% nguon: Đề HK1 Toán 10 2025-2026 – THPT Kiến An (Hải Phòng), Mã 101, Phần III Câu 1
+	Tại một trạm y tế của phường, người ta khảo sát độ tuổi của các trẻ em dưới $15$ tuổi và thu được bảng số liệu sau:
+	\begin{center}
+		\begin{tabular}{|l|c|c|c|c|c|c|c|c|c|}
+			\hline
+			Tuổi & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ & $12$ & $13$ & $14$ \\
+			\hline
+			Số trẻ em & $1$ & $1$ & $2$ & $5$ & $3$ & $3$ & $2$ & $2$ & $1$ \\
+			\hline
+		\end{tabular}
+	\end{center}
+	Hãy tính độ lệch chuẩn của mẫu số liệu trên (làm tròn kết quả đến hàng phần trăm).
+	\shortans{2,04}
+	\loigiai{
+		Cỡ mẫu $n = 1 + 1 + 2 + 5 + 3 + 3 + 2 + 2 + 1 = 20$.\\
+		Số trung bình: $\overline{x} = \dfrac{6 \cdot 1 + 7 \cdot 1 + 8 \cdot 2 + 9 \cdot 5 + 10 \cdot 3 + 11 \cdot 3 + 12 \cdot 2 + 13 \cdot 2 + 14 \cdot 1}{20} = \dfrac{201}{20} = 10{,}05$.\\
+		Phương sai:
+		$$s^2 = \dfrac{1}{20}\big[(6-10{,}05)^2 + (7-10{,}05)^2 + 2(8-10{,}05)^2 + 5(9-10{,}05)^2 + 3(10-10{,}05)^2 + 3(11-10{,}05)^2 + 2(12-10{,}05)^2 + 2(13-10{,}05)^2 + (14-10{,}05)^2\big] = \dfrac{82{,}95}{20} = 4{,}1475.$$
+		Độ lệch chuẩn: $s = \sqrt{4{,}1475} \approx 2{,}0365 \approx 2{,}04$.
+	}
+\end{bt}
+
+\begin{bt}%[0D6V4-4]
+% nguon: Bộ đề ôn tập cuối kì 1 Toán 10 2026-2027 – Đề 4, Phần III Bài 2
+	Tốc độ tăng trưởng GDP của Việt Nam giai đoạn $2012\text{--}2019$ lần lượt là: $5{,}25$; $5{,}42$; $5{,}98$; $6{,}68$; $6{,}21$; $6{,}81$; $7{,}08$; $7{,}02$ (đơn vị $\%$). Tính phương sai của mẫu số liệu đó (làm tròn kết quả đến hàng phần trăm).
+	\shortans{0,44}
+	\loigiai{
+		Cỡ mẫu $n = 8$. Số trung bình là $\overline{x} = \dfrac{5{,}25 + 5{,}42 + 5{,}98 + 6{,}68 + 6{,}21 + 6{,}81 + 7{,}08 + 7{,}02}{8} = \dfrac{50{,}45}{8} = 6{,}30625$.\\
+		Trung bình các bình phương là $\overline{x^2} = \dfrac{5{,}25^2 + 5{,}42^2 + 5{,}98^2 + 6{,}68^2 + 6{,}21^2 + 6{,}81^2 + 7{,}08^2 + 7{,}02^2}{8} \approx 40{,}2086$.\\
+		Phương sai của mẫu số liệu là $s^2 = \overline{x^2} - (\overline{x})^2 \approx 40{,}2086 - (6{,}30625)^2 \approx 0{,}44$.
+	}
+\end{bt}
