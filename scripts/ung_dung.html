@@ -721,7 +721,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <button id="nut-luu">Lưu ma trận</button>
     <button id="nut-on-thi" title="Ma trận đề ôn thi học kì 12–4–6: lấy câu từ ngân hàng hoặc sinh prompt cho AI tạo đề">Ôn thi học kì</button>
     <button id="nut-ot-lt" title="Ôn thi học kì phần LÝ THUYẾT: nhiều bài → AI soạn trắc nghiệm công thức, định nghĩa, tính chất (có bẫy) → trộn nhiều mã đề">📚 Ôn thi lý thuyết</button>
-    <button id="nut-kt15" data-mo="Chọn 1 hoặc nhiều bài → ma trận 15 phút (TN · Đ/S · TLN · TL) → lấy từ ngân hàng hoặc tạo prompt AI rồi dán vào tạo đề">⏱ Kiểm tra 15 phút</button>
+    <button id="nut-kt15" data-mo="Chọn 1 hoặc nhiều bài → mẫu kiểm tra 5p, 10p, 15p, 30p, 45p (TN · Đ/S · TLN · TL) → lấy từ ngân hàng hoặc AI sinh đề">⏱ Kiểm tra trên lớp (5p · 15p · 45p)</button>
     <button id="nut-ts10" title="Ngân hàng đề tuyển sinh 10 Toán TP.HCM: 7 bài theo bảng dạng 135 đề, tạo đề ngẫu nhiên tự luận + lời giải">Tuyển sinh 10</button>
     <button id="nut-tron-file" title="Trộn một đề có sẵn (file .tex/.txt/.json đúng cấu trúc, vd đề AI gõ lại) thành nhiều mã đề, xuất PDF / Word / đáp án Excel">Trộn đề từ file</button>
     <input type="file" id="tep-tron" accept=".tex,.txt,.md,.json" hidden>
@@ -1129,24 +1129,52 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <button id="ot-tron" class="chinh" style="margin-left:auto" disabled>🔀 Trộn nhiều mã đề · PDF · lời giải · Word K12Online…</button></div>
 </div></div>
 <div id="hop-kt15"><div class="noi">
-  <h2>⏱ Kiểm tra 15 phút trên lớp <small style="font-weight:400;color:#64748b">chọn 1 hoặc nhiều bài · lấy từ ngân hàng hoặc AI sinh đề</small>
+  <h2>⏱ Kiểm tra trên lớp (5p · 15p · 45p) <small style="font-weight:400;color:#64748b">chọn 1 hoặc nhiều bài · lấy từ ngân hàng hoặc AI sinh đề</small>
     <span id="kt15-lop" style="display:flex;gap:4px;flex-wrap:wrap"></span>
     <button id="kt15-dong" style="margin-left:auto">Đóng</button></h2>
   <div class="than">
     <div class="trai"><input id="kt15-tim" type="search" placeholder="🔍 Tìm bài (không dấu)…"><div id="kt15-ds"></div></div>
     <div class="phai">
+      <div class="o" style="background:#eff6ff;border-color:#bfdbfe">
+        <div class="hang" style="margin:0"><b>📂 Mẫu kiểm tra đã lưu:</b>
+          <select id="kt15-mau-ds" style="flex:1;min-width:210px"><option value="">— Chưa có mẫu đã lưu —</option></select>
+          <button id="kt15-mau-mo" title="Nạp lại toàn bộ bài và ma trận đã lưu">📂 Mở mẫu</button>
+          <button id="kt15-mau-luu" class="chinh" title="Lưu ma trận bài kiểm tra hiện tại để dùng cho lớp/đợt khác">💾 Lưu mẫu</button>
+          <button id="kt15-mau-xoa" title="Xoá mẫu đang chọn">🗑</button>
+        </div>
+        <small id="kt15-mau-tt" class="nho" style="display:block;margin-top:3px"></small>
+      </div>
       <div class="o">
-        <h3>1. Ma trận kiểm tra 15 phút <small id="kt15-tong" style="font-weight:400;color:#4f46e5"></small></h3>
-        <div class="hang">
-          <span style="font-size:12.5px;color:#475569">Mẫu nhanh (chia đều vào các bài đã chọn):</span>
-          <button class="kt15-mau" data-m="4,0,1,2,0" title="4 TN + 1 Đúng/Sai + 2 Trả lời ngắn (chuẩn 2025)">⚡ 4 TN · 1 Đ/S · 2 TLN</button>
-          <button class="kt15-mau" data-m="4,2,0,2,0" title="6 TN (4 NB, 2 TH) + 2 Trả lời ngắn">⚡ 6 TN · 2 TLN</button>
-          <button class="kt15-mau" data-m="6,4,0,0,0" title="10 câu trắc nghiệm nhanh">⚡ 10 TN</button>
-          <button class="kt15-mau" data-m="0,0,0,0,2" title="2 bài tự luận 15 phút">⚡ 2 Tự luận</button>
+        <h3>1. Ma trận bài kiểm tra <small id="kt15-tong" style="font-weight:400;color:#4f46e5"></small></h3>
+        <div style="display:flex;flex-direction:column;gap:5px;margin:4px 0 8px">
+          <div class="hang" style="margin:0;gap:6px">
+            <span style="font-size:12px;color:#475569;min-width:96px"><b>Đầu giờ (5–10p):</b></span>
+            <button class="kt15-mau" data-m="3,2,0,0,0" data-tg="5 phút" data-ten="KIỂM TRA ĐẦU GIỜ (5 PHÚT)" title="5 TN nhanh (3 NB + 2 TH) — kiểm tra bài cũ 5 phút">⚡ 5p · 5 TN nhanh</button>
+            <button class="kt15-mau" data-m="2,2,0,1,0" data-tg="10 phút" data-ten="KIỂM TRA NHANH 10 PHÚT" title="4 TN (2 NB + 2 TH) + 1 Trả lời ngắn — 10 phút">⚡ 10p · 4 TN · 1 TLN</button>
+          </div>
+          <div class="hang" style="margin:0;gap:6px">
+            <span style="font-size:12px;color:#475569;min-width:96px"><b>15 phút (chuẩn):</b></span>
+            <button class="kt15-mau" data-m="3,1,1,2,0" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="4 TN (3 NB + 1 TH) + 1 Đúng/Sai + 2 Trả lời ngắn — chuẩn 2025 THPT">⚡ 15p · 4 TN · 1 Đ/S · 2 TLN</button>
+            <button class="kt15-mau" data-m="2,2,2,0,0" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="4 TN + 2 Đúng/Sai — luyện nhận định Đúng/Sai">⚡ 15p · 4 TN · 2 Đ/S</button>
+            <button class="kt15-mau" data-m="0,0,2,2,0" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="2 Đúng/Sai + 2 Trả lời ngắn — không khoanh trắc nghiệm">⚡ 15p · 2 Đ/S · 2 TLN</button>
+            <button class="kt15-mau" data-m="4,2,0,2,0" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="6 TN (4 NB + 2 TH) + 2 Trả lời ngắn">⚡ 15p · 6 TN · 2 TLN</button>
+            <button class="kt15-mau" data-m="2,2,0,0,1" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="4 TN + 1 bài Tự luận trình bày">⚡ 15p · 4 TN · 1 Tự luận</button>
+            <button class="kt15-mau" data-m="4,2,0,0,1" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="6 TN + 1 Tự luận — chuẩn THCS &amp; THPT kết hợp">⚡ 15p · 6 TN · 1 Tự luận</button>
+            <button class="kt15-mau" data-m="6,4,0,0,0" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="10 câu Trắc nghiệm nhanh (6 NB + 4 TH)">⚡ 15p · 10 TN</button>
+            <button class="kt15-mau" data-m="0,0,0,0,2" data-tg="15 phút" data-ten="KIỂM TRA 15 PHÚT" title="2 bài Tự luận 15 phút">⚡ 15p · 2 Tự luận</button>
+          </div>
+          <div class="hang" style="margin:0;gap:6px">
+            <span style="font-size:12px;color:#475569;min-width:96px"><b>1 tiết (30–45p):</b></span>
+            <button class="kt15-mau" data-m="3,3,2,2,0" data-tg="30 phút" data-ten="KIỂM TRA 30 PHÚT" title="6 TN + 2 Đúng/Sai + 2 Trả lời ngắn — kiểm tra giữa chương 30 phút">⚡ 30p · 6 TN · 2 Đ/S · 2 TLN</button>
+            <button class="kt15-mau" data-m="4,4,2,4,0" data-tg="45 phút" data-ten="KIỂM TRA 1 TIẾT" title="8 TN + 2 Đúng/Sai + 4 Trả lời ngắn — chuẩn 2025 rút gọn 45 phút">⚡ 45p · 8 TN · 2 Đ/S · 4 TLN</button>
+            <button class="kt15-mau" data-m="4,4,0,0,3" data-tg="45 phút" data-ten="KIỂM TRA 1 TIẾT" title="8 TN + 3 Tự luận — chuẩn kiểm tra 1 tiết THCS (Lớp 6–9)">⚡ 45p · 8 TN · 3 Tự luận</button>
+            <button class="kt15-mau" data-m="0,0,0,0,4" data-tg="45 phút" data-ten="KIỂM TRA 1 TIẾT" title="4 bài Tự luận — kiểm tra chương tự luận hoàn toàn">⚡ 45p · 4 Tự luận</button>
+          </div>
         </div>
         <div id="kt15-bang-boc"><span class="nho">Tích chọn 1 hoặc nhiều bài ở cột bên trái (có thể đổi lớp ở thanh trên).</span></div>
         <div class="hang" style="margin-top:8px">
-          <label>Tên bài kiểm tra <input type="text" id="kt15-ten" size="26" value="KIỂM TRA 15 PHÚT"></label>
+          <label>Tên bài kiểm tra <input type="text" id="kt15-ten" size="24" value="KIỂM TRA 15 PHÚT"></label>
+          <label>Thời gian <select id="kt15-tg"><option>5 phút</option><option>10 phút</option><option selected>15 phút</option><option>30 phút</option><option>45 phút</option></select></label>
           <label>Số mã đề <input type="number" id="kt15-so-de" min="1" max="20" value="4"></label>
           <label>Mã bắt đầu <input type="number" id="kt15-bat-dau" value="101" style="width:66px"></label>
           <label class="hop"><input type="checkbox" id="kt15-khac"> Mỗi mã đề câu khác nhau</label>
@@ -1160,7 +1188,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
         <h3>2A. Tạo đề từ ngân hàng hệ thống</h3>
         <div class="hang">
           <button id="kt15-xem" class="chinh" disabled title="Xem trước các câu rút từ ngân hàng, đổi nhanh hoặc chọn theo nhóm, rồi xuất PDF / Word / Link thi trực tuyến">👁 Xem trước &amp; đổi câu (Ngân hàng)</button>
-          <button id="kt15-ra" disabled title="Xuất thẳng các mã đề 15 phút từ ngân hàng (PDF, Word, đáp án Excel theo tuỳ chọn trang chủ)">⚡ Ra đề ngay từ ngân hàng</button>
+          <button id="kt15-ra" disabled title="Xuất thẳng các mã đề từ ngân hàng (PDF, Word, đáp án Excel theo tuỳ chọn trang chủ)">⚡ Ra đề ngay từ ngân hàng</button>
           <small id="kt15-kho-tt" class="nho"></small>
         </div>
       </div>
@@ -1170,7 +1198,8 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
           <button id="kt15-p">📝 Tạo prompt AI</button>
           <button id="kt15-chep">📋 Chép prompt</button>
           <button id="kt15-tai-p">⬇ Tải prompt (.md)</button>
-          <small class="nho">Chép prompt → dán vào ChatGPT / Gemini / Claude → dán khối <code>```latex</code> trả về xuống ô dưới.</small>
+          <button id="kt15-api" title="Gọi AI tự động bằng khoá API đã lưu (⚙ Khoá AI…)">⚡ Nhờ AI soạn luôn (API)</button>
+          <a href="#" id="kt15-khoa" style="font-size:12.5px;font-weight:600" title="Quản lý khoá API (dùng chung toàn ứng dụng)">⚙ Khoá AI…</a>
         </div>
         <textarea id="kt15-pv" rows="6" hidden readonly style="width:100%;font:12px/1.4 ui-monospace,monospace"></textarea>
         <textarea id="kt15-dan" rows="5" style="width:100%;font:12px/1.4 ui-monospace,monospace;margin-top:6px" placeholder="Dán kết quả AI ở đây (khối ```latex … ``` gồm các \begin{ex}…\end{ex} / \begin{bt}…\end{bt})"></textarea>
@@ -1182,7 +1211,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
   <div class="chan">
     <button id="kt15-nhap" disabled title="Kiểm tra, biên dịch thử từng câu AI vừa đọc và nhập vào ngân hàng">📥 Nhập câu AI vào ngân hàng</button>
     <button id="kt15-luu" disabled>💾 Lưu file .tex</button>
-    <button id="kt15-tron" class="chinh" style="margin-left:auto" disabled>🔀 Trộn đề 15 phút từ câu AI (PDF · Word · K12Online…)</button>
+    <button id="kt15-tron" class="chinh" style="margin-left:auto" disabled>🔀 Trộn đề từ câu AI (PDF · Word · K12Online…)</button>
   </div>
 </div></div>
 <div id="hop-pnc"><div class="noi">
@@ -2289,13 +2318,13 @@ $("#nut-ot-lt").onclick=async()=>{if(!DL)await tai();
   $("#hop-ot").style.display="flex";otVeChon();otMoLop(lops.includes(OT.lop)?OT.lop:lops[0]);otTaiMau();
   if($("#ot-dan").value.trim()&&!OT.cau.length)otDoc()};
 
-// ---------------- ⏱ KIỂM TRA 15 PHÚT TRÊN LỚP (nhiều bài · ngân hàng hoặc prompt AI)
-const KT15={lop:10,chon:[],cau:[]};  // chon: [{bai,lop,ten,tn_n,tn_h,ds_h,tln_v,tl}]
+// ---------------- ⏱ KIỂM TRA TRÊN LỚP (5p · 15p · 45p — nhiều bài · ngân hàng hoặc AI)
+const KT15={lop:10,chon:[],cau:[],mau:[]};  // chon: [{bai,lop,ten,tn_n,tn_h,ds_h,tln_v,tl}]
 try{const x=JSON.parse(localStorage.getItem("nh_kt15")||"{}");KT15.chon=x.chon||[];KT15.lop=x.lop||10;
-  if(x.ten)$("#kt15-ten").value=x.ten;if(x.so_de)$("#kt15-so-de").value=x.so_de;if(x.bat_dau)$("#kt15-bat-dau").value=x.bat_dau;
+  if(x.ten)$("#kt15-ten").value=x.ten;if(x.tg)$("#kt15-tg").value=x.tg;if(x.so_de)$("#kt15-so-de").value=x.so_de;if(x.bat_dau)$("#kt15-bat-dau").value=x.bat_dau;
   if(x.khac!=null)$("#kt15-khac").checked=!!x.khac;if(x.ghi!=null)$("#kt15-ghi").value=x.ghi;if(x.dan)$("#kt15-dan").value=x.dan}catch(_){}
 function kt15Luu(){try{localStorage.setItem("nh_kt15",JSON.stringify({chon:KT15.chon,lop:KT15.lop,ten:$("#kt15-ten").value,
-  so_de:$("#kt15-so-de").value,bat_dau:$("#kt15-bat-dau").value,khac:$("#kt15-khac").checked,ghi:$("#kt15-ghi").value,
+  tg:$("#kt15-tg").value,so_de:$("#kt15-so-de").value,bat_dau:$("#kt15-bat-dau").value,khac:$("#kt15-khac").checked,ghi:$("#kt15-ghi").value,
   dan:$("#kt15-dan").value.slice(0,200000)}))}catch(_){}}
 function kt15BaiTheoLop(lop){
   const map=new Map();
@@ -2387,8 +2416,53 @@ document.querySelectorAll(".kt15-mau").forEach(btn=>btn.onclick=()=>{
   const chia=(tong,n)=>Array.from({length:n},(_,i)=>Math.floor(tong/n)+(i<tong%n?1:0));
   const n=KT15.chon.length, A=chia(a,n), B=chia(b,n), C=chia(c,n), D=chia(d,n), E=chia(e,n);
   KT15.chon.forEach((x,i)=>{x.tn_n=A[i];x.tn_h=B[i];x.ds_h=C[i];x.tln_v=D[i];x.tl=E[i]});
+  if(btn.dataset.tg) $("#kt15-tg").value=btn.dataset.tg;
+  if(btn.dataset.ten) $("#kt15-ten").value=btn.dataset.ten;
   $("#kt15-pv").hidden=true; kt15VeBang();
 });
+function kt15Cfg(){return {bai:KT15.chon,ten:$("#kt15-ten").value.trim(),thoi_gian:$("#kt15-tg").value,
+  ghi_chu:$("#kt15-ghi").value.trim(),kem_kt:$("#kt15-kt").checked,so_de:+$("#kt15-so-de").value||4,
+  bat_dau:+$("#kt15-bat-dau").value||101,khac:$("#kt15-khac").checked}}
+function kt15VeMau(ds){
+  KT15.mau=ds||[];
+  const sel=$("#kt15-mau-ds");
+  if(!KT15.mau.length){sel.innerHTML=`<option value="">— Chưa có mẫu đã lưu —</option>`;return}
+  sel.innerHTML=KT15.mau.map(m=>{
+    const bai=(m.cfg&&m.cfg.bai)||[], tg=(m.cfg&&m.cfg.thoi_gian)||"15 phút";
+    return `<option value="${esc(m.id)}">${esc(m.ten_mau)} (${bai.length} bài · ${esc(tg)} · ${esc(m.luu_luc||"")})</option>`;
+  }).join("");
+}
+async function kt15TaiMau(){const r=await api("/api/kt15/mau-ds",{}).catch(()=>null);if(r&&r.ok)kt15VeMau(r.ds)}
+$("#kt15-mau-luu").onclick=async()=>{
+  if(!KT15.chon.length){alert("Chọn ít nhất một bài trước khi lưu mẫu.");return}
+  const goiY=`${$("#kt15-ten").value.trim()||"Kiểm tra"} — Lớp ${KT15.lop}`;
+  const tenMau=prompt("Đặt tên mẫu kiểm tra để dùng lại cho lớp/đợt khác:",goiY);
+  if(!tenMau||!tenMau.trim())return;
+  const r=await api("/api/kt15/mau-luu",{ten_mau:tenMau.trim(),cfg:kt15Cfg()});
+  if(!r.ok){alert(r.loi||"Chưa lưu được.");return}
+  kt15VeMau(r.ds); $("#kt15-mau-ds").value=r.item.id;
+  $("#kt15-mau-tt").textContent=`✓ Đã lưu mẫu “${r.item.ten_mau}”.`;
+};
+$("#kt15-mau-mo").onclick=()=>{
+  const id=$("#kt15-mau-ds").value, m=KT15.mau.find(x=>x.id===id);
+  if(!m){alert("Chưa có mẫu nào để mở.");return}
+  const cfg=m.cfg||{};
+  KT15.chon=(cfg.bai||[]).map(x=>({...x}));
+  if(cfg.ten!=null)$("#kt15-ten").value=cfg.ten;
+  if(cfg.thoi_gian)$("#kt15-tg").value=cfg.thoi_gian;
+  if(cfg.so_de)$("#kt15-so-de").value=cfg.so_de;
+  if(cfg.bat_dau)$("#kt15-bat-dau").value=cfg.bat_dau;
+  if(cfg.khac!=null)$("#kt15-khac").checked=!!cfg.khac;
+  if(cfg.ghi_chu!=null)$("#kt15-ghi").value=cfg.ghi_chu;
+  if(cfg.kem_kt!=null)$("#kt15-kt").checked=!!cfg.kem_kt;
+  kt15VeBang(); kt15VeDs();
+  $("#kt15-mau-tt").textContent=`✓ Đã mở mẫu “${m.ten_mau}”.`;
+};
+$("#kt15-mau-xoa").onclick=async()=>{
+  const id=$("#kt15-mau-ds").value, m=KT15.mau.find(x=>x.id===id); if(!m)return;
+  if(!confirm(`Xoá mẫu “${m.ten_mau}”?`))return;
+  const r=await api("/api/kt15/mau-xoa",{id}); if(r.ok){kt15VeMau(r.ds);$("#kt15-mau-tt").textContent=`Đã xoá mẫu “${m.ten_mau}”.`}
+};
 function mtKT15(){
   const ds=KT15.chon; if(!ds.length){alert("Chọn ít nhất một bài.");return null}
   const phan=[];
@@ -2399,9 +2473,9 @@ function mtKT15(){
   const ycTL=gom("TL","H","tl"); if(ycTL.length) phan.push({loai:"TL",yeu_cau:ycTL});
   if(!phan.length){alert("Ma trận chưa có số câu nào.");return null}
   const mt=maTran(), lops=[...new Set(ds.map(x=>x.lop))].sort((a,b)=>a-b);
-  const ten=$("#kt15-ten").value.trim()||"KIỂM TRA 15 PHÚT";
+  const ten=$("#kt15-ten").value.trim()||"KIỂM TRA 15 PHÚT", tg=$("#kt15-tg").value||"15 phút";
   Object.assign(mt,{phan,ten:boDau(ten+`_lop${lops.join("_")}`).replace(/[^a-z0-9]+/gi,"_"),
-    ten_ky_thi:ten.toUpperCase(),mon:`TOÁN – Lớp ${lops.join(", ")||KT15.lop}`,thoi_gian:"15 phút",
+    ten_ky_thi:ten.toUpperCase(),mon:`TOÁN – Lớp ${lops.join(", ")||KT15.lop}`,thoi_gian:tg,
     so_ma_de:Math.max(1,+$("#kt15-so-de").value||4),ma_de_bat_dau:+$("#kt15-bat-dau").value||101,
     moi_ma_de_cau_khac_nhau:$("#kt15-khac").checked,bu_cung_nhom:true,mo_rong_dang_khac:true});
   return mt;
@@ -2419,15 +2493,15 @@ $("#kt15-ra").onclick=async()=>{
   try{
     const r=await api("/api/xuat",{ma_tran:mt,thu:false,bien_dich:$("#bien_dich").checked});
     $("#hop-kt15").style.display="none";
-    if(!r.ok){hopThoai("Chưa xuất được đề 15 phút",r.nhat_ky);return}
-    hopThoai(`Đã xuất đề 15 phút: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch PDF…":""),
+    if(!r.ok){hopThoai("Chưa xuất được bài kiểm tra",r.nhat_ky);return}
+    hopThoai(`Đã xuất bài kiểm tra: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch PDF…":""),
       [["Mở thư mục đề",()=>api("/api/mo",{duong_dan:r.thu_muc}),true]]);
     if(r.bien_dich) theoDoi(r.nhat_ky); tai();
   }finally{b.disabled=false;b.textContent="⚡ Ra đề ngay từ ngân hàng"}
 };
 async function kt15Prompt(){
   if(!KT15.chon.length){alert("Chọn ít nhất một bài.");return null}
-  const r=await api("/api/kt15/prompt",{cfg:{bai:KT15.chon,ten:$("#kt15-ten").value.trim(),ghi_chu:$("#kt15-ghi").value.trim(),kem_kt:$("#kt15-kt").checked}});
+  const r=await api("/api/kt15/prompt",{cfg:kt15Cfg()});
   if(!r.ok){alert(r.loi||"Chưa tạo được prompt.");return null}
   $("#kt15-pv").value=r.noi_dung; $("#kt15-pv").hidden=false; return r.noi_dung;
 }
@@ -2437,7 +2511,19 @@ $("#kt15-chep").onclick=async()=>{const p=$("#kt15-pv").hidden?await kt15Prompt(
   $("#kt15-tt").textContent="✓ Đã chép prompt — dán sang ChatGPT / Gemini / Claude."};
 $("#kt15-tai-p").onclick=async()=>{const p=$("#kt15-pv").hidden?await kt15Prompt():$("#kt15-pv").value; if(!p)return;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([p],{type:"text/markdown;charset=utf-8"}));
-  a.download=(boDau($("#kt15-ten").value.trim()||"Prompt_KT15p").replace(/[^a-z0-9]+/gi,"_")||"Prompt_KT15p")+".md";a.click()};
+  a.download=(boDau($("#kt15-ten").value.trim()||"Prompt_KT").replace(/[^a-z0-9]+/gi,"_")||"Prompt_KT")+".md";a.click()};
+$("#kt15-khoa").onclick=moKhoaTuHK;
+$("#kt15-api").onclick=async()=>{
+  if(!KT15.chon.length){alert("Chọn ít nhất một bài.");return}
+  const k=await api("/api/khoa-ai",{});
+  if(!k.co_khoa){alert("Chưa có khoá API AI — bấm ⚙ Khoá AI… để dán khoá.");moKhoaTuHK();return}
+  const r0=await api("/api/kt15/ai",{cfg:kt15Cfg()});
+  if(!r0.ok){alert(r0.loi||"Chưa gọi được AI.");return}
+  hopThoai("🤖 AI đang soạn bài kiểm tra trên lớp…","Đang chuẩn bị…");
+  let s;for(;;){await new Promise(t=>setTimeout(t,2000));s=await api("/api/trang-thai");$("#ht-noi").textContent=s.nhat_ky||"…";if(s.xong)break}
+  const r=s.ket_qua||{}; if(!r.ok)return;
+  $("#kt15-dan").value=r.van_ban||""; kt15Luu(); $("#hop-thoai").style.display="none"; await kt15Doc();
+};
 async function kt15Doc(){
   const v=$("#kt15-dan").value.trim(); if(!v){alert("Dán kết quả AI trước.");return}
   $("#kt15-tt").textContent="Đang đọc…";
@@ -2461,23 +2547,23 @@ const kt15File=()=>(boDau($("#kt15-ten").value.trim()||"Kiem_tra_15p").replace(/
 $("#kt15-luu").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([kt15Tex()],{type:"text/plain"}));a.download=kt15File();a.click()};
 $("#kt15-nhap").onclick=()=>{$("#hop-kt15").style.display="none";xemNhap([{ten:kt15File(),noi_dung:kt15Tex()}],"")};
 $("#kt15-tron").onclick=()=>{
-  const lops=[...new Set(KT15.chon.map(x=>x.lop))].sort((a,b)=>a-b);
+  const lops=[...new Set(KT15.chon.map(x=>x.lop))].sort((a,b)=>a-b), tg=$("#kt15-tg").value||"15 phút";
   TEP_TRON={ten:kt15File(),noi_dung:kt15Tex(),them:{ten_ky_thi:($("#kt15-ten").value.trim()||"KIỂM TRA 15 PHÚT").toUpperCase(),
-    mon:`TOÁN – Lớp ${lops.join(", ")||KT15.lop}`,thoi_gian:"15 phút"}};
-  $("#tron-ten").textContent=`${TEP_TRON.ten} (${KT15.cau.length} câu · Kiểm tra 15 phút)`;
+    mon:`TOÁN – Lớp ${lops.join(", ")||KT15.lop}`,thoi_gian:tg}};
+  $("#tron-ten").textContent=`${TEP_TRON.ten} (${KT15.cau.length} câu · ${tg})`;
   $("#tron-so").value=$("#kt15-so-de").value;$("#tron-bat-dau").value=$("#kt15-bat-dau").value;
   $("#tron-co").value=$("#kho_in").value;$("#tron-ct").value=$("#word_cong_thuc").value;$("#tron-thu-tu").value="ngau_nhien";
   $("#tron-pdf").disabled=!DL.pdflatex;$("#tron-pdf").checked=!!DL.pdflatex;
   $("#hop-kt15").style.display="none";$("#hop-tron").style.display="flex";
 };
 ["#kt15-ten","#kt15-so-de","#kt15-bat-dau","#kt15-ghi","#kt15-dan"].forEach(s=>$(s).oninput=kt15Luu);
-$("#kt15-khac").onchange=kt15Luu; $("#kt15-tim").oninput=kt15VeDs;
+$("#kt15-tg").onchange=()=>{kt15Luu();$("#kt15-pv").hidden=true}; $("#kt15-khac").onchange=kt15Luu; $("#kt15-tim").oninput=kt15VeDs;
 $("#kt15-dong").onclick=()=>$("#hop-kt15").style.display="none";
 $("#nut-kt15").onclick=async()=>{if(!DL)await tai();
   const lops=[...new Set(DL.dang.map(d=>d.lop))].sort((a,b)=>a-b);
   $("#kt15-lop").innerHTML=lops.map(l=>`<button data-l="${l}">Lớp ${l}</button>`).join("");
   $("#kt15-lop").querySelectorAll("button").forEach(b=>b.onclick=()=>kt15MoLop(+b.dataset.l));
-  $("#hop-kt15").style.display="flex"; kt15VeBang(); kt15MoLop(lops.includes(KT15.lop)?KT15.lop:lops[0]);
+  $("#hop-kt15").style.display="flex"; kt15VeBang(); kt15MoLop(lops.includes(KT15.lop)?KT15.lop:lops[0]); kt15TaiMau();
   if($("#kt15-dan").value.trim()&&!KT15.cau.length) kt15Doc();
 };
 
@@ -5399,7 +5485,7 @@ function htmlChao(){
            ["nut-phieu","📄 Phiếu bài học","Kiến thức trọng tâm, luyện tập, về nhà — xem trước & đổi câu"],
            ["nut-on-thi","🎯 Ôn thi học kì","Ma trận 12–4–6, lấy câu kho hoặc AI soạn câu thiếu"],
            ["nut-ot-lt","📚 Ôn thi lý thuyết","Trắc nghiệm công thức, định nghĩa, bẫy sai lầm + lưu mẫu"],
-           ["nut-kt15","⏱ Kiểm tra 15 phút","Chọn 1 hoặc nhiều bài · lấy từ ngân hàng hoặc AI sinh đề"],
+           ["nut-kt15","⏱ Kiểm tra trên lớp (5p · 15p · 45p)","Chọn nhiều bài · đủ mẫu 5p, 15p, 1 tiết · lấy kho hoặc AI sinh đề"],
            ["mo-mt","📂 Mở ma trận đã lưu",($("#ds-ma-tran").options.length-1)+" ma trận — hoặc tích chương ở cột trái"]];
   const gan=docLS("nh_gan_day",[]).filter(i=>$("#"+i)&&!o.some(x=>x[0]===i)).slice(0,5);
   return `<div class="chao">

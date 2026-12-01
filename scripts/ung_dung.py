@@ -219,6 +219,124 @@ def otlt_ai_nen(d):
     cong_viec.update(dang_chay=False, xong=True, ket_qua=ra)
 
 
+TEP_KT_MAU = os.path.join(GOC, "du-lieu", "kt_mau.json")
+
+
+def kt15_ds_mau():
+    if not os.path.exists(TEP_KT_MAU):
+        return []
+    try:
+        ds = json.load(open(TEP_KT_MAU, encoding="utf-8"))
+        return ds if isinstance(ds, list) else []
+    except Exception:
+        return []
+
+
+def kt15_luu_mau(ten_mau, cfg):
+    ten_mau = (ten_mau or "").strip() or (cfg or {}).get("ten") or "Mẫu kiểm tra"
+    ds = [x for x in kt15_ds_mau() if x.get("ten_mau") != ten_mau]
+    item = {"id": time.strftime("%Y%m%d_%H%M%S"), "ten_mau": ten_mau, "luu_luc": time.strftime("%d/%m/%Y %H:%M"), "cfg": dict(cfg or {})}
+    ds.insert(0, item)
+    os.makedirs(os.path.dirname(TEP_KT_MAU), exist_ok=True)
+    json.dump(ds[:50], open(TEP_KT_MAU, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return {"item": item, "ds": ds[:50]}
+
+
+def kt15_xoa_mau(mid):
+    ds = [x for x in kt15_ds_mau() if x.get("id") != mid]
+    os.makedirs(os.path.dirname(TEP_KT_MAU), exist_ok=True)
+    json.dump(ds, open(TEP_KT_MAU, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return ds
+
+
+def kt15_tao_prompt(cfg):
+    import kho_kien_thuc, de_ngoai
+    cfg = cfg or {}
+    ds = [x for x in (cfg.get("bai") or []) if x.get("bai") and sum(int(x.get(k) or 0) for k in ("tn_n", "tn_h", "ds_h", "tln_v", "tl")) > 0]
+    if not ds:
+        raise ValueError("Chọn ít nhất một bài và nhập số câu cần soạn.")
+    cac = kho_kien_thuc.cac_bai(tai_id_map())
+    hang, kt = [], []
+    tong = {"tn_n": 0, "tn_h": 0, "ds_h": 0, "tln_v": 0, "tl": 0}
+    for x in ds:
+        b = x["bai"]; inf = cac.get(b)
+        if not inf:
+            raise ValueError(f"Không tìm thấy bài {b}.")
+        v = {k: max(0, min(20, int(x.get(k) or 0))) for k in tong}
+        for k in tong:
+            tong[k] += v[k]
+        c_hang = sum(v.values())
+        hang.append(f"| Toán {inf['lop']} — Bài {inf['so_bai']}. {inf['ten_bai']} ({inf['ten_chuong']}) | `{b}` | {v['tn_n']} | {v['tn_h']} | {v['ds_h']} | {v['tln_v']} | {v['tl']} | **{c_hang}** |")
+        if cfg.get("kem_kt", True):
+            g = kho_kien_thuc.doc(b).strip()
+            if g:
+                g = re.split(r"^\s*%%\s*DANG\b", g, maxsplit=1, flags=re.M)[0]
+                g = re.sub(r"(?<!\\)%[^\n]*", "", g).strip()[:2000]
+                if g:
+                    kt.append(f"### `{b}` — {inf['ten_bai']}\n{g}")
+    tong_tat = sum(tong.values())
+    chung, dm, so_dm = de_ngoai._phan_chung([x["bai"] for x in ds])
+    ten = (cfg.get("ten") or "KIỂM TRA 15 PHÚT").strip()
+    tg = (cfg.get("thoi_gian") or "15 phút").strip()
+    ghi = (cfg.get("ghi_chu") or "").strip()
+    p = (
+        f"# NHIỆM VỤ — {ten} ({tg})\n"
+        f"Bạn là giáo viên Toán giỏi (chương trình GDPT 2018, sách Kết nối tri thức). Hãy soạn **ĐÚNG {tong_tat} câu hỏi** "
+        f"cho bài **{ten}** trên lớp (thời gian làm bài **{tg}**, đề bài mạch lạc, khối lượng tính toán vừa sức làm trong {tg}):\n"
+        f"- Phần I — Trắc nghiệm 4 phương án: **{tong['tn_n'] + tong['tn_h']} câu** ({tong['tn_n']} Nhận biết `N`, {tong['tn_h']} Thông hiểu `H`).\n"
+        f"- Phần II — Đúng/Sai: **{tong['ds_h']} câu** (mức Thông hiểu `H`, 4 ý tăng dần độ khó).\n"
+        f"- Phần III — Trả lời ngắn: **{tong['tln_v']} câu** (mức Vận dụng `V`, đáp số tối đa 4 ký tự, dấu phẩy thập phân).\n"
+        + (f"- Phần IV — Tự luận: **{tong['tl']} bài** (trình bày đủ bước).\n" if tong["tl"] else "")
+        + "\n## Ma trận chi tiết theo từng bài\n"
+        "| Bài | Mã bài | TN (NB) | TN (TH) | Đ/S (TH) | TLN (VD) | Tự luận | Cộng |\n"
+        "|---|---|---|---|---|---|---|---|\n"
+        + "\n".join(hang) + "\n\n"
+        "## Quy ước 4 mức độ nhận thức\n"
+        "- `N` (Nhận biết): 1 bước trực tiếp, nhận diện công thức/khái niệm.\n"
+        "- `H` (Thông hiểu): 2–3 bước biến đổi quen thuộc trong bài.\n"
+        "- `V` (Vận dụng): 3–4 bước suy luận / thực tế vừa tầm thời lượng làm bài.\n"
+        "- `C` (Vận dụng cao): bài toán phân hoá sâu.\n"
+        + (f"\n## Yêu cầu thêm / Đợt sinh đề của giáo viên\n{ghi}\n" if ghi else "")
+        + "\n## Định dạng LaTeX bắt buộc (để ứng dụng đọc & trộn tự động)\n"
+        "- Trắc nghiệm: `\\begin{ex}%[mã_dạng] … \\choice{…}{…}{…}{…} \\loigiai{…} \\end{ex}` (đúng 1 `\\True`, không ghi A./B./C./D., lời giải không ghi 'Chọn A').\n"
+        "- Đúng/Sai: `\\begin{ex}%[mã_dạng] … \\choiceTF{…}{…}{…}{…} \\loigiai{\\begin{itemchoice} \\itemch Đúng./Sai. … (đủ 4 ý) \\end{itemchoice}} \\end{ex}`.\n"
+        "- Trả lời ngắn: `\\begin{bt}%[mã_dạng] … \\shortans{đáp số} \\loigiai{…} \\end{bt}` (tự giải kỹ trước khi chốt `\\shortans`, khớp 100%).\n"
+        "- Tự luận: `\\begin{bt}%[mã_dạng] … \\loigiai{…} \\end{bt}` (không có `\\shortans`).\n"
+        "- Công thức dùng `$...$`, số thập phân `15{,}25`, vectơ dùng `\\overrightarrow{AB}` (không dùng `\\vec`), cung tròn `\\overset{\\frown}{AB}`.\n\n"
+        + chung
+        + (("\n# KIẾN THỨC TRỌNG TÂM CÁC BÀI ĐÃ CHỌN\n" + "\n\n".join(kt) + "\n") if kt else "")
+        + f"\n# KẾT QUẢ TRẢ VỀ\nTrả về ĐÚNG MỘT khối mã ```latex … ``` chứa đủ {tong_tat} câu theo đúng thứ tự: TN → Đúng/Sai → Trả lời ngắn → Tự luận. Không viết lời dẫn ngoài khối mã.\n\n"
+        + f"# DANH MỤC DẠNG ({so_dm} dạng) — chỉ dùng các mã dưới đây (thay ? bằng N/H/V/C)\n{dm}"
+    )
+    return re.sub(r"\n{3,}", "\n\n", p)
+
+
+def kt15_ai_nen(d):
+    """⏱ Kiểm tra trên lớp: gọi AI (vai Soạn đề) theo prompt ma trận vừa chọn → trả kết quả để đọc, soát & trộn đề."""
+    def ghi(x):
+        cong_viec["nhat_ky"] += x + "\n"
+    ra = {"ok": False}
+    try:
+        import hoi_dong_ai as HD
+        vai = HD.phan_vai()
+        if not vai:
+            raise RuntimeError("Chưa có khoá API AI — bấm ⚙ Khoá AI… hoặc dùng 📝 Tạo prompt AI (chép – dán sang ChatGPT / Gemini / Claude).")
+        p = kt15_tao_prompt(d.get("cfg") or {})
+        nha = vai.get("soan")
+        ghi(f"🤖 {HD.ST.TEN_NHA.get(nha, nha)} đang soạn bài kiểm tra trên lớp (1–3 phút)…")
+        xk = HD.xoay_cho("soan", nha, ghi=ghi)
+        xk.max_tok = max(xk.max_tok, 16000)
+        t, cat, _ = xk.goi(p)
+        if cat:
+            ghi("  ⚠ AI trả lời bị cắt giữa chừng — câu cuối dở dang sẽ bị bỏ; nên giảm số câu hoặc chạy lại.")
+        ghi("✅ Đã nhận kết quả — đang đọc và kiểm tra từng câu.")
+        ra = {"ok": True, "van_ban": t}
+    except Exception as e:
+        ghi(f"Lỗi: {e}")
+    ra["nhat_ky"] = cong_viec["nhat_ky"]
+    cong_viec.update(dang_chay=False, xong=True, ket_qua=ra)
+
+
 def khuon_nen(d):
     """🧬 Song sinh: các câu chỉ định → khuôn (dùng lại / AI viết) → N câu giống + M nâng cao, đã kiểm chứng → nhập kho."""
     def ghi(x):
@@ -1360,65 +1478,27 @@ class XuLy(BaseHTTPRequestHandler):
                 except Exception:
                     dl_lt = {}
                 return self.gui(200, {"ok": True, "du_lieu": dl_lt})
-            if u.path == "/api/kt15/prompt":          # ⏱ tạo prompt AI cho bài kiểm tra 15 phút (chọn 1 hoặc nhiều bài)
-                import kho_kien_thuc, de_ngoai
-                cfg = d.get("cfg") or {}
-                ds = [x for x in (cfg.get("bai") or []) if x.get("bai") and sum(int(x.get(k) or 0) for k in ("tn_n", "tn_h", "ds_h", "tln_v", "tl")) > 0]
-                if not ds:
-                    return self.gui(200, {"ok": False, "loi": "Chọn ít nhất một bài và nhập số câu cần soạn."})
-                cac = kho_kien_thuc.cac_bai(tai_id_map())
-                hang, kt = [], []
-                tong = {"tn_n": 0, "tn_h": 0, "ds_h": 0, "tln_v": 0, "tl": 0}
-                for x in ds:
-                    b = x["bai"]; inf = cac.get(b)
-                    if not inf:
-                        return self.gui(200, {"ok": False, "loi": f"Không tìm thấy bài {b}."})
-                    v = {k: max(0, min(20, int(x.get(k) or 0))) for k in tong}
-                    for k in tong:
-                        tong[k] += v[k]
-                    c_hang = sum(v.values())
-                    hang.append(f"| Toán {inf['lop']} — Bài {inf['so_bai']}. {inf['ten_bai']} ({inf['ten_chuong']}) | `{b}` | {v['tn_n']} | {v['tn_h']} | {v['ds_h']} | {v['tln_v']} | {v['tl']} | **{c_hang}** |")
-                    if cfg.get("kem_kt", True):
-                        g = kho_kien_thuc.doc(b).strip()
-                        if g:
-                            g = re.split(r"^\s*%%\s*DANG\b", g, maxsplit=1, flags=re.M)[0]
-                            g = re.sub(r"(?<!\\)%[^\n]*", "", g).strip()[:2000]
-                            if g:
-                                kt.append(f"### `{b}` — {inf['ten_bai']}\n{g}")
-                tong_tat = sum(tong.values())
-                chung, dm, so_dm = de_ngoai._phan_chung([x["bai"] for x in ds])
-                ten = (cfg.get("ten") or "KIỂM TRA 15 PHÚT").strip()
-                ghi = (cfg.get("ghi_chu") or "").strip()
-                p = (
-                    f"# NHIỆM VỤ — BÀI KIỂM TRA 15 PHÚT TRÊN LỚP ({ten})\n"
-                    f"Bạn là giáo viên Toán giỏi (chương trình GDPT 2018, sách Kết nối tri thức). Hãy soạn **ĐÚNG {tong_tat} câu hỏi** "
-                    f"cho bài **Kiểm tra 15 phút trên lớp** (đề bài ngắn gọn, rõ ràng, khối lượng tính toán vừa sức làm trong 15 phút):\n"
-                    f"- Phần I — Trắc nghiệm 4 phương án: **{tong['tn_n'] + tong['tn_h']} câu** ({tong['tn_n']} Nhận biết `N`, {tong['tn_h']} Thông hiểu `H`).\n"
-                    f"- Phần II — Đúng/Sai: **{tong['ds_h']} câu** (mức Thông hiểu `H`, 4 ý tăng dần độ khó).\n"
-                    f"- Phần III — Trả lời ngắn: **{tong['tln_v']} câu** (mức Vận dụng `V`, đáp số tối đa 4 ký tự, dấu phẩy thập phân).\n"
-                    + (f"- Phần IV — Tự luận: **{tong['tl']} bài** (trình bày đủ bước).\n" if tong["tl"] else "")
-                    + "\n## Ma trận chi tiết theo từng bài\n"
-                    "| Bài | Mã bài | TN (NB) | TN (TH) | Đ/S (TH) | TLN (VD) | Tự luận | Cộng |\n"
-                    "|---|---|---|---|---|---|---|---|\n"
-                    + "\n".join(hang) + "\n\n"
-                    "## Quy ước 4 mức độ nhận thức\n"
-                    "- `N` (Nhận biết): 1 bước trực tiếp, nhận diện công thức/khái niệm.\n"
-                    "- `H` (Thông hiểu): 2–3 bước biến đổi quen thuộc trong bài.\n"
-                    "- `V` (Vận dụng): 3–4 bước suy luận / thực tế vừa tầm kiểm tra 15 phút.\n"
-                    "- `C` (Vận dụng cao): bài toán phân hoá sâu.\n"
-                    + (f"\n## Yêu cầu thêm / Đợt sinh đề của giáo viên\n{ghi}\n" if ghi else "")
-                    + "\n## Định dạng LaTeX bắt buộc (để ứng dụng đọc & trộn tự động)\n"
-                    "- Trắc nghiệm: `\\begin{ex}%[mã_dạng] … \\choice{…}{…}{…}{…} \\loigiai{…} \\end{ex}` (đúng 1 `\\True`, không ghi A./B./C./D., lời giải không ghi 'Chọn A').\n"
-                    "- Đúng/Sai: `\\begin{ex}%[mã_dạng] … \\choiceTF{…}{…}{…}{…} \\loigiai{\\begin{itemchoice} \\itemch Đúng./Sai. … (đủ 4 ý) \\end{itemchoice}} \\end{ex}`.\n"
-                    "- Trả lời ngắn: `\\begin{bt}%[mã_dạng] … \\shortans{đáp số} \\loigiai{…} \\end{bt}` (tự giải kỹ trước khi chốt `\\shortans`, khớp 100%).\n"
-                    "- Tự luận: `\\begin{bt}%[mã_dạng] … \\loigiai{…} \\end{bt}` (không có `\\shortans`).\n"
-                    "- Công thức dùng `$...$`, số thập phân `15{,}25`, vectơ dùng `\\overrightarrow{AB}` (không dùng `\\vec`), cung tròn `\\overset{\\frown}{AB}`.\n\n"
-                    + chung
-                    + (("\n# KIẾN THỨC TRỌNG TÂM CÁC BÀI ĐÃ CHỌN\n" + "\n\n".join(kt) + "\n") if kt else "")
-                    + f"\n# KẾT QUẢ TRẢ VỀ\nTrả về ĐÚNG MỘT khối mã ```latex … ``` chứa đủ {tong_tat} câu theo đúng thứ tự: TN → Đúng/Sai → Trả lời ngắn → Tự luận. Không viết lời dẫn ngoài khối mã.\n\n"
-                    + f"# DANH MỤC DẠNG ({so_dm} dạng) — chỉ dùng các mã dưới đây (thay ? bằng N/H/V/C)\n{dm}"
-                )
-                return self.gui(200, {"ok": True, "noi_dung": re.sub(r"\n{3,}", "\n\n", p)})
+            if u.path.startswith("/api/kt15/"):      # ⏱ bài kiểm tra trên lớp (5p · 15p · 45p)
+                viec = u.path.rsplit("/", 1)[1]
+                try:
+                    if viec == "prompt":
+                        return self.gui(200, {"ok": True, "noi_dung": kt15_tao_prompt(d.get("cfg") or {})})
+                    if viec == "ai":
+                        kt15_tao_prompt(d.get("cfg") or {})
+                        if cong_viec.get("dang_chay"):
+                            return self.gui(200, {"ok": False, "loi": "Đang có việc khác chạy, đợi xong rồi bấm lại."})
+                        cong_viec.update(dang_chay=True, xong=False, nhat_ky="", ket_qua=None)
+                        threading.Thread(target=kt15_ai_nen, args=(dict(d),), daemon=True).start()
+                        return self.gui(200, {"ok": True})
+                    if viec == "mau-ds":
+                        return self.gui(200, {"ok": True, "ds": kt15_ds_mau()})
+                    if viec == "mau-luu":
+                        return self.gui(200, {"ok": True, **kt15_luu_mau(d.get("ten_mau") or "", d.get("cfg") or {})})
+                    if viec == "mau-xoa":
+                        return self.gui(200, {"ok": True, "ds": kt15_xoa_mau(d.get("id") or "")})
+                except ValueError as e:
+                    return self.gui(200, {"ok": False, "loi": str(e)})
+                return self.gui(404, {"loi": "không có"})
             if u.path.startswith("/api/pnc/"):       # 🔬 phiếu nghiên cứu bài học
                 import phieu_nghien_cuu as PNC
                 viec = u.path.rsplit("/", 1)[1]
