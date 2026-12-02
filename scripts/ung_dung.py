@@ -1645,7 +1645,7 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True, "url": "/phbl-slide", "dl": dl})
                     if viec == "tao":
                         dong = []
-                        out_goc, files = PHBL.tao(d.get("cfg") or {}, d.get("dl") or {}, dong.append)
+                        out_goc, files = PHBL.tao(dict(d.get("cfg") or {}, dang_web=d.get("dang_web") or "khong"), d.get("dl") or {}, dong.append)
                         rel = os.path.relpath(out_goc, GOC)
                         html_rel = os.path.join(rel, files["html_slide"])
                         _PHBL_WEB_TAM = open(os.path.join(out_goc, files["html_slide"]), encoding="utf-8").read()

@@ -1352,6 +1352,11 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
         <h3 id="phbl-bai-ten">2. Bài học hôm nay (chọn ở cột trái)</h3>
         <div class="hang">
           <label style="flex:1">Tên bài trên phiếu <input type="text" id="phbl-ten" style="width:100%" placeholder="(tự điền theo SGK Kết nối tri thức)"></label>
+          <label title="45 phút: phiếu 2 trang A4 như cũ. 90 phút (2 tiết liền): phiếu 4 trang A4 (2 tờ in 2 mặt), hành trình 6 chặng — học sinh tự rút ra kiến thức, thám tử bắt lỗi, đường đua Đồng–Bạc–Vàng thi đua nhóm, vận dụng giải trọn bài toán mở đầu.">Thời lượng <select id="phbl-tl">
+            <option value="45" selected>45 phút · 2 trang</option>
+            <option value="90">90 phút · 4 trang (6 chặng)</option>
+          </select></label>
+          <label class="hop" id="phbl-mt-hop" hidden title="Chặng 5: mỗi đáp số đúng ứng với 1 chữ cái, ghép thành mật thư 6 chữ; bảng mã có đáp số nhiễu nên làm sai sẽ ra chữ sai."><input type="checkbox" id="phbl-mt" checked> 🔐 Mật thư</label>
           <label>Đối tượng HS <select id="phbl-dt">
             <option value="tbk" selected>Trung bình – khá (mặc định)</option>
             <option value="tb">Trung bình</option>
@@ -3100,7 +3105,7 @@ const PHBL={lop:10,bai:[],baiTheoLop:{},bcLop:10,chon:null,baiCu:[],dl:null,mau:
 function phblLuu(){
   try{localStorage.setItem("nh_phbl_v1",JSON.stringify({
     lop:PHBL.lop,bai:PHBL.chon?.bai||"",baiCu:PHBL.baiCu,ten:$("#phbl-ten").value,
-    nguonBc:$("#phbl-nguon-bc").value,mucBc:$("#phbl-muc-bc").value,soDang:+$("#phbl-so-dang").value,
+    nguonBc:$("#phbl-nguon-bc").value,mucBc:$("#phbl-muc-bc").value,tl:$("#phbl-tl").value,mt:$("#phbl-mt").checked,soDang:+$("#phbl-so-dang").value,
     dt:$("#phbl-dt").value,mauPdf:$("#phbl-mau-pdf").value,anh:$("#phbl-anh").checked,
     pause:$("#phbl-pause").checked,ghi:$("#phbl-ghi").value,dan:$("#phbl-dan").value
   }))}catch(_){}
@@ -3216,6 +3221,7 @@ function phblCfg(){
     doi_tuong:$("#phbl-dt").value,
     mau_trinh_bay:$("#phbl-mau-pdf").value,
     co_anh_sgk:$("#phbl-anh").checked,phieu_thoat:$("#phbl-pt").checked,chuyen_giao:$("#phbl-cg").checked,
+    thoi_luong:+$("#phbl-tl").value||45,mat_thu:$("#phbl-mt").checked,
     beamer_pause:$("#phbl-pause").checked,
     ghi_chu:$("#phbl-ghi").value.trim(),
     giao_vien:($("#giao_vien")?.value||"").trim()
@@ -3258,13 +3264,25 @@ function phblVeKq(){
         ${d.tuong_tu?`<div style="margin:4px 0;padding:5px 8px;background:#f0fdfa;border-radius:7px"><b>Thực hành tương tự:</b> ${d.tuong_tu.de}<br><small><b>Lời giải:</b> ${d.tuong_tu.lg||"…"}</small></div>`:""}
       </div>`).join("");
   }
+  if($("#phbl-tl").value==="90"){
+    const dd=dl.duong_dua||{},nDD=["dong","bac","vang"].reduce((t,k)=>t+((dd[k]||[]).length),0);
+    const m=(ok,ten,ct)=>`<span style="display:inline-block;margin:2px 8px 2px 0">${ok?"✅":"⚠️"} ${ten}${ct?` <small class="nho">${ct}</small>`:""}</span>`;
+    h+=`<div style="font-weight:700;color:#b45309;margin:8px 0 4px">⏱ Hành trình 90 phút · 4 trang</div><div class="the" style="background:#fffbeb">`
+      +m((dl.kham_pha||[]).length,"Chặng 2 Khám phá",`${(dl.kham_pha||[]).length} HĐ`)
+      +m(/\\dien/.test(dl.kien_thuc||""),"Kiến thức điền khuyết")
+      +m(dl.bat_loi&&dl.bat_loi.sai,"Chặng 4 Thám tử bắt lỗi")
+      +m(nDD>=6,"Chặng 5 Đường đua",`${nDD}/6 câu`)
+      +($("#phbl-mt").checked?m(dl.mat_thu,"Mật thư",esc(dl.mat_thu||"")):"")
+      +m(dl.van_dung,"Vận dụng")+m(dl.tong_ket,"Sơ đồ ghi nhớ")+m((dl.ve_nha||[]).length,"Về nhà",`${(dl.ve_nha||[]).length} bài`)+`</div>`;
+  }
   $("#phbl-kq").innerHTML=h||`<span class="nho">Chưa có nội dung.</span>`;
   $("#phbl-kq").querySelectorAll("button[data-bc-x]").forEach(btn=>btn.onclick=()=>{
     PHBL.dl.bai_cu.splice(+btn.dataset.bcX,1); phblVeKq();
   });
   $("#phbl-tao").disabled=$("#phbl-nhap-kho").disabled=$("#phbl-web").disabled=!(bc.length||dl.kien_thuc||cd.length);
-  const soSlide=2+bc.length+((dl.chuyen_giao&&dl.chuyen_giao.de&&$("#phbl-cg").checked)?1:0)+(dl.kien_thuc?1:0)+cd.reduce((s,d)=>s+1+(d.vi_du?1:0)+(d.tuong_tu?1:0),0)+1;
-  $("#phbl-tt").textContent=`Xuất chung 1 lần: Phiếu (2 trang A4) + Lời giải + Beamer & Web (${soSlide} slide)`+(dl.kien_thuc||cd.length?"":" · ⚠ chưa có bài mới (nhờ AI hoặc bấm Lấy bài mới từ kho)");
+  const soSlide=2+bc.length+((dl.chuyen_giao&&dl.chuyen_giao.de&&$("#phbl-cg").checked)?1:0)+(dl.kien_thuc?1:0)+cd.reduce((s,d)=>s+1+(d.vi_du?1:0)+(d.tuong_tu?1:0),0)+1+($("#phbl-tl").value==="90"?(dl.kham_pha||[]).length+(dl.bat_loi?1:0)+["dong","bac","vang"].filter(k=>((dl.duong_dua||{})[k]||[]).length).length
+    +(dl.mat_thu&&$("#phbl-mt").checked?1:0)+(dl.van_dung?1:0)+(dl.tong_ket?1:0)+(dl.ve_nha&&dl.ve_nha.length?1:0):0);
+  $("#phbl-tt").textContent=`Xuất chung 1 lần: Phiếu (${$("#phbl-tl").value==="90"?"90 phút · 4 trang A4":"2 trang A4"}) + Lời giải + Beamer & Web (${soSlide} slide)`+(dl.kien_thuc||cd.length?"":" · ⚠ chưa có bài mới (nhờ AI hoặc bấm Lấy bài mới từ kho)");
   veCong($("#phbl-kq"));
 }
 async function phblLayBaiMoi(imLang=false){
@@ -3356,7 +3374,8 @@ async function phblDoc(){
   const r=await api("/api/phbl/doc",{van_ban:v,cfg:phblCfg()});
   if(!r.ok){$("#phbl-doc-tt").textContent="";alert(r.loi||"Không đọc được nội dung.");return}
   const cuGiu=(($("#phbl-nguon-bc").value==="kho"&&PHBL.dl&&PHBL.dl.bai_cu&&PHBL.dl.bai_cu.length)?PHBL.dl.bai_cu:null);
-  PHBL.dl={bai_cu:(r.bai_cu&&r.bai_cu.length)?r.bai_cu:(cuGiu||[]),chuyen_giao:r.chuyen_giao||null,kien_thuc:r.kien_thuc||"",cac_dang:r.cac_dang||[],phieu_thoat:r.phieu_thoat||[],canh_bao:r.canh_bao||[]};
+  const {ok:_ok,loi:_loi,...r2}=r;
+  PHBL.dl={...r2,bai_cu:(r.bai_cu&&r.bai_cu.length)?r.bai_cu:(cuGiu||[]),chuyen_giao:r.chuyen_giao||null,kien_thuc:r.kien_thuc||"",cac_dang:r.cac_dang||[],phieu_thoat:r.phieu_thoat||[],canh_bao:r.canh_bao||[]};
   if(!PHBL.dl.bai_cu.length&&$("#phbl-nguon-bc").value==="kho"&&PHBL.baiCu.length){
     await phblLayKho(false);
   }
@@ -3422,6 +3441,7 @@ async function phblApDung(d){
   if(c.ten_bai!=null)$("#phbl-ten").value=c.ten_bai;
   if(c.nguon_bai_cu)$("#phbl-nguon-bc").value=c.nguon_bai_cu;
   if(c.muc_dich_bc)$("#phbl-muc-bc").value=c.muc_dich_bc;
+  $("#phbl-tl").value=String(c.thoi_luong||45);if(c.mat_thu!=null)$("#phbl-mt").checked=!!c.mat_thu;phblTl();
   if(c.so_dang!=null)$("#phbl-so-dang").value=c.so_dang;
   if(c.doi_tuong)$("#phbl-dt").value=c.doi_tuong;
   if(c.mau_trinh_bay)$("#phbl-mau-pdf").value=c.mau_trinh_bay;
@@ -3479,8 +3499,11 @@ $("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(!b)return;if(PHBL.tv
 $("#phbl-tim").oninput=phblVeDs;
 $("#phbl-bai-ten").addEventListener("click",e=>{if(e.target.closest("#phbl-xoa-bai"))phblXoaBai()});
 $("#phbl-cg").onchange=()=>{if(PHBL.dl)phblVeKq()};
+$("#phbl-mt").addEventListener("change",()=>{if(PHBL.dl)phblVeKq()});
+function phblTl(){const c=$("#phbl-tl").value==="90";$("#phbl-mt-hop").hidden=!c;$("#phbl-pv").hidden=true;if(PHBL.dl)phblVeKq()}
+$("#phbl-tl").addEventListener("change",phblTl);
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
-["#phbl-ten","#phbl-nguon-bc","#phbl-muc-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
+["#phbl-ten","#phbl-nguon-bc","#phbl-muc-bc","#phbl-tl","#phbl-mt","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
   $(s).addEventListener("input",phblLuu); $(s).addEventListener("change",phblLuu);
 });
 $("#nut-phbl").onclick=async()=>{
@@ -3497,6 +3520,7 @@ $("#nut-phbl").onclick=async()=>{
     if(luu.ten!=null)$("#phbl-ten").value=luu.ten;
     if(luu.nguonBc)$("#phbl-nguon-bc").value=luu.nguonBc;
     if(luu.mucBc)$("#phbl-muc-bc").value=luu.mucBc;
+    if(luu.tl)$("#phbl-tl").value=luu.tl; if(luu.mt!=null)$("#phbl-mt").checked=!!luu.mt; phblTl();
     if(luu.soDang)$("#phbl-so-dang").value=luu.soDang;
     if(luu.dt)$("#phbl-dt").value=luu.dt;
     if(luu.mauPdf)$("#phbl-mau-pdf").value=luu.mauPdf;

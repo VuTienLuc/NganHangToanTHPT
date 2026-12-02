@@ -362,8 +362,10 @@ def prompt_ai(cfg):
     tong_bc = sum(it["so"] for it in bc_items) if bc_items else 0
 
     tu_chon_bc = nguon_bc == "ai" and not bc_items and cfg.get("bai_cu_tu_chon", True)
+    import phieu_90_phut as P90
+    la90 = P90.la_90(cfg)
     if tu_chon_bc:                     # chưa chọn bài cũ → mặc định AI tự chọn kiến thức NỀN mà bài mới cần
-        tong_bc = 3
+        tong_bc = 4 if la90 else 3
 
     so_dang = max(1, min(4, int(cfg.get("so_dang") or min(3, max(1, len(inf["dang"]))))))
     dang_chon = [d for d in (cfg.get("dang_chon") or []) if d in inf["dang"]] or inf["dang"][:so_dang]
@@ -439,23 +441,31 @@ def prompt_ai(cfg):
         if co_anh else ""
     )
 
+    if la90:
+        yc_kp_kt, yc_sau90, khung_kp90, khung_cuoi90 = P90.prompt_90(ten_bai, bool(cfg.get("mat_thu", True)), co_cg)
+        phan_kt = yc_kp_kt
+        so_trang_txt = "**4 trang A4** (2 tờ in 2 mặt) cho **2 tiết liền 90 phút** theo hành trình 6 chặng: Khởi động → Khám phá → Dạng toán → Thám tử bắt lỗi → Đường đua 3 chặng → Vận dụng & tổng kết"
+    else:
+        yc_sau90 = khung_kp90 = khung_cuoi90 = ""
+        phan_kt = (f"### 2) `%%% KIEN_THUC` — Kiến thức trọng tâm bài «{ten_bai}»\n"
+                   f"- Viết bằng `\\begin{{itemize}} ... \\end{{itemize}}`, từ **3 đến 5 gạch đầu dòng** cốt lõi nhất (định nghĩa, công thức, tính chất) sao cho học sinh trung bình – khá dễ nhớ và vừa gọn 1 slide.\n\n")
+        so_trang_txt = "**1 phiếu chung đúng 2 trang A4**"
     p = (
         f"# NHIỆM VỤ SOẠN BỘ NỘI DUNG DẠY HỌC TRÊN LỚP (SGK KẾT NỐI TRI THỨC)\n"
         f"Bạn là giáo viên Toán THPT (chương trình GDPT 2018, sách **Kết nối tri thức với cuộc sống**).\n"
-        f"Hãy soạn **trọn bộ nội dung dùng chung 1 lần** cho tiết học (vừa in **1 phiếu chung đúng 2 trang A4** phát cho học sinh, vừa xuất **1 bộ slide Beamer** chiếu trên lớp) của bài:\n"
+        f"Hãy soạn **trọn bộ nội dung dùng chung 1 lần** cho tiết học (vừa in {so_trang_txt} phát cho học sinh, vừa xuất **1 bộ slide** chiếu trên lớp) của bài:\n"
         f"- **Bài học mới:** Toán {inf['lop']} · {inf['ten_chuong']} · Bài {inf['so_bai']}. **{ten_bai}** (mã `{bai_moi}`)\n"
         f"- **Đối tượng học sinh:** **{dt_ten}** — {dt_mo}.\n\n"
         f"## Yêu cầu bắt buộc\n"
         f"{anh_txt}"
-        f"- **Ngắn gọn – rõ ràng – súc tích**: để vừa **2 trang A4** cho học sinh thực hành và **mỗi nội dung gọn trọn 1 slide Beamer**. Lời giải **KHÔNG dài dòng** (chỉ 3–5 dòng trọng tâm), tính toán số đẹp.\n"
+        f"- **Ngắn gọn – rõ ràng – súc tích**: để vừa {'4' if la90 else '2'} trang A4 cho học sinh thực hành và **mỗi nội dung gọn trọn 1 slide Beamer**. Lời giải **KHÔNG dài dòng** (chỉ 3–5 dòng trọng tâm), tính toán số đẹp.\n"
         f"- Công thức toán bọc trong `$...$`, số thập phân viết `15{{,}}25`, vectơ viết `\\overrightarrow{{AB}}` (không dùng `\\vec`), không dùng Markdown (`**`, `#`, bảng `|...|`) bên trong LaTeX.\n"
         f"- Tự giải kiểm chứng lại toàn bộ phép tính và đáp án trước khi xuất.\n"
         + (f"- **Yêu cầu thêm của giáo viên:** {ghi_chu}\n" if ghi_chu else "")
-        + "\n## Cấu trúc 2 phần rõ ràng\n"
+        + ("\n## Cấu trúc hành trình 6 chặng (90 phút) — học sinh tích cực, tự tìm ra kiến thức, thi đua nhóm\n" if la90 else "\n## Cấu trúc 2 phần rõ ràng\n")
         + phan_bc
-        + f"### 2) `%%% KIEN_THUC` — Kiến thức trọng tâm bài «{ten_bai}»\n"
-        f"- Viết bằng `\\begin{{itemize}} ... \\end{{itemize}}`, từ **3 đến 5 gạch đầu dòng** cốt lõi nhất (định nghĩa, công thức, tính chất) sao cho học sinh trung bình – khá dễ nhớ và vừa gọn 1 slide.\n\n"
-        f"### 3) Các dạng toán cơ bản của bài «{ten_bai}» ({len(dang_chon)} dạng)\n"
+        + phan_kt
+        + f"### 3) Các dạng toán cơ bản của bài «{ten_bai}» ({len(dang_chon)} dạng)\n"
         f"Các dạng cơ bản cần có:\n{dang_goi_y}\n"
         f"Với **mỗi Dạng $k$** ($k = 1 \\dots {len(dang_chon)}$), dùng đúng các thẻ:\n"
         f"- `%%% DANG k: <Tên dạng ngắn gọn, rõ ràng>`\n"
@@ -465,6 +475,8 @@ def prompt_ai(cfg):
         f"  `\\begin{{bt}}%[ma_dang]`\n  <đề ví dụ>\n  `\\loigiai{{<lời giải ngắn gọn, rõ từng ý>}}`\n  `\\end{{bt}}`\n"
         f"- `%%% TUONG_TU` (1 bài tập tương tự cùng dạng & mức Trung bình – Khá cho học sinh thực hành theo, lời giải ngắn 3–5 dòng):\n"
         f"  `\\begin{{bt}}%[ma_dang]`\n  <đề bài tương tự>\n  `\\loigiai{{<lời giải ngắn gọn, nêu rõ đáp số>}}`\n  `\\end{{bt}}`\n\n"
+        + ("- Phiếu 90 phút: trong `PHUONG_PHAP` có thể để **1 chỗ** `\\dien{...}` ở từ khoá quan trọng nhất; bài `TUONG_TU` in với nhãn «Em làm» (học sinh tự làm rồi cặp đôi kiểm tra chéo).\n\n" if la90 else "")
+        + yc_sau90
         + ((f"### 4) `%%% PHIEU_THOAT` — Phiếu thoát cuối giờ (3 phút, in ở cuối trang 2, học sinh cắt rời nộp lại)\n"
             f"Mục tiêu: giáo viên **chấm nhanh trong 1–2 phút cả lớp** để biết em nào đã nắm bài «{ten_bai}», em nào cần giúp. Vì vậy:\n"
             "- **Đúng 3 câu**, CHỈ hỏi nội dung **bài mới hôm nay** (kiến thức trọng tâm + các dạng vừa học), mức **Nhận biết – Thông hiểu** (`N`/`H`), mỗi câu ứng với **1 mục tiêu cốt lõi** khác nhau.\n"
@@ -479,15 +491,17 @@ def prompt_ai(cfg):
         "```latex\n"
         + ("%%% BAI_CU\n\\begin{ex}%[...]\n...\n\\end{ex}\n\n" if (tong_bc > 0 and nguon_bc == "ai") else "")
         + ("%%% CHUYEN_GIAO\n\\begin{bt}\n...\n\\loigiai{...}\n\\end{bt}\n\n" if co_cg else "")
+        + khung_kp90
         + "%%% KIEN_THUC\n"
-        "\\begin{itemize}\n\\item ...\n\\end{itemize}\n\n"
-        "%%% DANG 1: <Tên dạng 1>\n"
+        + ("\\begin{itemize}\n\\item ... \\dien{...} ...\n\\end{itemize}\n\n" if la90 else "\\begin{itemize}\n\\item ...\n\\end{itemize}\n\n")
+        + "%%% DANG 1: <Tên dạng 1>\n"
         "%%% PHUONG_PHAP\n"
         "\\begin{enumerate}\n\\item ...\n\\end{enumerate}\n"
         "%%% VI_DU\n"
         "\\begin{bt}%[...]\n...\n\\loigiai{...}\n\\end{bt}\n"
         "%%% TUONG_TU\n"
         "\\begin{bt}%[...]\n...\n\\loigiai{...}\n\\end{bt}\n"
+        + ("\n" + khung_cuoi90 if la90 else "")
         + ("\n%%% PHIEU_THOAT\n\\begin{ex}%[...]\n...\n\\choice{...}{...}{...}{...}\n\\loigiai{...}\n\\end{ex}\n"
            "\\begin{ex}%[...]\n...\n\\end{ex}\n\\begin{bt}%[...]\n...\n\\shortans{...}\n\\loigiai{...}\n\\end{bt}\n" if co_pt else "")
         + "```"
@@ -535,6 +549,8 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     t = re.sub(r"\r\n?", "\n", t)
 
     canh_bao = []
+    import phieu_90_phut as P90
+    t, d90 = P90.tach_90(t)                    # mục riêng phiếu 90 phút (khám phá, bắt lỗi, đường đua, …) — tách trước
     phieu_thoat = []
     m_pt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:PHIEU_THOAT|PHIẾU THOÁT)\b.*$", t)
     if m_pt:                                   # phiếu thoát: tách riêng (đứng cuối), không lẫn vào dạng cuối
@@ -623,8 +639,11 @@ def phan_tich_ket_qua(van_ban, cfg=None):
             canh_bao.append("Phiếu thoát: " + "; ".join(c["loi"]))
     if (cfg or {}).get("chuyen_giao", True) and not chuyen_giao:
         canh_bao.append("Chưa thấy mục %%% CHUYEN_GIAO — phiếu sẽ không có câu hỏi chuyển giao sang bài mới (thêm vào rồi bấm Đọc lại nếu cần).")
-    return {"bai_cu": bai_cu, "chuyen_giao": chuyen_giao, "kien_thuc": kien_thuc, "cac_dang": cac_dang,
-            "phieu_thoat": phieu_thoat[:3], "canh_bao": canh_bao}
+    kq = {"bai_cu": bai_cu, "chuyen_giao": chuyen_giao, "kien_thuc": kien_thuc, "cac_dang": cac_dang,
+          "phieu_thoat": phieu_thoat[:3], "canh_bao": canh_bao, **d90}
+    if P90.la_90(cfg):
+        canh_bao += P90.canh_bao_90(kq, cfg)
+    return kq
 
 
 # ------------------------------------------------------------------ 🚪 PHIẾU THOÁT (cuối phiếu, cắt rời — chấm nhanh)
@@ -664,7 +683,7 @@ def _phieu_thoat_tex(ds, giai=False):
            + r"\par\smallskip{\color{mauBC!60}\hrule}\smallskip\noindent\textbf{Trả lời:}\ \ " + r"\qquad ".join(dai) + r"\par"
            + ("" if giai else r"\smallskip" + tu_dg) + r"\end{tcolorbox}")
     if giai:
-        return r"\phanPhieu{PHIẾU THOÁT — ĐÁP ÁN}" + "\n" + hop
+        return r"\needspace{12\baselineskip}\phanPhieu{PHIẾU THOÁT — ĐÁP ÁN}" + "\n" + hop
     return (r"\par\needspace{11\baselineskip}\medskip\noindent{\scriptsize\color{black!50}\faScissors\ \dotfill\ cắt theo đường này, nộp lại cho thầy cô trước khi ra về\ \dotfill}\par\nopagebreak"
             + "\n" + hop)
 
@@ -741,6 +760,8 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
     mau = mau.replace("\\setlength{\\parskip}{6pt}", "\\setlength{\\parskip}{" + ("3pt" if loi_giai else mat_do["parskip"]) + "}")
     mau = mau.replace("\\setstretch{1.1}", "\\setstretch{" + ("1.1" if loi_giai else mat_do["stretch"]) + "}")
 
+    import phieu_90_phut as P90
+    la90 = P90.la_90(cfg)
     chan = thoat(f"Phiếu học bài trên lớp: {ten_bai}"[:62])
     dong_h = mat_do["dong_h"]
     them = [
@@ -756,16 +777,21 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
         r"\renewcommand{\dongKe}[1]{\par\ifnum#1>0\foreach \i in {1,...,#1}{\noindent\makebox[\linewidth]{\rule{0pt}{" + dong_h + r"}{\color{black!25}\dotfill}}\par}\fi}",
         r"\renewcommand{\immini}[3][]{{\tieudehinh #2}\par\nopagebreak{\centering #3\par}}" if mat_do["cot"] == 2 else "",
         r"\AtBeginDocument{\fontsize{9}{10.5}\selectfont}" if (not loi_giai and mat_do.get("font9")) else "",
+        P90.macro_tex(loi_giai) if la90 else "",
     ]
     mau = mau.replace("\\begin{document}", "\n".join(x for x in them if x) + "\n\\begin{document}", 1)
 
     dau = (r"\dauPhieuKhung{" + thoat(tt.get("truong") or "") + "}{" + thoat(tt.get("nam_hoc") or "") + "}{"
-           + (r"ĐÁP ÁN \& LỜI GIẢI – PHIẾU HỌC BÀI" if loi_giai else "PHIẾU HỌC BÀI TRÊN LỚP") + "}{"
+           + ((r"ĐÁP ÁN \& KỊCH BẢN – PHIẾU 90 PHÚT" if la90 else r"ĐÁP ÁN \& LỜI GIẢI – PHIẾU HỌC BÀI") if loi_giai
+              else ("PHIẾU HỌC BÀI — HÀNH TRÌNH 90 PHÚT" if la90 else "PHIẾU HỌC BÀI TRÊN LỚP")) + "}{"
            + tieu_de_ten(ten_bai, thoat) + "}{" + phu + "}{" + ("0" if loi_giai else "1") + "}")
 
     phan_list = [dau]
     bc = dl.get("bai_cu") or []
     cg = dl.get("chuyen_giao") if cfg.get("chuyen_giao", True) else None
+    if la90:
+        phan_list += P90.than_tex(cfg, dl, mat_do, loi_giai, chen_ngat, them_dong)
+        bc, cg = [], None
     if bc:
         phan_list.append(r"\phanPhieu{I. KHỞI ĐỘNG — TRẮC NGHIỆM BÀI CŨ}")
         phan_list.append(_cau_bai_cu_tex(bc, "mauBC", giai=loi_giai))
@@ -774,13 +800,13 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
     if cg:
         phan_list.append(_chuyen_giao_tex(cg, giai=loi_giai))
 
-    kt_raw = (dl.get("kien_thuc") or "").strip()
+    kt_raw = (dl.get("kien_thuc") or "").strip() if not la90 else ""
     if kt_raw and not loi_giai:
         kt_tex = chuan_kien_thuc(kt_raw)
         phan_list.append(r"\phanPhieu{II. KIẾN THỨC TRỌNG TÂM}")
         phan_list.append(r"\begin{khungKT}{\setlength{\parindent}{0pt}" + kt_tex + r"\par}\end{khungKT}")
 
-    cac_dang = dl.get("cac_dang") or []
+    cac_dang = (dl.get("cac_dang") or []) if not la90 else []
     if cac_dang:
         if chen_ngat and not loi_giai:
             phan_list.append(r"\newpage")
@@ -817,10 +843,10 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
         if dung_hai_cot:
             phan_list.append(r"\end{multicols}")
 
-    if not loi_giai and them_dong > 0 and not cac_dang:
+    if not loi_giai and them_dong > 0 and not cac_dang and not la90:
         phan_list.append(r"\dongKe{" + str(them_dong) + "}")
     dong_ghi = r"\leaders\vbox to " + dong_h + r"{\vss\hbox to\linewidth{\color{black!22}\dotfill}}\vfill"
-    if not loi_giai and chen_ngat and not cac_dang:   # phần chữ ngắn: kẻ dòng ghi chép kín trang 1 rồi sang trang 2
+    if not loi_giai and chen_ngat and not cac_dang and not la90:   # phần chữ ngắn: kẻ dòng ghi chép kín trang 1 rồi sang trang 2
         phan_list.append(r"\par" + dong_ghi + r"\newpage")
     pt_tex = _phieu_thoat_tex(dl["phieu_thoat"], giai=loi_giai) if (cfg.get("phieu_thoat", True) and dl.get("phieu_thoat")) else ""
     if pt_tex and loi_giai:
@@ -853,7 +879,9 @@ def _dung_beamer(out_tex, tt, cfg, dl):
 
     tt2 = dict(tt, ten_ky_thi=f"GV: {gv} · {ten_bai}"[:85])
     dau = dau_beamer(out_tex, "xanh", tt2, "001", "2/3")
-    dau = dau.replace(r"\begin{document}", r"\usepackage{tasks}" + "\n" + GIAO_DIEN + r"\begin{document}", 1)
+    import phieu_90_phut as P90
+    la90 = P90.la_90(cfg)
+    dau = dau.replace(r"\begin{document}", r"\usepackage{tasks}" + "\n" + GIAO_DIEN + (P90.BEAMER_MACRO if la90 else "") + r"\begin{document}", 1)
     dau = re.sub(r"\\setbeamertemplate\{footline\}\{\\hspace\*\{0\.3cm\}\{\\fontsize\{5\}\{6\}\\selectfont\\color\{xanhDam\}\\TENKY\\ -- Mã đề \\MADE\}.*?\n.*?\n",
                  "", dau, count=1, flags=re.S)
     f = [dau]
@@ -879,7 +907,13 @@ def _dung_beamer(out_tex, tt, cfg, dl):
         muc.append(r"\item[\soBuoc{2}] \textbf{Kiến thức trọng tâm:} Công thức \& tính chất cốt lõi")
     for idx, d in enumerate(cac_dang, 1):
         muc.append(r"\item[\soBuoc{" + str(idx + 2) + r"}] \textbf{Dạng " + str(idx) + r":} " + tho(d.get("ten") or ""))
-    f.append(r"\begin{frame}[t]{Nội dung bài học}{" + tho(ten_bai) + r"}\hieuung\nenTrangTri" "\n"
+    if la90:
+        muc = [r"\item[\soBuoc{" + str(so) + r"}] \textbf{" + ngan + r"} (" + str(p) + r" phút)" + {
+            1: r": bài cũ \& bài toán mở đầu", 2: r": em tự rút ra kiến thức", 3: r": phương pháp, ví dụ, em làm",
+            4: r": bạn An sai ở đâu?", 5: r": Đồng → Bạc → Vàng" + (r" \& mật thư" if cfg.get("mat_thu", True) else ""),
+            6: r": vận dụng, sơ đồ ghi nhớ, phiếu thoát"}[so] for so, _, p, ngan in P90.CHANG]
+        b90 = P90.beamer_90(cfg, dl, dat, tho, boc_hinh)
+    f.append(r"\begin{frame}[t]{" + ("Hành trình 90 phút" if la90 else "Nội dung bài học") + "}{" + tho(ten_bai) + r"}\hieuung\nenTrangTri" "\n"
              r"\vuaKhung{\begin{itemize}[leftmargin=2.2em,itemsep=7pt]" + "\n".join(muc) + r"\end{itemize}}\end{frame}" "\n")
 
     # Phần I: Mỗi câu TN bài cũ = 1 slide
@@ -920,6 +954,9 @@ def _dung_beamer(out_tex, tt, cfg, dl):
                  r"\satTren\vuaKhung{\textit{Xét bài toán thực tế sau, em hãy thử giải quyết.}\par\smallskip " + _chuan_math(cg["de"]) + (r"\par\smallskip\onslide<2->{" + hop_cg + "}" if hop_cg else "")
                  + r"}\end{frame}" "\n")
 
+    if la90:
+        f.append(dat(4))
+        f += b90["kham_pha"]
     # Phần II: Kiến thức trọng tâm = 1 slide
     kt_raw = (dl.get("kien_thuc") or "").strip()
     if kt_raw:
@@ -960,6 +997,8 @@ def _dung_beamer(out_tex, tt, cfg, dl):
             f.append(r"\begin{frame}[t]{Dạng " + str(j) + r" \textendash{} Thực hành tương tự}{" + tho(ten_d) + r"}\hieuung\nenTrangTri" "\n"
                      r"\satTren\vuaKhung{" + noi_tt + r"}\end{frame}" "\n")
 
+    if la90:
+        f += b90["sau_dang"] + b90["cuoi"]
     # 🚪 Phiếu thoát: 1 slide (học sinh làm trên phiếu giấy, giáo viên bấm hiện đáp án để chữa nhanh)
     pt = dl.get("phieu_thoat") if cfg.get("phieu_thoat", True) else None
     if pt:
@@ -1154,8 +1193,19 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
                      + (f'<div class="giai-box"><div class="giai-tieu">💡 Gợi ý dẫn dắt sang bài mới</div><div class="giai-nd">{lg_h}</div></div>' if lg_h else "")),
         })
 
+    import phieu_90_phut as P90
+    la90 = P90.la_90(cfg)
+    w90 = P90.web_90(cfg, dl, hinh_map, _html_doan, _html.escape) if la90 else None
+    if la90:
+        for x in slides[2:]:
+            x["chang"] = 1
+        for x in w90["kham_pha"]:
+            x["chang"] = 2
+        slides += w90["kham_pha"]
     # 4. Slide Kiến thức trọng tâm (1 slide)
-    if kt_raw:
+    if la90 and w90["kien_thuc"]:
+        slides.append(dict(w90["kien_thuc"], chang=2))
+    elif kt_raw:
         slides.append({
             "kieu": "kienthuc",
             "tieu": "Kiến thức trọng tâm",
@@ -1206,6 +1256,14 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
                 ),
             })
 
+    if la90:
+        for x in slides:
+            x.setdefault("chang", 3 if x.get("kieu") in ("phuongphap", "vidu", "tuongtu") else None)
+        for x in w90["sau_dang"]:
+            x["chang"] = 4 if x["kieu"] == "batloi" else 5
+        for x in w90["cuoi"]:
+            x["chang"] = 6
+        slides += w90["sau_dang"] + w90["cuoi"]
     # 6. 🚪 Phiếu thoát (bấm chọn → chấm ngay; nút Hiện đáp án để chữa cả lớp)
     pt = dl.get("phieu_thoat") if cfg.get("phieu_thoat", True) else None
     for i, c in enumerate(pt or []):
@@ -1243,7 +1301,21 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
         ),
     })
 
+    if la90:                       # lộ trình 6 chặng: nhảy tới slide đầu tiên của từng chặng
+        for x in slides:
+            if x.get("kieu") == "phieuthoat":
+                x["chang"] = 6
+        dau_chang = {}
+        for i, x in enumerate(slides):
+            if x.get("chang") and x["chang"] not in dau_chang:
+                dau_chang[x["chang"]] = i
+        slides[1]["tieu"] = "Hành trình 90 phút"
+        slides[1]["html"] = '<div class="lt-list">' + "".join(
+            f'<button class="lt-item" onclick="goSlide({dau_chang.get(so, 1)})"><span class="lt-so">{so}</span>'
+            f'<span><b>{_html.escape(ngan)}</b> · {p} phút</span></button>' for so, _, p, ngan in P90.CHANG) + "</div>"
     slides_json = json.dumps(slides, ensure_ascii=False)
+    css90 = P90.WEB_CSS if la90 else ""
+    co90 = "true" if la90 else "false"
     tieu_de_html = _html.escape(f"{ten_bai} — Trình chiếu bài học")
     return f"""<!doctype html>
 <html lang="vi">
@@ -1323,6 +1395,7 @@ body.dark .giai-box{{background:#0f172a;color:#f8fafc}}
 .bar button.on{{background:#fef08a;border-color:#eab308;color:#713f12}}
 .timer{{font-variant-numeric:tabular-nums;font-weight:800;color:#ea580c;min-width:56px;text-align:center}}
 @keyframes fadeIn{{from{{opacity:0;transform:translateY(6px)}}to{{opacity:1;transform:none}}}}
+{css90}
 </style>
 </head>
 <body>
@@ -1332,6 +1405,7 @@ body.dark .giai-box{{background:#0f172a;color:#f8fafc}}
     <div class="slide" id="s-noi"></div>
     <canvas id="draw"></canvas>
   </div>
+  <div id="bang-diem"></div><div id="dh-lon"></div>
   <div class="bar">
     <button onclick="prevSlide()" title="Slide trước (←)">◀ Trước</button>
     <select id="s-sel" onchange="goSlide(+this.value)" title="Nhảy nhanh tới slide"></select>
@@ -1340,8 +1414,11 @@ body.dark .giai-box{{background:#0f172a;color:#f8fafc}}
     <span id="timer-wrap" style="display:none;align-items:center;gap:4px">
       <button onclick="startTimer(120)">⏱ 2p</button>
       <button onclick="startTimer(180)">⏱ 3p</button>
+      <button id="timer-rieng" onclick="startTimer(+this.dataset.s)" style="display:none"></button>
+      <button onclick="dungTimer()" title="Dừng đồng hồ">⏹</button>
       <span class="timer" id="timer-txt"></span>
     </span>
+    <button id="btn-diem" onclick="moBangDiem()" style="display:none" title="Bảng điểm thi đua các nhóm (G)">🏆 Điểm nhóm</button>
     <span style="margin-left:auto;display:flex;gap:6px;align-items:center">
       <button onclick="zoomFont(-2)" title="Giảm cỡ chữ">A-</button>
       <button onclick="zoomFont(2)" title="Tăng cỡ chữ">A+</button>
@@ -1376,8 +1453,11 @@ function chonPA(btn){{
   fitSlide();
 }}
 function toggleGiai(){{
-  const g=document.querySelector('#s-noi .giai-box'); if(!g)return;
+  const dien=[...document.querySelectorAll('#s-noi .dien,#s-noi .mt-o')];
+  const g=document.querySelector('#s-noi .giai-box');
+  if(!g){{const mo=dien.some(x=>!x.classList.contains('mo'));dien.forEach(x=>x.classList.toggle('mo',mo));fitSlide();return}}
   const open=g.classList.toggle('hien');
+  dien.forEach(x=>x.classList.toggle('mo',open));
   if(open && g.dataset.da){{
     document.querySelectorAll('#s-noi .pa-btn').forEach(b=>{{if(b.dataset.ch===g.dataset.da)b.classList.add('dung')}});
   }}
@@ -1385,11 +1465,30 @@ function toggleGiai(){{
 }}
 function startTimer(sec){{
   clearInterval(timerId); let left=sec;
-  const el=document.getElementById('timer-txt');
+  const el=document.getElementById('timer-txt'), lon=document.getElementById('dh-lon');
   const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-  el.textContent=fmt(left);
-  timerId=setInterval(()=>{{left--;el.textContent=left>0?fmt(left):'Hết giờ!';if(left<=0)clearInterval(timerId)}},1000);
+  el.textContent=fmt(left); if(lon){{lon.textContent=fmt(left);lon.className='hien'}}
+  timerId=setInterval(()=>{{left--;const t=left>0?fmt(left):'Hết giờ!';el.textContent=t;if(lon){{lon.textContent=t;if(left<=0)lon.classList.add('het')}}if(left<=0)clearInterval(timerId)}},1000);
 }}
+function dungTimer(){{clearInterval(timerId);document.getElementById('timer-txt').textContent='';const l=document.getElementById('dh-lon');if(l)l.className=''}}
+// 🏆 Bảng điểm thi đua nhóm (lưu trên máy chiếu theo bài)
+const CO90={co90}, KHOA_DIEM='diem_nhom:'+document.title;
+let NHOM=(()=>{{try{{return JSON.parse(localStorage.getItem(KHOA_DIEM))||null}}catch(_){{return null}}}})()||[1,2,3,4].map(i=>({{ten:'Nhóm '+i,d:0}}));
+function luuDiem(){{try{{localStorage.setItem(KHOA_DIEM,JSON.stringify(NHOM))}}catch(_){{}}}}
+function veBangDiem(){{
+  const b=document.getElementById('bang-diem'); const max=Math.max(...NHOM.map(n=>n.d),0);
+  b.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><b>🏆 Điểm thi đua</b><span style="margin-left:auto"></span>'
+    +'<button onclick="themNhom(1)" title="Thêm nhóm">＋</button><button onclick="themNhom(-1)" title="Bớt nhóm">－</button>'
+    +'<button onclick="veKhong()" title="Đưa điểm về 0">↺</button>'
+    +'<button onclick="moBangDiem()">✕</button></div>'
+    +NHOM.map((n,i)=>`<div class="dn"><input value="${{n.ten.replace(/"/g,'&quot;')}}" onchange="NHOM[${{i}}].ten=this.value;luuDiem()">`
+      +`<span class="d">${{n.d}}${{n.d===max&&max>0?' 👑':''}}</span>`
+      +[1,2,3].map(k=>`<button onclick="NHOM[${{i}}].d+=${{k}};luuDiem();veBangDiem()">+${{k}}</button>`).join('')
+      +`<button onclick="NHOM[${{i}}].d-=1;luuDiem();veBangDiem()">−1</button></div>`).join('');
+}}
+function themNhom(k){{if(k>0)NHOM.push({{ten:'Nhóm '+(NHOM.length+1),d:0}});else if(NHOM.length>1)NHOM.pop();luuDiem();veBangDiem()}}
+function veKhong(){{if(confirm('Đưa điểm các nhóm về 0?')){{NHOM.forEach(n=>n.d=0);luuDiem();veBangDiem()}}}}
+function moBangDiem(){{const b=document.getElementById('bang-diem');b.classList.toggle('hien');if(b.classList.contains('hien'))veBangDiem()}}
 function zoomFont(d){{zoom=Math.max(.5,Math.min(1.6,zoom+(d>0?.1:-.1)));fitSlide()}}
 function toggleFull(){{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}}
 function renderSlide(){{
@@ -1400,6 +1499,9 @@ function renderSlide(){{
   document.getElementById('s-sel').value=String(cur);
   document.getElementById('btn-giai').style.display=s.co_giai?'':'none';
   document.getElementById('timer-wrap').style.display=s.timer?'inline-flex':'none';
+  const tr=document.getElementById('timer-rieng'); if(typeof s.timer==='number'){{tr.dataset.s=s.timer;tr.textContent='⏱ '+Math.round(s.timer/60)+'p';tr.style.display=''}} else tr.style.display='none';
+  const dl_=document.getElementById('dh-lon'); if(dl_)dl_.className='';
+  document.getElementById('btn-diem').style.display=CO90?'':'none';
   resizeCanvas();
   fitSlide();
   if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('s-noi')]).then(fitSlide).catch(()=>{{}});
@@ -1413,12 +1515,15 @@ document.addEventListener('keydown',e=>{{
   else if(e.key===' '||e.key==='Enter'){{
     e.preventDefault();
     const g=document.querySelector('#s-noi .giai-box');
+    const conAn=[...document.querySelectorAll('#s-noi .dien,#s-noi .mt-o')].some(x=>!x.classList.contains('mo'));
     if(g&&!g.classList.contains('hien')) toggleGiai();
+    else if(!g&&conAn) toggleGiai();
     else nextSlide();
   }}
   else if(e.key.toLowerCase()==='f')toggleFull();
   else if(e.key.toLowerCase()==='d')document.body.classList.toggle('dark');
   else if(e.key.toLowerCase()==='b')togglePen();
+  else if(e.key.toLowerCase()==='g'&&CO90)moBangDiem();
 }});
 document.getElementById('s-sel').innerHTML=SLIDES.map((s,i)=>`<option value="${{i}}">Slide ${{i+1}}: ${{s.tieu}}</option>`).join('');
 renderSlide();
@@ -1483,7 +1588,8 @@ def tao(cfg, dl, in_ra=print):
     json.dump({"cfg": cfg, "dl": dl, "tt": tt, "ten_out": ten_out},
               open(os.path.join(out, "cau_hinh_phbl.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     in_ra(f"📗 Đã tạo bộ Phiếu học bài & Trình chiếu chung cho «{ten_bai}»:")
-    in_ra(f"   • In 1 lần cho HS (2 trang A4): {ten_out} - Phieu hoc bai.pdf")
+    import phieu_90_phut as P90
+    in_ra(f"   • In 1 lần cho HS ({'4 trang A4 — 2 tờ in 2 mặt, 90 phút' if P90.la_90(cfg) else '2 trang A4'}): {ten_out} - Phieu hoc bai.pdf")
     in_ra(f"   • Trình chiếu trên Web (mở ngay): {ten_html}")
     in_ra(f"   • Trình chiếu Beamer (16:9): {ten_out} - Beamer trinh chieu.pdf")
     in_ra(f"   • Bài cũ: {len(dl.get('bai_cu') or [])} câu TN · Các dạng cơ bản: {len(dl.get('cac_dang') or [])} dạng"
@@ -1549,7 +1655,9 @@ def bien_dich(thu_muc_de, in_ra=print):
                  "<<CHAN_TRANG>>": cfg.get("ten_bai") or ""}.items():
         mau_goc = mau_goc.replace(a, thoat_an_toan(v))
 
-    in_ra("Biên dịch & cân chỉnh Phiếu học bài đúng 2 trang A4 (in 1 lần cho học sinh)…")
+    import phieu_90_phut as P90
+    dich = 4 if P90.la_90(cfg) else 2              # phiếu 90 phút: đúng 4 trang (2 tờ in 2 mặt)
+    in_ra(f"Biên dịch & cân chỉnh Phiếu học bài đúng {dich} trang A4 (in 1 lần cho học sinh)…")
 
     def thu(muc, chen, them, k=1.0):
         tex = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[muc], chen_ngat=chen, them_dong=them, loi_giai=False, ty_le=k)
@@ -1560,9 +1668,9 @@ def bien_dich(thu_muc_de, in_ra=print):
     muc_idx, chen_ngat, them_dong, ty_le = 0, False, 0, 1.0
     ok_phieu, pdf_p, so_trang = thu(muc_idx, chen_ngat, them_dong)
     for _ in range(14):                                   # 1) chỉnh mật độ / dòng kẻ / ngắt trang cho đúng 2 trang
-        if so_trang == 2 or so_trang is None:
+        if so_trang == dich or so_trang is None:
             break
-        if so_trang > 2:
+        if so_trang > dich:
             if chen_ngat:
                 chen_ngat = False
             elif them_dong > 0:
@@ -1577,18 +1685,18 @@ def bien_dich(thu_muc_de, in_ra=print):
             else:
                 them_dong += 4
         ok_phieu, pdf_p, so_trang = thu(muc_idx, chen_ngat, them_dong)
-    if so_trang and so_trang > 2:                         # 2) vẫn dài: thu nhỏ đều cả trang (trang ảo lớn hơn → thu về A4) tới khi vừa 2 trang
+    if so_trang and so_trang > dich:                      # 2) vẫn dài: thu nhỏ đều cả trang (trang ảo lớn hơn → thu về A4) tới khi vừa 2 trang
         chen_ngat, them_dong = False, 0
         for k in (1.05, 1.10, 1.16, 1.22, 1.29, 1.36, 1.44, 1.53, 1.63, 1.75, 1.9, 2.1):
             ty_le = k
             ok_phieu, pdf_p, so_trang = thu(muc_idx, False, 0, k)
-            if so_trang is None or so_trang <= 2:
+            if so_trang is None or so_trang <= dich:
                 break
-        if so_trang == 1:
+        if so_trang and so_trang < dich:
             ok_phieu, pdf_p, so_trang = thu(muc_idx, True, 0, ty_le)
         if ty_le > 1.3:
-            in_ra(f"  ⚠ Nội dung dài: đã thu nhỏ còn {100 / ty_le:.0f}% để vừa 2 trang — nên bớt số câu bài cũ / số dạng nếu chữ quá nhỏ.")
-    if so_trang == 1:                                     # 3) quá ngắn: ngắt trang + thêm dòng kẻ làm bài
+            in_ra(f"  ⚠ Nội dung dài: đã thu nhỏ còn {100 / ty_le:.0f}% để vừa {dich} trang — nên bớt số câu bài cũ / số dạng nếu chữ quá nhỏ.")
+    if so_trang and so_trang < dich:                      # 3) quá ngắn: ngắt trang + thêm dòng kẻ làm bài
         ok_phieu, pdf_p, so_trang = thu(muc_idx, True, max(them_dong, 4), ty_le)
     if ty_le > 1.0001 and os.path.exists(pdf_p):          # thu trang ảo về đúng khổ A4
         shutil.copyfile(pdf_p, os.path.join(tex_dir, "PhieuHocBai_trang_lon.pdf"))
@@ -1598,7 +1706,7 @@ def bien_dich(thu_muc_de, in_ra=print):
         ok_a4, pdf_a4 = _chay_pdflatex(pdfl, "PhieuHocBai_A4.tex", tex_dir, so_lan=1)
         if ok_a4:
             shutil.copyfile(pdf_a4, pdf_p)
-            in_ra(f"  ↘ Thu nhỏ đều {100 / ty_le:.0f}% để đủ nội dung trong 2 trang A4.")
+            in_ra(f"  ↘ Thu nhỏ đều {100 / ty_le:.0f}% để đủ nội dung trong {dich} trang A4.")
     so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log")) if ty_le <= 1.0001 else so_trang
     ten_pdf_hs = f"{ten_out} - Phieu hoc bai.pdf"
     if os.path.exists(pdf_p):

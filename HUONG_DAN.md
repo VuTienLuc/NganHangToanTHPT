@@ -985,6 +985,15 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
 
+### ⏱ Phiếu học bài 90 phút — 4 trang A4, hành trình 6 chặng
+- Ô **Thời lượng** (mục 2): **45 phút · 2 trang** (như cũ) hoặc **90 phút · 4 trang (6 chặng)** — in 2 tờ A4 hai mặt. Chọn 90 phút thì hiện thêm ô **🔐 Mật thư**.
+- Sáu chặng: **1 Khởi động** (bài cũ + bài toán mở đầu) · **2 Khám phá** (học sinh tự rút ra kiến thức qua 1–2 hoạt động có chỗ trống, rồi tự điền khung kiến thức) · **3 Dạng toán** (phương pháp, ví dụ mẫu, Em làm + bạn cùng bàn kiểm tra chéo) · **4 Thám tử bắt lỗi** (lời giải của bạn An có 1 lỗi) · **5 Đường đua** Đồng → Bạc → Vàng (6 câu trả lời ngắn, thi đua nhóm, mật thư tuỳ chọn) · **6 Vận dụng & tổng kết** (giải trọn bài toán mở đầu, sơ đồ ghi nhớ, về nhà + QR bài học online, phiếu thoát).
+- Đầu trang 1 có **Bản đồ hành trình** để học sinh tô sao từng chặng. App tự ép đúng 4 trang như phiếu 2 trang.
+- Prompt AI có thêm các mục `%%% KHAM_PHA`, `%%% BAT_LOI` (kèm `\baigiaisai{...}`), `%%% DUONG_DUA` (`%%% DONG` / `%%% BAC` / `%%% VANG`), `%%% MAT_THU: <6 chữ>`, `%%% VAN_DUNG`, `%%% TONG_KET`, `%%% VE_NHA`; chỗ học sinh tự điền viết `\dien{đáp án}`. Bấm Đọc, khung xem trước báo ✅/⚠️ từng chặng.
+- **Mật thư**: mỗi đáp số đúng ứng với 1 chữ cái trong bảng mã (có đáp số nhiễu), ghép thành từ khoá. Hai câu trùng đáp số hoặc từ khoá sai độ dài thì app báo và dùng từ dự phòng / bỏ mật thư.
+- **Lời giải PDF** = đáp án + **kịch bản tổ chức** từng chặng cho giáo viên.
+- **Trình chiếu Web**: lộ trình 6 chặng, **đồng hồ đếm ngược** theo hoạt động (số lớn góc màn hình), **🏆 Điểm nhóm** (phím G; mặc định 4 nhóm, thêm/bớt, +1/+2/+3), bấm chỗ trống để lật đáp án, lật từng chữ mật thư. Beamer có đủ các chặng.
+
 ### 🗑 Xoá, chọn lại bài học
 - Chọn bài xong, cạnh tên bài ở mục **2** có nút **🗑 Xoá, chọn lại bài**: bỏ bài đang soạn (bài học, bài cũ, dạng, nội dung AI đã dán) để chọn bài khác từ đầu. Có hỏi xác nhận; bản đã lưu trong 📚 Thư viện không mất.
 
