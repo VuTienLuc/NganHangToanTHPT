@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
 """📗 PHIẾU HỌC BÀI TRÊN LỚP (luôn 2 trang A4) + BEAMER TRÌNH CHIẾU (mỗi nội dung 1 slide).
 
-Cấu trúc bài dạy 1 tiết trên lớp (đối tượng Trung bình – Khá, SGK Kết nối tri thức):
-  I.   Trắc nghiệm kiểm tra bài cũ (~4 câu từ các tiết đã học — lấy từ kho hoặc AI soạn)
-  II.  Kiến thức trọng tâm bài mới (ngắn gọn, dễ nhớ)
-  III. Các dạng toán cơ bản (bám SGK / ảnh SGK cung cấp): Phương pháp + Ví dụ mẫu + Bài tập tương tự thực hành
+Xuất CHUNG một lần cho bài học (in 1 lần cho học sinh + 1 bộ Beamer trình chiếu cả tiết):
+  I.   Trắc nghiệm kiểm tra bài cũ (~4 câu, chọn đích danh bài cũ cần ra — lấy từ kho hoặc AI soạn)
+  II.  Kiến thức trọng tâm bài mới (ngắn gọn, rõ ràng)
+  III. Các dạng toán cơ bản (bám SGK / ảnh SGK cung cấp): Phương pháp + Ví dụ mẫu + Thực hành tương tự
 Xuất:
-  • PhieuHocBai.tex / PDF (tự cân mật độ để LUÔN ĐÚNG 2 TRANG A4)
-  • PhieuHocBai_LoiGiai.tex / PDF (đáp án bài cũ + lời giải đầy đủ bài tập tương tự cho GV)
-  • Beamer_HocBai.tex / PDF (16:9 — mỗi nội dung 1 slide ngắn gọn, rõ ràng)
+  • <Tên bài> - Phieu hoc bai (2 trang A4).pdf  (tự cân mật độ để LUÔN ĐÚNG 2 TRANG A4)
+  • <Tên bài> - Beamer trinh chieu.pdf          (16:9 — mỗi nội dung 1 slide, ngắn gọn rõ ràng)
+  • <Tên bài> - Loi giai.pdf                     (đáp án bài cũ + lời giải bài tập tương tự cho GV)
 """
 import os, re, json, time, random, shutil, subprocess
 from nh_core import (GOC, doc as doc_tep, ghi, cau_hinh, thu_muc_xuat, tai_id_map,
-                     chuan_vecto, tim_pdflatex, lop_tu_so)
+                     chuan_vecto, tim_pdflatex)
 
 TEP_MAU = os.path.join(GOC, "du-lieu", "phbl_mau.json")
 
@@ -50,6 +50,31 @@ def _thu_gon_ten_tep(s, n=65):
     return ten_tep(s, n)
 
 
+def _chuan_bai_cu(raw_bc, so_mac_dinh=4, cac=None):
+    """Chuẩn hoá danh sách bài cũ thành [{'bai': mã_bài, 'so': số_câu}, ...]."""
+    items = []
+    for x in (raw_bc or []):
+        if isinstance(x, dict):
+            b = (x.get("bai") or "").strip()
+            s = max(0, min(8, int(x.get("so") if x.get("so") is not None else 0)))
+        else:
+            b = str(x or "").strip()
+            s = None
+        if not b or (cac is not None and b not in cac):
+            continue
+        if all(it["bai"] != b for it in items):
+            items.append({"bai": b, "so": s})
+    if not items:
+        return []
+    if any(it["so"] is None for it in items):
+        tong = max(1, min(8, int(so_mac_dinh if so_mac_dinh is not None else 4)))
+        n = len(items)
+        for i, it in enumerate(items):
+            if it["so"] is None:
+                it["so"] = tong // n + (1 if i < tong % n else 0)
+    return [it for it in items if it["so"] > 0] or items
+
+
 # ------------------------------------------------------------------ MẪU ĐÃ LƯU
 def ds_mau():
     if not os.path.exists(TEP_MAU):
@@ -81,64 +106,75 @@ def xoa_mau(mid):
 
 # ------------------------------------------------------------------ CÂU HỎI BÀI CŨ TỪ KHO
 def lay_cau_bai_cu(bai_cu, so=4, tranh=()):
-    """Rút ngẫu nhiên ~`so` câu TN (ưu tiên mức N, H) thuộc các `bai_cu` đã học trong kho."""
+    """Rút câu TN (ưu tiên mức N, H) đúng theo từng bài cũ đã chọn (và số câu mỗi bài nếu có)."""
+    import kho_kien_thuc
     from phieu_nghien_cuu import _kho, _lich_su, _dung_duoc, _tach, dap_an
-    so = max(0, min(8, int(so or 0)))
-    if not so or not bai_cu:
+
+    cac = kho_kien_thuc.cac_bai(tai_id_map())
+    items = _chuan_bai_cu(bai_cu, so_mac_dinh=so, cac=cac)
+    if not items:
         return []
-    K, ls, tap_bai = _kho(), _lich_su(), set(bai_cu)
+
+    K, ls = _kho(), _lich_su()
     tr = set(tranh or ())
-    theo_bai = {b: [] for b in bai_cu}
+    ma_bai_set = {it["bai"] for it in items}
+    theo_bai = {it["bai"]: [] for it in items}
+
     for c in K.values():
         dk = c.get("dang_key") or ""
         b = dk.split("-")[0]
-        if b in tap_bai and c.get("loai") == "TN" and c["ma"] not in tr and _dung_duoc(c):
-            muc = c.get("muc_chuan") or "H"
-            if muc in ("N", "H"):
-                theo_bai[b].append(c)
-    # nếu N+H ít quá thì lấy cả mức khác
-    if sum(len(v) for v in theo_bai.values()) < so:
-        for c in K.values():
-            dk = c.get("dang_key") or ""
-            b = dk.split("-")[0]
-            if b in tap_bai and c.get("loai") == "TN" and c["ma"] not in tr and _dung_duoc(c):
-                if all(x["ma"] != c["ma"] for x in theo_bai[b]):
-                    theo_bai[b].append(c)
+        if b in ma_bai_set and c.get("loai") == "TN" and c["ma"] not in tr and _dung_duoc(c):
+            theo_bai[b].append(c)
+
     for b, ds in theo_bai.items():
         random.shuffle(ds)
         ds.sort(key=lambda c: (0 if c.get("muc_chuan") == "N" else 1 if c.get("muc_chuan") == "H" else 2,
                                bool(ls.get(c["ma"]))))
-    chon, i, hang = [], 0, [list(theo_bai[b]) for b in bai_cu if theo_bai.get(b)]
-    while len(chon) < so and any(hang):
-        h = hang[i % len(hang)]
-        if h:
-            chon.append(h.pop(0))
-        i += 1
-    ra = []
-    for c in chon:
-        p = _tach(c) or {}
-        da = dap_an(c["noi_dung"], "TN")
-        ra.append({"ma": c["ma"], "ma_dang": c.get("dang_key") or "", "muc": c.get("muc_chuan") or "H",
-                   "de": p.get("de") or "", "pa": p.get("pa") or ["", "", "", ""], "dap_an": da,
-                   "lg": p.get("lg") or "", "tex": c["noi_dung"], "nguon": "kho", "loi": []})
-    return ra
+
+    chon = []
+    for it in items:
+        b = it["bai"]
+        ten_b = f"Bài {cac[b]['so_bai']}. {cac[b]['ten_bai']}" if b in cac else b
+        lay = theo_bai.get(b, [])[:it["so"]]
+        for c in lay:
+            p = _tach(c) or {}
+            da = dap_an(c["noi_dung"], "TN")
+            chon.append({"ma": c["ma"], "ma_dang": c.get("dang_key") or "", "bai": b, "ten_bai": ten_b,
+                         "muc": c.get("muc_chuan") or "H", "de": p.get("de") or "",
+                         "pa": p.get("pa") or ["", "", "", ""], "dap_an": da,
+                         "lg": p.get("lg") or "", "tex": c["noi_dung"], "nguon": "kho", "loi": []})
+    return chon
 
 
 # ------------------------------------------------------------------ PROMPT AI
+def _kt_ngan(bai):
+    import kho_kien_thuc
+    g = kho_kien_thuc.doc(bai).strip()
+    if not g:
+        return ""
+    g = re.split(r"^\s*%%\s*DANG\b", g, maxsplit=1, flags=re.M)[0]
+    return re.sub(r"(?<!\\)%[^\n]*", "", g).strip()[:1400]
+
+
 def prompt_ai(cfg):
-    """Tạo prompt hoàn chỉnh để thầy chạy trực tiếp qua API hoặc dán sang ChatGPT / Gemini / Claude (kèm ảnh SGK)."""
-    import kho_kien_thuc, de_ngoai
+    """Tạo prompt chuẩn: tách bạch đúng các bài cũ cần ra câu TN + kiến thức & dạng cơ bản của bài học hôm nay."""
+    import kho_kien_thuc
     cfg = cfg or {}
     id_map = tai_id_map()
     cac = kho_kien_thuc.cac_bai(id_map)
     bai_moi = cfg.get("bai_moi") or ""
     inf = cac.get(bai_moi)
     if not inf:
-        raise ValueError("Chưa chọn bài học chính.")
+        raise ValueError("Chưa chọn bài học chính hôm nay.")
     ten_bai = (cfg.get("ten_bai") or "").strip() or inf["ten_bai"]
-    bai_cu = [b for b in (cfg.get("bai_cu") or []) if b in cac and b != bai_moi]
-    so_bc = max(0, min(8, int(cfg.get("so_bai_cu") if cfg.get("so_bai_cu") is not None else 4)))
     nguon_bc = cfg.get("nguon_bai_cu") or "ai"
+    so_bc_tong = max(0, min(8, int(cfg.get("so_bai_cu") if cfg.get("so_bai_cu") is not None else 4)))
+    bc_items = _chuan_bai_cu(cfg.get("bai_cu"), so_mac_dinh=so_bc_tong, cac=cac)
+    tong_bc = sum(it["so"] for it in bc_items) if bc_items else 0
+
+    if nguon_bc == "ai" and so_bc_tong > 0 and not bc_items:
+        raise ValueError("Hãy chọn ít nhất 1 bài cũ cần ra câu trắc nghiệm (hoặc chỉnh số câu bài cũ = 0).")
+
     so_dang = max(1, min(4, int(cfg.get("so_dang") or min(3, max(1, len(inf["dang"]))))))
     dang_chon = [d for d in (cfg.get("dang_chon") or []) if d in inf["dang"]] or inf["dang"][:so_dang]
     dt_key = cfg.get("doi_tuong") or "tbk"
@@ -147,75 +183,73 @@ def prompt_ai(cfg):
     ghi_chu = (cfg.get("ghi_chu") or "").strip()
 
     dm_bai_moi = "\n".join(f"- `{d}`: {(id_map.get(d, {}).get('type_name') or d).strip()}" for d in inf["dang"])
-    if bai_cu:
-        ds_cu = "\n".join(f"- Toán {cac[b]['lop']} · Bài {cac[b]['so_bai']}. {cac[b]['ten_bai']} (`{b}`): "
-                          + ", ".join(f"`{d}`" for d in cac[b]["dang"][:5]) for b in bai_cu)
-    else:
-        ds_cu = f"- (Chưa chọn bài cũ riêng — nếu cần lấy kiến thức nền trước bài {ten_bai} trong chương {inf['ten_chuong']})"
+    kt_bai_moi = _kt_ngan(bai_moi)
 
-    kt_san = kho_kien_thuc.doc(bai_moi).strip()
-    if kt_san:
-        kt_san = re.split(r"^\s*%%\s*DANG\b", kt_san, maxsplit=1, flags=re.M)[0]
-        kt_san = re.sub(r"(?<!\\)%[^\n]*", "", kt_san).strip()[:1600]
-
-    phan_bc = ""
-    if so_bc > 0 and nguon_bc == "ai":
+    if tong_bc > 0 and nguon_bc == "ai":
+        dong_bc, kt_bc = [], []
+        for it in bc_items:
+            b = it["bai"]; v = cac[b]
+            dms = ", ".join(f"`{d}` ({(id_map.get(d, {}).get('type_name') or d).strip()})" for d in v["dang"][:6])
+            dong_bc.append(f"| Toán {v['lop']} — Bài {v['so_bai']}. {v['ten_bai']} (`{b}`) | **{it['so']} câu** | {dms} |")
+            k_b = _kt_ngan(b)
+            if k_b:
+                kt_bc.append(f"#### `{b}` — Bài {v['so_bai']}. {v['ten_bai']}\n{k_b}")
         phan_bc = (
-            f"### 1) `%%% BAI_CU` — ĐÚNG {so_bc} câu Trắc nghiệm 4 phương án kiểm tra bài cũ\n"
-            f"- Thuộc các bài đã học trước đó:\n{ds_cu}\n"
-            f"- Mức độ: **Nhận biết – Thông hiểu** (mức `N` hoặc `H`), hỏi trực tiếp công thức, khái niệm hoặc phép tính 1–2 bước.\n"
-            f"- Lời giải cực kỳ ngắn gọn (1–2 dòng), rõ đáp số.\n"
-            f"- Định dạng mỗi câu:\n"
-            f"  `\\begin{{ex}}%[ma_dang]`\\n  <đề bài>\\n  `\\choice{{PA1}}{{PA2}}{{PA3}}{{PA4}}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\\n  `\\loigiai{{<1–2 dòng ngắn gọn, không viết 'Chọn A'>}}`\\n  `\\end{{ex}}`\n\n"
+            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án (CHỈ ra đúng các bài cũ dưới đây)\n"
+            "| Bài cũ cần kiểm tra | Số câu | Mã dạng hợp lệ của bài cũ |\n"
+            "|---|---|---|\n"
+            + "\n".join(dong_bc) + "\n\n"
+            "- Mức độ: **Nhận biết – Thông hiểu** (mức `N`/`H`), hỏi trực tiếp công thức, định nghĩa, tính chất hoặc tính 1–2 bước từ các bài cũ trên (KHÔNG lấy nội dung của bài mới).\n"
+            "- Ghi chú rõ tên bài ở mỗi câu nếu cần; lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số.\n"
+            "- Định dạng mỗi câu:\n"
+            "  `\\begin{ex}%[ma_dang]`\n  <đề bài>\n  `\\choice{PA1}{PA2}{PA3}{PA4}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\n"
+            "  `\\loigiai{<1–2 dòng ngắn gọn, không viết 'Chọn A'>}`\n  `\\end{ex}`\n\n"
+            + (("**Kiến thức các bài cũ (để ra câu bám sát):**\n" + "\n".join(kt_bc) + "\n\n") if kt_bc else "")
         )
     else:
-        phan_bc = (
-            f"### 1) Phần kiểm tra bài cũ: giáo viên đã lấy sẵn từ ngân hàng → **KHÔNG cần viết mục `%%% BAI_CU`**.\n\n"
-        )
+        phan_bc = "### 1) Phần trắc nghiệm bài cũ: giáo viên đã chọn lấy sẵn từ ngân hàng → **KHÔNG cần viết mục `%%% BAI_CU`**.\n\n"
 
     dang_goi_y = "\n".join(
         f"  - Dạng {i}: mã `{d}` — {(id_map.get(d, {}).get('type_name') or d).strip()}"
         for i, d in enumerate(dang_chon, 1)
     )
-    _, _, _ = de_ngoai._phan_chung([bai_moi] + bai_cu)
     anh_txt = (
-        "- **Nếu thầy có đính kèm ảnh SGK / tài liệu ở lượt chat này**: hãy ĐỌC KỸ ảnh sách giáo khoa (phần kiến thức đóng khung, ví dụ mẫu, bài tập cơ bản) rồi tạo lại **các dạng toán cơ bản và ví dụ/bài tập TƯƠNG TỰ** (thay số liệu, ngữ cảnh gần gũi, giữ nguyên cấu trúc và độ khó Trung bình – Khá).\n"
+        "- **Nếu thầy có đính kèm ảnh SGK / tài liệu ở lượt chat này**: hãy ĐỌC KỸ ảnh SGK (hộp kiến thức, ví dụ mẫu, bài tập cơ bản) rồi biên soạn **các dạng toán cơ bản và ví dụ/bài tập TƯƠNG TỰ** (thay số liệu hoặc bối cảnh gần gũi, giữ nguyên cấu trúc và độ khó Trung bình – Khá).\n"
         if co_anh else ""
     )
 
     p = (
-        f"# NHIỆM VỤ SOẠN PHIẾU HỌC BÀI TRÊN LỚP (SGK KẾT NỐI TRI THỨC)\n"
-        f"Bạn là giáo viên Toán THPT giàu kinh nghiệm (chương trình GDPT 2018, sách **Kết nối tri thức với cuộc sống**).\n"
-        f"Hãy soạn trọn bộ nội dung cho **1 tiết học trên lớp** bài:\n"
-        f"- **Bài học:** Toán {inf['lop']} · {inf['ten_chuong']} · Bài {inf['so_bai']}. **{ten_bai}** (mã bài `{bai_moi}`)\n"
-        f"- **Đối tượng học sinh:** **{dt_ten}** — {dt_mo}.\n"
-        f"- **Mục đích xuất:** Phiếu làm bài gọn **đúng 2 trang A4** và **trình chiếu Beamer (mỗi nội dung là 1 slide)**.\n\n"
-        f"## Yêu cầu sư phạm BẮT BUỘC\n"
+        f"# NHIỆM VỤ SOẠN BỘ NỘI DUNG DẠY HỌC TRÊN LỚP (SGK KẾT NỐI TRI THỨC)\n"
+        f"Bạn là giáo viên Toán THPT (chương trình GDPT 2018, sách **Kết nối tri thức với cuộc sống**).\n"
+        f"Hãy soạn **trọn bộ nội dung dùng chung 1 lần** cho tiết học (vừa in **1 phiếu chung đúng 2 trang A4** phát cho học sinh, vừa xuất **1 bộ slide Beamer** chiếu trên lớp) của bài:\n"
+        f"- **Bài học mới:** Toán {inf['lop']} · {inf['ten_chuong']} · Bài {inf['so_bai']}. **{ten_bai}** (mã `{bai_moi}`)\n"
+        f"- **Đối tượng học sinh:** **{dt_ten}** — {dt_mo}.\n\n"
+        f"## Yêu cầu bắt buộc\n"
         f"{anh_txt}"
-        f"- **Ngắn gọn – rõ ràng – súc tích**: lời giải **KHÔNG dài dòng** (chỉ 3–5 dòng trọng tâm), tính toán số đẹp, vừa sức học sinh trung bình – khá thực hành tại lớp.\n"
+        f"- **Ngắn gọn – rõ ràng – súc tích**: để vừa **2 trang A4** cho học sinh thực hành và **mỗi nội dung gọn trọn 1 slide Beamer**. Lời giải **KHÔNG dài dòng** (chỉ 3–5 dòng trọng tâm), tính toán số đẹp.\n"
         f"- Công thức toán bọc trong `$...$`, số thập phân viết `15{{,}}25`, vectơ viết `\\overrightarrow{{AB}}` (không dùng `\\vec`), không dùng Markdown (`**`, `#`, bảng `|...|`) bên trong LaTeX.\n"
-        f"- Tuyệt đối **tự giải kiểm chứng lại toàn bộ đáp án và phép tính** trước khi xuất kết quả.\n"
-        + (f"- **Yêu cầu riêng của giáo viên:** {ghi_chu}\n" if ghi_chu else "")
-        + "\n## Cấu trúc nội dung cần soạn\n"
+        f"- Tự giải kiểm chứng lại toàn bộ phép tính và đáp án trước khi xuất.\n"
+        + (f"- **Yêu cầu thêm của giáo viên:** {ghi_chu}\n" if ghi_chu else "")
+        + "\n## Cấu trúc 2 phần rõ ràng\n"
         + phan_bc
         + f"### 2) `%%% KIEN_THUC` — Kiến thức trọng tâm bài «{ten_bai}»\n"
-        f"- Trình bày bằng `\\begin{{itemize}} ... \\end{{itemize}}`, từ **3 đến 5 gạch đầu dòng** ngắn gọn nhất (định nghĩa, công thức, tính chất cốt lõi để vừa 1 slide Beamer và gọn trên trang A4).\n\n"
-        f"### 3) Các dạng toán cơ bản ({len(dang_chon)} dạng) — mỗi dạng 1 Phương pháp + 1 Ví dụ mẫu + 1 Bài tập tương tự\n"
-        f"Gợi ý các dạng cơ bản của bài:\n{dang_goi_y}\n"
-        f"Với **mỗi Dạng $k$** ($k = 1 \\dots {len(dang_chon)}$), viết đúng các thẻ đánh dấu sau:\n"
+        f"- Viết bằng `\\begin{{itemize}} ... \\end{{itemize}}`, từ **3 đến 5 gạch đầu dòng** cốt lõi nhất (định nghĩa, công thức, tính chất) sao cho học sinh trung bình – khá dễ nhớ và vừa gọn 1 slide.\n\n"
+        f"### 3) Các dạng toán cơ bản của bài «{ten_bai}» ({len(dang_chon)} dạng)\n"
+        f"Các dạng cơ bản cần có:\n{dang_goi_y}\n"
+        f"Với **mỗi Dạng $k$** ($k = 1 \\dots {len(dang_chon)}$), dùng đúng các thẻ:\n"
         f"- `%%% DANG k: <Tên dạng ngắn gọn, rõ ràng>`\n"
         f"- `%%% PHUONG_PHAP`\n"
         f"  `\\begin{{enumerate}} \\item ... \\end{{enumerate}}` (chỉ 2–3 bước súc tích).\n"
-        f"- `%%% VI_DU` (1 ví dụ cơ bản mẫu theo SGK / ảnh đính kèm, lời giải ngắn gọn 3–5 dòng):\n"
-        f"  `\\begin{{bt}}%[ma_dang]`\\n  <đề ví dụ>\\n  `\\loigiai{{<lời giải ngắn gọn, rõ bước>}}`\\n  `\\end{{bt}}`\n"
-        f"- `%%% TUONG_TU` (1 bài tập tương tự cùng dạng & độ khó Trung bình – Khá để HS thực hành ngay):\n"
-        f"  `\\begin{{bt}}%[ma_dang]`\\n  <đề bài tương tự>\\n  `\\loigiai{{<lời giải ngắn gọn, nêu rõ đáp số ở cuối>}}`\\n  `\\end{{bt}}`\n\n"
-        + (f"## Kiến thức bài hiện có trong kho (tham khảo)\n```latex\n{kt_san}\n```\n\n" if kt_san else "")
-        + f"## Mã dạng hợp lệ của bài «{ten_bai}» (chỉ dùng các mã sau)\n{dm_bai_moi}\n\n"
+        f"- `%%% VI_DU` (1 ví dụ mẫu cơ bản theo SGK / ảnh đính kèm, lời giải ngắn gọn 3–5 dòng):\n"
+        f"  `\\begin{{bt}}%[ma_dang]`\n  <đề ví dụ>\n  `\\loigiai{{<lời giải ngắn gọn, rõ từng ý>}}`\n  `\\end{{bt}}`\n"
+        f"- `%%% TUONG_TU` (1 bài tập tương tự cùng dạng & mức Trung bình – Khá cho học sinh thực hành theo, lời giải ngắn 3–5 dòng):\n"
+        f"  `\\begin{{bt}}%[ma_dang]`\n  <đề bài tương tự>\n  `\\loigiai{{<lời giải ngắn gọn, nêu rõ đáp số>}}`\n  `\\end{{bt}}`\n\n"
+        + (f"## Kiến thức bài «{ten_bai}» hiện có trong kho (tham khảo)\n```latex\n{kt_bai_moi}\n```\n\n" if kt_bai_moi else "")
+        + f"## Mã dạng hợp lệ của bài «{ten_bai}»\n{dm_bai_moi}\n\n"
         + "# ĐỊNH DẠNG KẾT QUẢ TRẢ VỀ\n"
-        "Trả về **DUY NHẤT MỘT khối mã** ```` ```latex ... ``` ```` theo đúng khung mẫu sau (không viết lời dẫn thừa ngoài khối mã):\n"
+        "Trả về **DUY NHẤT MỘT khối mã** ```` ```latex ... ``` ```` theo đúng khung sau (không viết lời giải thích ngoài khối mã):\n"
         "```latex\n"
-        + ("%%% BAI_CU\n\\begin{ex}%[...]\n...\n\\end{ex}\n\n" if (so_bc > 0 and nguon_bc == "ai") else "")
+        + ("%%% BAI_CU\n\\begin{ex}%[...]\n...\n\\end{ex}\n\n" if (tong_bc > 0 and nguon_bc == "ai") else "")
         + "%%% KIEN_THUC\n"
         "\\begin{itemize}\n\\item ...\n\\end{itemize}\n\n"
         "%%% DANG 1: <Tên dạng 1>\n"
@@ -270,13 +304,10 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     t = re.sub(r"\r\n?", "\n", t)
 
     canh_bao = []
-    # Tách các mục cấp 1 theo %%% BAI_CU, %%% KIEN_THUC, %%% DANG n: ...
-    # Vị trí các tiêu đề %%% DANG ...
     pos_kt = re.search(r"(?m)^[ \t]*%%%\s*KIEN_THUC\b.*$", t)
     pos_bc = re.search(r"(?m)^[ \t]*%%%\s*BAI_CU\b.*$", t)
     dang_matches = list(re.finditer(r"(?m)^[ \t]*%%%\s*DANG\s+\d+\s*:?\s*(.*)$", t))
 
-    # 1. Bài cũ
     bai_cu = []
     if pos_bc:
         end_bc = min([x.start() for x in ([pos_kt] + dang_matches) if x and x.start() > pos_bc.end()] or [len(t)])
@@ -287,16 +318,13 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     else:
         doan_bc = ""
     for mk in re.finditer(r"\\begin\{(ex|bt)\}[\s\S]*?\\end\{\1\}", doan_bc):
-        c = _tach_mot_cau(mk.group(0), "TN")
-        bai_cu.append(c)
+        bai_cu.append(_tach_mot_cau(mk.group(0), "TN"))
 
-    # 2. Kiến thức trọng tâm
     kien_thuc = ""
     if pos_kt:
         end_kt = min([x.start() for x in dang_matches if x.start() > pos_kt.end()] or [len(t)])
         kien_thuc = _chuan_math(t[pos_kt.end():end_kt])
 
-    # 3. Các dạng toán cơ bản
     cac_dang = []
     for i, dm in enumerate(dang_matches):
         ten_d = dm.group(1).strip() or f"Dạng {i + 1}"
@@ -356,7 +384,6 @@ def _cau_bai_cu_tex(ds, mau="mauBC", giai=False):
         blocks.append(s)
     if giai:
         return "\n".join(blocks)
-    # Chia 2 cột cân đối bằng paracol để mỗi câu TN không bị cắt ngang giữa 2 cột
     mid = (len(blocks) + 1) // 2
     trai = "\n\\par\\smallskip\n".join(blocks[:mid])
     phai = "\n\\par\\smallskip\n".join(blocks[mid:])
@@ -489,7 +516,7 @@ def _dung_beamer(out_tex, tt, cfg, dl):
     f = [dau]
     dat = lambda i: r"\datMau{" + MAU[i % len(MAU)][0] + "}{" + MAU[i % len(MAU)][1] + "}\n"
 
-    # Slide 1: Bìa
+    # Slide 1: Bìa chung bài học
     f.append(dat(0))
     f.append(r"\begin{frame}[plain]\nenTrangTri\centering\vfill" "\n"
              r"{\small " + tho(tt.get("truong") or "") + r"}\par\bigskip" "\n"
@@ -512,13 +539,15 @@ def _dung_beamer(out_tex, tt, cfg, dl):
     f.append(r"\begin{frame}[t]{Nội dung bài học}{" + tho(ten_bai) + r"}\hieuung\nenTrangTri" "\n"
              r"\vuaKhung{\begin{itemize}[leftmargin=2.2em,itemsep=7pt]" + "\n".join(muc) + r"\end{itemize}}\end{frame}" "\n")
 
-    # Slides Phần I: Mỗi câu TN bài cũ = 1 slide
+    # Phần I: Mỗi câu TN bài cũ = 1 slide
+    id_map = tai_id_map()
     for idx, c in enumerate(bc, 1):
         f.append(dat(0))
         de = boc_hinh(_chuan_math(c.get("de") or ""))
         pa = [_chuan_math(x) for x in (c.get("pa") or ["", "", "", ""])]
         da = c.get("dap_an") or ""
         lg = _chuan_math(c.get("lg") or "")
+        ten_bc = c.get("ten_bai") or (id_map.get(c.get("ma_dang") or "", {}).get("lesson_name") or "Ôn tập bài cũ")
         if pause:
             dong_pa = [
                 (r"\item[\textbf{" + "ABCD"[j] + r".}] \only<1>{" + pa[j] + r"}\only<2->{"
@@ -535,10 +564,10 @@ def _dung_beamer(out_tex, tt, cfg, dl):
             goi_y = (r"\par\smallskip{\small\bfseries\color{mauHT} Đáp án " + tho(da) + r".}\ {\small " + lg + "}") if lg else ""
         noi = (r"{\bfseries\color{mauHT}Câu " + str(idx) + r".}\ " + de
                + r"\begin{itemize}[leftmargin=1.6em,itemsep=2pt]" + "\n".join(dong_pa) + r"\end{itemize}" + goi_y)
-        f.append(r"\begin{frame}[t]{Khởi động – Câu " + str(idx) + r"}{Ôn tập bài cũ}\hieuung\nenTrangTri" "\n"
+        f.append(r"\begin{frame}[t]{Khởi động – Câu " + str(idx) + r"}{" + tho(ten_bc) + r"}\hieuung\nenTrangTri" "\n"
                  r"\satTren\vuaKhung{" + noi + r"}\end{frame}" "\n")
 
-    # Slide Kiến thức trọng tâm: 1 slide gọn rõ
+    # Phần II: Kiến thức trọng tâm = 1 slide
     kt_raw = (dl.get("kien_thuc") or "").strip()
     if kt_raw:
         f.append(dat(2))
@@ -546,12 +575,11 @@ def _dung_beamer(out_tex, tt, cfg, dl):
         f.append(r"\begin{frame}[t]{Kiến thức trọng tâm}{" + tho(ten_bai) + r"}\hieuung\nenTrangTri" "\n"
                  r"\begin{hopKT}{\setlength\caoToiDa{0.66\textheight}\vuaKhung{\kieuKT " + kt_tex + r"}}\end{hopKT}\end{frame}" "\n")
 
-    # Mỗi dạng: 1 slide Phương pháp + 1 slide Ví dụ mẫu + 1 slide Thực hành tương tự
+    # Phần III: Mỗi dạng = 1 slide Phương pháp + 1 slide Ví dụ mẫu + 1 slide Thực hành tương tự
     for j, d in enumerate(cac_dang, 1):
         f.append(dat(j))
         ten_d = d.get("ten") or f"Dạng {j}"
         pp = _chuan_math(d.get("phuong_phap") or "")
-        # Slide Phương pháp
         noi_pp = pp or (r"\begin{enumerate}\item \textit{Bước 1:}\ \textcolor{black!35}{\dotfill}\item \textit{Bước 2:}\ \textcolor{black!35}{\dotfill}\end{enumerate}")
         f.append(r"\begin{frame}[t]{Dạng " + str(j) + r" \textendash{} Phương pháp}{" + tho(ten_d) + r"}\hieuung\nenTrangTri" "\n"
                  r"\vspace*{-0.2cm}{\centering\begin{tcolorbox}[enhanced,colback=mauHT,colframe=mauHT,coltext=white,arc=3mm,boxrule=0pt,"
@@ -559,7 +587,6 @@ def _dung_beamer(out_tex, tt, cfg, dl):
                  r"{\footnotesize\bfseries DẠNG " + str(j) + r"}\quad{\normalsize\bfseries " + tho(ten_d) + r"}\end{tcolorbox}\par}" "\n"
                  r"\vspace*{0.05cm}\begin{hopPP}{\setlength\caoToiDa{0.48\textheight}\vuaKhung{\kieuPP " + noi_pp + r"}}\end{hopPP}\end{frame}" "\n")
 
-        # Slide Ví dụ mẫu (1 slide: đề + bấm hiện lời giải ngắn bên dưới)
         vd = d.get("vi_du")
         if vd:
             de_vd = boc_hinh(_chuan_math(vd.get("de") or ""))
@@ -570,7 +597,6 @@ def _dung_beamer(out_tex, tt, cfg, dl):
             f.append(r"\begin{frame}[t]{Dạng " + str(j) + r" \textendash{} Ví dụ mẫu}{" + tho(ten_d) + r"}\hieuung\nenTrangTri" "\n"
                      r"\satTren\vuaKhung{" + noi_vd + r"}\end{frame}" "\n")
 
-        # Slide Thực hành tương tự (1 slide: đề cho HS làm + bấm hiện nhanh lời giải ngắn)
         tt_c = d.get("tuong_tu")
         if tt_c:
             de_tt = boc_hinh(_chuan_math(tt_c.get("de") or ""))
@@ -594,9 +620,9 @@ def _dung_beamer(out_tex, tt, cfg, dl):
     return bo_ky_tu_toan("".join(f))
 
 
-# ------------------------------------------------------------------ XUẤT THƯ MỤC & BIÊN DỊCH CÂN ĐÚNG 2 TRANG A4
+# ------------------------------------------------------------------ XUẤT CHUNG 1 LẦN & CÂN 2 TRANG A4
 def tao(cfg, dl, in_ra=print):
-    """Tạo thư mục xuất gồm PhieuHocBai.tex (và _can_2_trang.json), PhieuHocBai_LoiGiai.tex, Beamer_HocBai.tex."""
+    """Tạo thư mục xuất CHUNG 1 lần cho bài học gồm PhieuHocBai.tex (2 trang A4), PhieuHocBai_LoiGiai.tex, Beamer_HocBai.tex."""
     cfg = cfg or {}
     dl = dl or {}
     ten_bai = (cfg.get("ten_bai") or dl.get("ten_bai") or "Phiếu học bài").strip()
@@ -627,13 +653,19 @@ def tao(cfg, dl, in_ra=print):
     ghi(os.path.join(out, "PhieuHocBai.tex"), tex_phieu)
     ghi(os.path.join(out, "PhieuHocBai_LoiGiai.tex"), tex_lg)
     ghi(os.path.join(out, "Beamer_HocBai.tex"), tex_bm)
-    ten_out = _thu_gon_ten_tep(f"PhieuHocBai - {ten_bai}", 75)
+    ten_out = _thu_gon_ten_tep(ten_bai, 65) or "PhieuHocBai"
     ghi(os.path.join(out, "_ten_phieu.txt"), ten_out)
     json.dump({"cfg": cfg, "dl": dl, "tt": tt, "ten_out": ten_out},
               open(os.path.join(out, "cau_hinh_phbl.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    in_ra(f"📗 Đã tạo mã nguồn Phiếu học bài «{ten_bai}» tại {os.path.relpath(out_goc, GOC)}")
+    in_ra(f"📗 Đã tạo bộ Phiếu học bài & Trình chiếu chung cho «{ten_bai}»:")
+    in_ra(f"   • In 1 lần cho HS (2 trang A4): {ten_out} - Phieu hoc bai.pdf")
+    in_ra(f"   • Trình chiếu chung (16:9): {ten_out} - Beamer trinh chieu.pdf")
     in_ra(f"   • Bài cũ: {len(dl.get('bai_cu') or [])} câu TN · Các dạng cơ bản: {len(dl.get('cac_dang') or [])} dạng")
-    return out_goc
+    return out_goc, {
+        "pdf_phieu": f"{ten_out} - Phieu hoc bai.pdf",
+        "pdf_beamer": f"{ten_out} - Beamer trinh chieu.pdf",
+        "pdf_loigiai": f"{ten_out} - Loi giai.pdf",
+    }
 
 
 def thoat_an_toan(v):
@@ -668,7 +700,7 @@ def _chay_pdflatex(pdfl, ten_tex, tex_dir, so_lan=2):
 
 
 def bien_dich(thu_muc_de, in_ra=print):
-    """Biên dịch PhieuHocBai.tex (tự động cân đúng 2 trang A4), PhieuHocBai_LoiGiai.tex và Beamer_HocBai.tex."""
+    """Biên dịch PhieuHocBai.tex (tự cân đúng 2 trang A4), PhieuHocBai_LoiGiai.tex và Beamer_HocBai.tex."""
     pdfl = tim_pdflatex()
     if not pdfl:
         in_ra("Không tìm thấy pdflatex — mở thư mục tex/ bằng TeXstudio để biên dịch.")
@@ -689,20 +721,16 @@ def bien_dich(thu_muc_de, in_ra=print):
                  "<<CHAN_TRANG>>": cfg.get("ten_bai") or ""}.items():
         mau_goc = mau_goc.replace(a, thoat_an_toan(v))
 
-    # 1. Tự cân chỉnh PhieuHocBai.pdf về ĐÚNG 2 trang A4
-    in_ra("Biên dịch & cân chỉnh Phiếu học bài đúng 2 trang A4…")
+    in_ra("Biên dịch & cân chỉnh Phiếu học bài đúng 2 trang A4 (in 1 lần cho học sinh)…")
     muc_idx, chen_ngat, them_dong, so_trang = 0, False, 0, None
     ok_phieu = False
-    for buoc in range(10):
+    for _ in range(10):
         tex = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[muc_idx],
                               chen_ngat=chen_ngat, them_dong=them_dong, loi_giai=False)
         ghi(os.path.join(tex_dir, "PhieuHocBai.tex"), tex)
         ok_p, pdf_p = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=2)
         so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log"))
-        if so_trang == 2:
-            ok_phieu = ok_p
-            break
-        if so_trang is None:
+        if so_trang == 2 or so_trang is None:
             ok_phieu = ok_p
             break
         if so_trang > 2:
@@ -720,30 +748,30 @@ def bien_dich(thu_muc_de, in_ra=print):
             else:
                 them_dong += 4
 
-    # Chạy thêm 1 lần để \pageref{trangCuoiPhieu} chính xác tuyệt đối
     ok_p, pdf_p = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=1)
     so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log"))
+    ten_pdf_hs = f"{ten_out} - Phieu hoc bai.pdf"
     if os.path.exists(pdf_p):
-        shutil.copyfile(pdf_p, os.path.join(thu_muc_de, f"{ten_out}.pdf"))
-        in_ra(f"  ✓ {ten_out}.pdf ({so_trang or '?'} trang A4)")
+        shutil.copyfile(pdf_p, os.path.join(thu_muc_de, ten_pdf_hs))
+        in_ra(f"  ✓ {ten_pdf_hs} ({so_trang or '?'} trang A4)")
     else:
         in_ra("  ✗ Lỗi biên dịch PhieuHocBai.tex (xem tex/PhieuHocBai.log)")
 
-    # 2. Lời giải
     in_ra("Biên dịch Lời giải…")
     ok_lg, pdf_lg = _chay_pdflatex(pdfl, "PhieuHocBai_LoiGiai.tex", tex_dir, so_lan=2)
+    ten_pdf_lg = f"{ten_out} - Loi giai.pdf"
     if os.path.exists(pdf_lg):
-        shutil.copyfile(pdf_lg, os.path.join(thu_muc_de, f"{ten_out} - Loi giai.pdf"))
-        in_ra(f"  ✓ {ten_out} - Loi giai.pdf")
+        shutil.copyfile(pdf_lg, os.path.join(thu_muc_de, ten_pdf_lg))
+        in_ra(f"  ✓ {ten_pdf_lg}")
     else:
         in_ra("  ✗ Lỗi biên dịch PhieuHocBai_LoiGiai.tex")
 
-    # 3. Beamer
-    in_ra("Biên dịch Beamer trình chiếu…")
+    in_ra("Biên dịch Beamer trình chiếu chung…")
     ok_bm, pdf_bm = _chay_pdflatex(pdfl, "Beamer_HocBai.tex", tex_dir, so_lan=2)
+    ten_pdf_bm = f"{ten_out} - Beamer trinh chieu.pdf"
     if os.path.exists(pdf_bm):
-        shutil.copyfile(pdf_bm, os.path.join(thu_muc_de, f"{ten_out} - Beamer trinh chieu.pdf"))
-        in_ra(f"  ✓ {ten_out} - Beamer trinh chieu.pdf")
+        shutil.copyfile(pdf_bm, os.path.join(thu_muc_de, ten_pdf_bm))
+        in_ra(f"  ✓ {ten_pdf_bm}")
     else:
         in_ra("  ✗ Lỗi biên dịch Beamer_HocBai.tex")
 

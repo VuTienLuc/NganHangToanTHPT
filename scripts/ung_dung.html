@@ -334,9 +334,14 @@ footer .gian{flex:1}
 #pnc-ds .b:hover,#ot-ds .b:hover,#phbl-ds .b:hover{border-color:var(--nhan)}#pnc-ds .b.on,#ot-ds .b.on,#phbl-ds .b.on{border-color:var(--nhan);background:#eef2ff;box-shadow:0 0 0 2px rgba(79,70,229,.15)}
 #pnc-ds .b small,#ot-ds .b small,#phbl-ds .b small{display:flex;gap:6px;margin-top:3px;color:#64748b;flex-wrap:wrap}
 #pnc-ds .b i,#ot-ds .b i,#phbl-ds .b i{font-style:normal;border-radius:999px;padding:0 7px;font-size:11.5px}
-#phbl-bc-ds{border-top:1px solid var(--vien);max-height:36%;overflow:auto;padding:6px 8px 10px;background:#f8fafc;font-size:12.5px}
-#phbl-bc-ds label{display:flex;gap:6px;align-items:flex-start;padding:4px 6px;border-radius:7px;cursor:pointer}
-#phbl-bc-ds label:hover{background:#eef2ff}
+#phbl-bc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+#phbl-bc-chips .chip{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:3px 8px 3px 10px;font-size:12.5px}
+#phbl-bc-chips .chip input{width:42px;padding:2px;font-size:12px}
+#phbl-bc-chips .chip button{border:0;background:none;cursor:pointer;color:#64748b;padding:0 4px;font-size:15px}
+#phbl-bc-bang{border:1px solid var(--vien);border-radius:9px;padding:8px;background:#f8fafc;margin-top:6px}
+#phbl-bc-list{max-height:175px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:3px 10px;margin-top:6px;font-size:12.5px}
+#phbl-bc-list label{display:flex;gap:6px;align-items:flex-start;padding:3px 5px;border-radius:6px;cursor:pointer}
+#phbl-bc-list label:hover{background:#eef2ff}
 .pnc-tn{background:#e0e7ff;color:#3730a3}.pnc-ds{background:#ccfbf1;color:#115e59}.pnc-tln{background:#ffedd5;color:#9a3412}.pnc-tl{background:#fce7f3;color:#9d174d}
 .pnc-dt{display:flex;gap:4px;flex-wrap:wrap}.pnc-dt label{cursor:pointer}.pnc-dt input{position:absolute;opacity:0;pointer-events:none}
 .pnc-dt span{display:inline-block;padding:5px 10px;border:1px solid #d8b4fe;border-radius:999px;background:#fff;color:#6b21a8;font-size:13px}
@@ -1280,13 +1285,12 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
   <div class="chan"><span id="pnc-tt" class="nho"></span><button id="pnc-tao" class="chinh" style="margin-left:auto" disabled>🖨 Tạo phiếu · lời giải · Excel UNT</button></div>
 </div></div>
 <div id="hop-phbl"><div class="noi">
-  <h2>📗 Phiếu học bài trên lớp <small style="font-weight:400;color:#64748b">SGK Kết nối tri thức · HS Trung bình – Khá · luôn 2 trang A4 + Beamer mỗi nội dung 1 slide</small>
+  <h2>📗 Phiếu học bài trên lớp <small style="font-weight:400;color:#64748b">SGK Kết nối tri thức · in 1 lần (2 trang A4) + Beamer trình chiếu chung</small>
     <span id="phbl-lop" style="display:flex;gap:4px;flex-wrap:wrap"></span><button id="phbl-dong" style="margin-left:auto">Đóng</button></h2>
   <div class="than">
     <div class="trai">
       <input id="phbl-tim" type="search" placeholder="🔍 Tìm bài học mới (không dấu)…">
       <div id="phbl-ds" style="flex:1"></div>
-      <div id="phbl-bc-ds"><div style="font-weight:700;color:#334155;margin-bottom:4px">⏮ Bài cũ đã học (cho ~4 câu TN đầu giờ)</div><span class="nho">Chọn bài học chính ở trên để gợi ý bài cũ…</span></div>
     </div>
     <div class="phai">
       <div class="o" style="background:#eff6ff;border-color:#bfdbfe">
@@ -1298,8 +1302,30 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
         </div>
         <small id="phbl-mau-tt" class="nho" style="display:block;margin-top:3px"></small>
       </div>
+      <div class="o" style="background:#f8fafc">
+        <h3>1. Chọn bài cũ cần ra câu Trắc nghiệm (đầu giờ) <small id="phbl-bc-tong" style="font-weight:400;color:#4f46e5"></small></h3>
+        <div id="phbl-bc-chips"><span class="nho">Chưa chọn bài cũ nào — bấm “+ Chọn bài cũ…” để tích các bài cần kiểm tra.</span></div>
+        <div class="hang">
+          <button id="phbl-bc-mo">➕ Chọn bài cũ…</button>
+          <button id="phbl-bc-goi-y" title="Tự chọn nhanh 2 bài liền trước bài học hôm nay">✨ Gợi ý 2 bài trước</button>
+          <label>Nguồn <select id="phbl-nguon-bc">
+            <option value="ai" selected>🤖 AI soạn theo các bài đã chọn</option>
+            <option value="kho">🏦 Rút sẵn từ ngân hàng câu hỏi</option>
+          </select></label>
+          <button id="phbl-lay-kho" title="Rút câu TN đúng các bài cũ đã chọn từ ngân hàng">🔄 Rút từ kho</button>
+        </div>
+        <div id="phbl-bc-bang" hidden>
+          <div class="hang" style="margin:0">
+            <label>Lớp <select id="phbl-bc-lop"></select></label>
+            <input id="phbl-bc-tim" type="search" placeholder="🔍 Lọc tên bài cũ…" style="flex:1;padding:4px 8px;border:1px solid var(--vien);border-radius:7px;font:inherit">
+            <button id="phbl-bc-xoa-het" title="Bỏ chọn hết bài cũ">Bỏ hết</button>
+            <button id="phbl-bc-dong">Xong</button>
+          </div>
+          <div id="phbl-bc-list"></div>
+        </div>
+      </div>
       <div class="o">
-        <h3 id="phbl-bai-ten">1. Chọn bài học hôm nay ở cột trái</h3>
+        <h3 id="phbl-bai-ten">2. Bài học hôm nay (chọn ở cột trái)</h3>
         <div class="hang">
           <label style="flex:1">Tên bài trên phiếu <input type="text" id="phbl-ten" style="width:100%" placeholder="(tự điền theo SGK Kết nối tri thức)"></label>
           <label>Đối tượng HS <select id="phbl-dt">
@@ -1311,15 +1337,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
         </div>
         <div id="phbl-dang" class="hang" style="font-size:13px"></div>
         <div class="hang">
-          <label>Câu TN bài cũ <input type="number" id="phbl-so-bc" min="0" max="8" value="4"></label>
-          <label>Nguồn bài cũ <select id="phbl-nguon-bc">
-            <option value="ai" selected>🤖 AI soạn cùng bộ (bám tiết đã học)</option>
-            <option value="kho">🏦 Lấy sẵn từ ngân hàng câu hỏi</option>
-          </select></label>
-          <button id="phbl-lay-kho" title="Rút ngẫu nhiên câu TN các bài cũ đã tích từ ngân hàng">🔄 Lấy câu bài cũ từ kho</button>
           <label>Số dạng cơ bản <input type="number" id="phbl-so-dang" min="1" max="4" value="2"></label>
-        </div>
-        <div class="hang">
           <label>Mẫu PDF <select id="phbl-mau-pdf"><option value="hien_dai" selected>Hiện đại (xanh dương)</option><option value="tuoi_sang">Tươi sáng (tím cam)</option><option value="toi_gian">Tối giản (đen trắng)</option></select></label>
           <label class="hop" title="Nhắc AI đọc kỹ ảnh SGK thầy đính kèm khi dán prompt sang ChatGPT / Gemini / Claude"><input type="checkbox" id="phbl-anh" checked> Kèm chỉ dẫn đọc ảnh SGK đính kèm</label>
           <label class="hop" title="Slide Beamer hiện đề trước, bấm Next mới hiện đáp án / lời giải ngắn ngay trên cùng 1 slide"><input type="checkbox" id="phbl-pause" checked> Beamer bấm hiện đáp án</label>
@@ -1327,7 +1345,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
         <div class="hang"><label style="flex:1">Ghi chú thêm / mô tả ảnh SGK <input type="text" id="phbl-ghi" style="width:100%" placeholder="vd: Làm tương tự Ví dụ 1, 2 và Bài tập trang 82 SGK KNTT (bám ảnh đính kèm)…"></label></div>
       </div>
       <div class="o" style="border-color:#c4b5fd;background:#faf5ff">
-        <h3>2. Tạo Prompt / Gọi AI API / Nhập kết quả AI khác</h3>
+        <h3>3. Tạo Prompt / Gọi AI API / Nhập kết quả AI khác</h3>
         <div class="hang">
           <button id="phbl-p">📝 Tạo prompt</button>
           <button id="phbl-chep">📋 Chép prompt</button>
@@ -1335,21 +1353,21 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
           <button id="phbl-api" class="chinh" title="Gọi AI bằng khoá API đã cài và tự điền kết quả">⚡ Nhờ AI soạn luôn (API)</button>
           <button id="phbl-khoa">⚙ Khoá AI…</button>
         </div>
-        <small class="nho" style="display:block;margin-bottom:4px;color:#6b21a8">Nếu dùng ảnh SGK: bấm <b>Chép prompt</b> → mở ChatGPT / Gemini / Claude, đính kèm ảnh trang SGK → dán prompt → chép khối <code>```latex … ```</code> AI trả về vào ô dưới.</small>
+        <small class="nho" style="display:block;margin-bottom:4px;color:#6b21a8">Dùng ảnh SGK: bấm <b>Chép prompt</b> → mở ChatGPT / Gemini / Claude, đính kèm ảnh SGK → dán prompt → chép khối <code>```latex … ```</code> dán vào ô dưới.</small>
         <textarea id="phbl-pv" rows="6" readonly hidden style="width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--vien);border-radius:8px;padding:6px"></textarea>
-        <textarea id="phbl-dan" rows="6" placeholder="Dán kết quả AI trả về tại đây (chứa %%% BAI_CU, %%% KIEN_THUC, %%% DANG 1…) hoặc bấm ⚡ Nhờ AI soạn luôn (API)." style="width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--vien);border-radius:8px;padding:6px;margin-top:6px"></textarea>
+        <textarea id="phbl-dan" rows="6" placeholder="Dán kết quả AI trả về tại đây (%%% BAI_CU, %%% KIEN_THUC, %%% DANG 1…) hoặc bấm ⚡ Nhờ AI soạn luôn (API)." style="width:100%;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--vien);border-radius:8px;padding:6px;margin-top:6px"></textarea>
         <div class="hang"><button id="phbl-doc" class="chinh">📥 Đọc &amp; xem trước nội dung</button><span id="phbl-doc-tt" class="nho"></span></div>
       </div>
       <div class="o">
-        <h3>3. Xem trước nội dung Phiếu (2 trang A4) &amp; Slide Beamer <small id="phbl-dem" style="font-weight:400;color:#4f46e5"></small></h3>
-        <div id="phbl-kq"><span class="nho">Chưa có nội dung — tạo bằng AI hoặc dán kết quả ở mục 2 rồi bấm Đọc.</span></div>
+        <h3>4. Xem trước bộ nội dung chung (in 1 lần 2 trang A4 + Beamer từng slide) <small id="phbl-dem" style="font-weight:400;color:#4f46e5"></small></h3>
+        <div id="phbl-kq"><span class="nho">Chưa có nội dung — tạo bằng AI hoặc dán kết quả ở mục 3 rồi bấm Đọc.</span></div>
       </div>
     </div>
   </div>
   <div class="chan">
     <span id="phbl-tt" class="nho"></span>
     <button id="phbl-nhap-kho" disabled style="margin-left:auto" title="Tuỳ chọn: lưu các câu mới và kiến thức bài này vào ngân hàng">📥 Lưu câu &amp; kiến thức vào kho</button>
-    <button id="phbl-tao" class="chinh" disabled>🖨 Tạo Phiếu (2 trang A4) + Beamer trình chiếu</button>
+    <button id="phbl-tao" class="chinh" disabled>🖨 Tạo Phiếu in 1 lần (2 trang A4) + Beamer trình chiếu</button>
   </div>
 </div></div>
 <div id="hop-sl"><div class="noi">
@@ -3045,20 +3063,24 @@ $("#pnc-tao").onclick=async()=>{
   finally{b.disabled=false;b.textContent=pncTuLuan()?"🖨 Tạo phiếu tự luận · lời giải":"🖨 Tạo phiếu · lời giải · Excel UNT"}};
 
 // ---------------- 📗 PHIẾU HỌC BÀI TRÊN LỚP (2 TRANG A4 + BEAMER)
-const PHBL={lop:10,bai:[],chon:null,baiCu:[],dl:null,mau:[]};
+const PHBL={lop:10,bai:[],baiTheoLop:{},bcLop:10,chon:null,baiCu:[],dl:null,mau:[]};
 function phblLuu(){
   try{localStorage.setItem("nh_phbl_v1",JSON.stringify({
     lop:PHBL.lop,bai:PHBL.chon?.bai||"",baiCu:PHBL.baiCu,ten:$("#phbl-ten").value,
-    soBc:+$("#phbl-so-bc").value,nguonBc:$("#phbl-nguon-bc").value,soDang:+$("#phbl-so-dang").value,
+    nguonBc:$("#phbl-nguon-bc").value,soDang:+$("#phbl-so-dang").value,
     dt:$("#phbl-dt").value,mauPdf:$("#phbl-mau-pdf").value,anh:$("#phbl-anh").checked,
     pause:$("#phbl-pause").checked,ghi:$("#phbl-ghi").value,dan:$("#phbl-dan").value
   }))}catch(_){}
+}
+async function phblTaiLop(lop){
+  if(!PHBL.baiTheoLop[lop]){const r=await api("/api/phbl/bai",{lop});PHBL.baiTheoLop[lop]=r.bai||[]}
+  return PHBL.baiTheoLop[lop];
 }
 async function phblMoLop(lop){
   PHBL.lop=lop;
   document.querySelectorAll("#phbl-lop button").forEach(b=>b.classList.toggle("on",+b.dataset.l===lop));
   $("#phbl-ds").innerHTML="<p class='nho' style='padding:8px'>Đang tải…</p>";
-  const r=await api("/api/phbl/bai",{lop}); PHBL.bai=r.bai||[]; phblVeDs();
+  PHBL.bai=await phblTaiLop(lop); phblVeDs();
 }
 function phblVeDs(){
   const q=boDauTC($("#phbl-tim").value).trim(); let h="",ch="";
@@ -3070,25 +3092,61 @@ function phblVeDs(){
   }
   $("#phbl-ds").innerHTML=h||"<p class='nho' style='padding:8px'>Không có bài nào.</p>";
 }
-function phblVeBaiCu(giuChon=false){
-  if(!PHBL.chon){$("#phbl-bc-ds").innerHTML=`<div style="font-weight:700;color:#334155;margin-bottom:4px">⏮ Bài cũ đã học (cho ~4 câu TN đầu giờ)</div><span class="nho">Chọn bài học chính ở trên…</span>`;return}
-  const idx=PHBL.bai.findIndex(x=>x.bai===PHBL.chon.bai);
-  if(!giuChon){
-    const goi=[];
-    for(let i=Math.max(0,idx-2);i<idx;i++) goi.push(PHBL.bai[i].bai);
-    PHBL.baiCu=goi;
+function phblVeBcChips(){
+  const tong=PHBL.baiCu.reduce((s,x)=>s+(+x.so||0),0);
+  $("#phbl-bc-tong").textContent=PHBL.baiCu.length?`(${PHBL.baiCu.length} bài · ${tong} câu TN)`:"(chưa chọn bài cũ)";
+  if(!PHBL.baiCu.length){
+    $("#phbl-bc-chips").innerHTML=`<span class="nho">Chưa chọn bài cũ nào — bấm <b>➕ Chọn bài cũ…</b> để chọn đúng bài cần ra câu trắc nghiệm.</span>`;
+    return;
   }
-  const dsTruoc=PHBL.bai.filter(b=>b.bai!==PHBL.chon.bai);
-  $("#phbl-bc-ds").innerHTML=`<div style="font-weight:700;color:#334155;margin-bottom:4px">⏮ Bài cũ đã học (tích chọn để lấy 4 câu TN)</div>`
-    +dsTruoc.map(b=>`<label><input type="checkbox" value="${esc(b.bai)}"${PHBL.baiCu.includes(b.bai)?" checked":""}><span>Bài ${b.so_bai}. ${esc(b.ten_bai)} <small style="color:#64748b">(TN ${b.dem.TN})</small></span></label>`).join("");
-  $("#phbl-bc-ds").querySelectorAll("input[type=checkbox]").forEach(inp=>inp.onchange=()=>{
-    PHBL.baiCu=[...$("#phbl-bc-ds").querySelectorAll("input:checked")].map(x=>x.value);
-    $("#phbl-pv").hidden=true; phblLuu();
+  $("#phbl-bc-chips").innerHTML=PHBL.baiCu.map((x,i)=>`<span class="chip">
+    <b>${esc(x.ten||x.bai)}</b>
+    <input type="number" min="1" max="8" value="${+x.so||1}" data-bc-so="${i}" title="Số câu TN lấy từ bài này"> câu
+    <button data-bc-x="${i}" title="Bỏ bài này">×</button>
+  </span>`).join("");
+  $("#phbl-bc-chips").querySelectorAll("input[data-bc-so]").forEach(inp=>inp.oninput=()=>{
+    PHBL.baiCu[+inp.dataset.bcSo].so=Math.max(1,Math.min(8,+inp.value||1));
+    $("#phbl-pv").hidden=true; phblVeBcChips(); phblLuu();
+  });
+  $("#phbl-bc-chips").querySelectorAll("button[data-bc-x]").forEach(btn=>btn.onclick=()=>{
+    PHBL.baiCu.splice(+btn.dataset.bcX,1);
+    $("#phbl-pv").hidden=true; phblVeBcChips(); phblVeBcList(); phblLuu();
   });
 }
+async function phblVeBcList(){
+  const ds=await phblTaiLop(PHBL.bcLop);
+  const q=boDauTC($("#phbl-bc-tim").value).trim();
+  const chonMap=new Set(PHBL.baiCu.map(x=>x.bai));
+  const loc=ds.filter(b=>b.bai!==PHBL.chon?.bai&&(!q||boDauTC(b.ten_bai+" "+b.ten_chuong).includes(q)));
+  $("#phbl-bc-list").innerHTML=loc.map(b=>`<label><input type="checkbox" value="${esc(b.bai)}"${chonMap.has(b.bai)?" checked":""}><span><b>Bài ${b.so_bai}.</b> ${esc(b.ten_bai)} <small style="color:#64748b">(TN ${b.dem.TN})</small></span></label>`).join("")
+    ||`<span class="nho">Không có bài khớp.</span>`;
+  $("#phbl-bc-list").querySelectorAll("input[type=checkbox]").forEach(inp=>inp.onchange=()=>{
+    const b=ds.find(y=>y.bai===inp.value); if(!b)return;
+    if(inp.checked){
+      if(!PHBL.baiCu.some(y=>y.bai===b.bai)) PHBL.baiCu.push({bai:b.bai,lop:PHBL.bcLop,ten:`Toán ${PHBL.bcLop} · Bài ${b.so_bai}. ${b.ten_bai}`,so:2});
+    }else PHBL.baiCu=PHBL.baiCu.filter(y=>y.bai!==b.bai);
+    $("#phbl-pv").hidden=true; phblVeBcChips(); phblLuu();
+  });
+}
+$("#phbl-bc-mo").onclick=async()=>{
+  const b=$("#phbl-bc-bang"); b.hidden=!b.hidden;
+  if(!b.hidden){PHBL.bcLop=PHBL.lop;$("#phbl-bc-lop").value=PHBL.bcLop;await phblVeBcList()}
+};
+$("#phbl-bc-dong").onclick=()=>$("#phbl-bc-bang").hidden=true;
+$("#phbl-bc-lop").onchange=async()=>{PHBL.bcLop=+$("#phbl-bc-lop").value;await phblVeBcList()};
+$("#phbl-bc-tim").oninput=phblVeBcList;
+$("#phbl-bc-xoa-het").onclick=()=>{PHBL.baiCu=[];$("#phbl-pv").hidden=true;phblVeBcChips();phblVeBcList();phblLuu()};
+$("#phbl-bc-goi-y").onclick=()=>{
+  if(!PHBL.chon){alert("Chọn bài học hôm nay ở cột trái trước.");return}
+  const idx=PHBL.bai.findIndex(x=>x.bai===PHBL.chon.bai);
+  const goi=[];
+  for(let i=Math.max(0,idx-2);i<idx;i++){const x=PHBL.bai[i];goi.push({bai:x.bai,lop:PHBL.lop,ten:`Toán ${PHBL.lop} · Bài ${x.so_bai}. ${x.ten_bai}`,so:2})}
+  if(!goi.length){alert("Đây là bài đầu tiên của lớp — hãy bấm ➕ Chọn bài cũ… để chọn bài khác.");return}
+  PHBL.baiCu=goi; $("#phbl-pv").hidden=true; phblVeBcChips(); phblVeBcList(); phblLuu();
+};
 function phblChon(b,giuBc=false){
   PHBL.chon=b; phblVeDs();
-  $("#phbl-bai-ten").innerHTML=`1. Bài ${b.so_bai}. ${esc(b.ten_bai)} <small style="font-weight:400;color:#64748b">· ${esc(b.ten_chuong)}</small>`;
+  $("#phbl-bai-ten").innerHTML=`2. Bài ${b.so_bai}. ${esc(b.ten_bai)} <small style="font-weight:400;color:#64748b">· ${esc(b.ten_chuong)}</small>`;
   if(!giuBc) $("#phbl-ten").value=b.ten_bai;
   const maxD=Math.min(4,Math.max(1,b.dang.length));
   if(!giuBc) $("#phbl-so-dang").value=Math.min(3,maxD);
@@ -3098,14 +3156,15 @@ function phblChon(b,giuBc=false){
     $("#phbl-pv").hidden=true;
   });
   $("#phbl-pv").hidden=true;
-  phblVeBaiCu(giuBc); phblLuu();
+  phblVeBcChips(); if(!$("#phbl-bc-bang").hidden) phblVeBcList(); phblLuu();
 }
 function phblCfg(){
   const b=PHBL.chon||{};
+  const tongBc=PHBL.baiCu.reduce((s,x)=>s+(+x.so||0),0);
   return {
     bai_moi:b.bai||"", lop:PHBL.lop, ten_chuong:b.ten_chuong||"",
     ten_bai:$("#phbl-ten").value.trim()||(b.ten_bai||""),
-    bai_cu:PHBL.baiCu, so_bai_cu:+$("#phbl-so-bc").value||0,
+    bai_cu:PHBL.baiCu.map(x=>({bai:x.bai,so:+x.so||1})), so_bai_cu:tongBc,
     nguon_bai_cu:$("#phbl-nguon-bc").value,
     so_dang:+$("#phbl-so-dang").value||2,
     dang_chon:[...document.querySelectorAll("#phbl-dang input:checked")].map(x=>x.value),
@@ -3120,7 +3179,7 @@ function phblCfg(){
 function phblVeKq(){
   const dl=PHBL.dl;
   if(!dl){
-    $("#phbl-kq").innerHTML=`<span class="nho">Chưa có nội dung — tạo bằng AI hoặc dán kết quả ở mục 2 rồi bấm Đọc.</span>`;
+    $("#phbl-kq").innerHTML=`<span class="nho">Chưa có nội dung — tạo bằng AI hoặc dán kết quả ở mục 3 rồi bấm Đọc.</span>`;
     $("#phbl-dem").textContent=""; $("#phbl-tao").disabled=$("#phbl-nhap-kho").disabled=true; return;
   }
   const bc=dl.bai_cu||[], cd=dl.cac_dang||[];
@@ -3130,7 +3189,7 @@ function phblVeKq(){
   if(bc.length){
     h+=`<div style="font-weight:700;color:#4f46e5;margin:4px 0">I. Trắc nghiệm bài cũ (${bc.length} câu)</div>`
       +bc.map((c,i)=>`<div class="the${(c.loi&&c.loi.length)?" loi":""}">
-        <div class="dau"><b>Câu ${i+1}</b>${c.ma_dang?` · <code>${esc(c.ma_dang)}</code>`:""}${c.dap_an?` · đáp án <b>${esc(c.dap_an)}</b>`:""}
+        <div class="dau"><b>Câu ${i+1}</b>${c.ten_bai?` · <span>${esc(c.ten_bai)}</span>`:""}${c.ma_dang?` · <code>${esc(c.ma_dang)}</code>`:""}${c.dap_an?` · đáp án <b>${esc(c.dap_an)}</b>`:""}
           ${(c.loi||[]).map(e=>` · <span style="color:#b91c1c">⚠ ${esc(e)}</span>`).join("")}
           <button data-bc-x="${i}">🗑 Bỏ</button></div>
         <div>${c.de}</div>
@@ -3155,18 +3214,17 @@ function phblVeKq(){
     PHBL.dl.bai_cu.splice(+btn.dataset.bcX,1); phblVeKq();
   });
   $("#phbl-tao").disabled=$("#phbl-nhap-kho").disabled=!(bc.length||dl.kien_thuc||cd.length);
-  $("#phbl-tt").textContent=`Sẵn sàng xuất: Phiếu học bài (luôn 2 trang A4) + Lời giải + Beamer (${2+bc.length+(dl.kien_thuc?1:0)+cd.length*3+1} slide)`;
+  $("#phbl-tt").textContent=`Xuất chung 1 lần: Phiếu (2 trang A4) + Lời giải + Beamer (${2+bc.length+(dl.kien_thuc?1:0)+cd.length*3+1} slide)`;
   veCong($("#phbl-kq"));
 }
 async function phblLayKho(chiThayBc=true){
-  if(!PHBL.baiCu.length){alert("Hãy tích chọn ít nhất 1 bài cũ ở cột trái trước.");return}
-  const so=Math.max(1,+$("#phbl-so-bc").value||4);
-  const r=await api("/api/phbl/kho-bai-cu",{bai_cu:PHBL.baiCu,so});
+  if(!PHBL.baiCu.length){alert("Hãy bấm ➕ Chọn bài cũ… để tích ít nhất 1 bài cũ trước.");return}
+  const r=await api("/api/phbl/kho-bai-cu",{bai_cu:PHBL.baiCu.map(x=>({bai:x.bai,so:+x.so||1}))});
   if(!r.ok){alert(r.loi||"Không lấy được câu từ kho.");return}
   if(!r.cau||!r.cau.length){alert("Các bài cũ đã chọn chưa có câu TN nào trong ngân hàng.");return}
   if(!PHBL.dl) PHBL.dl={bai_cu:[],kien_thuc:"",cac_dang:[],canh_bao:[]};
   PHBL.dl.bai_cu=r.cau;
-  if(chiThayBc) $("#phbl-doc-tt").textContent=`✓ Đã lấy ${r.cau.length} câu bài cũ từ ngân hàng.`;
+  if(chiThayBc) $("#phbl-doc-tt").textContent=`✓ Đã rút ${r.cau.length} câu bài cũ theo các bài đã chọn.`;
   phblVeKq();
 }
 $("#phbl-lay-kho").onclick=()=>phblLayKho(true);
@@ -3210,7 +3268,7 @@ async function phblDoc(){
   if(!r.ok){$("#phbl-doc-tt").textContent="";alert(r.loi||"Không đọc được nội dung.");return}
   const cuGiu=(($("#phbl-nguon-bc").value==="kho"&&PHBL.dl&&PHBL.dl.bai_cu&&PHBL.dl.bai_cu.length)?PHBL.dl.bai_cu:null);
   PHBL.dl={bai_cu:(r.bai_cu&&r.bai_cu.length)?r.bai_cu:(cuGiu||[]),kien_thuc:r.kien_thuc||"",cac_dang:r.cac_dang||[],canh_bao:r.canh_bao||[]};
-  if(!PHBL.dl.bai_cu.length&&$("#phbl-nguon-bc").value==="kho"&&PHBL.baiCu.length&&+$("#phbl-so-bc").value>0){
+  if(!PHBL.dl.bai_cu.length&&$("#phbl-nguon-bc").value==="kho"&&PHBL.baiCu.length){
     await phblLayKho(false);
   }
   $("#phbl-doc-tt").textContent=`✓ Đọc xong: ${(PHBL.dl.bai_cu||[]).length} câu bài cũ · ${(PHBL.dl.cac_dang||[]).length} dạng`;
@@ -3219,7 +3277,7 @@ async function phblDoc(){
 $("#phbl-doc").onclick=phblDoc;
 $("#phbl-tao").onclick=async()=>{
   if(!PHBL.dl)return;
-  if($("#phbl-nguon-bc").value==="kho"&&!(PHBL.dl.bai_cu||[]).length&&PHBL.baiCu.length&&+$("#phbl-so-bc").value>0){
+  if($("#phbl-nguon-bc").value==="kho"&&!(PHBL.dl.bai_cu||[]).length&&PHBL.baiCu.length){
     await phblLayKho(false);
   }
   const b=$("#phbl-tao");b.disabled=true;b.textContent="Đang tạo phiếu & Beamer…";
@@ -3227,10 +3285,14 @@ $("#phbl-tao").onclick=async()=>{
     const r=await api("/api/phbl/tao",{cfg:phblCfg(),dl:PHBL.dl,bien_dich:$("#bien_dich").checked});
     if(!r.ok){hopThoai("Chưa tạo được phiếu",r.loi||"");return}
     $("#hop-phbl").style.display="none";
-    hopThoai(`Đã tạo: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch & cân chỉnh đúng 2 trang A4 + Beamer…":""),
-      [["Mở thư mục",()=>api("/api/mo",{duong_dan:r.thu_muc}),true]]);
+    const nut=[["📂 Mở thư mục",()=>api("/api/mo",{duong_dan:r.thu_muc})]];
+    if(r.bien_dich){
+      nut.unshift(["🖥 Mở Beamer trình chiếu",()=>api("/api/mo",{duong_dan:r.pdf_beamer})]);
+      nut.unshift(["📄 Mở Phiếu 2 trang A4 để in",()=>api("/api/mo",{duong_dan:r.pdf_phieu}),true]);
+    }
+    hopThoai(`Đã xuất chung bài học: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch & cân chỉnh đúng 2 trang A4 + Beamer…":""),nut);
     if(r.bien_dich) theoDoi(r.nhat_ky);
-  }finally{b.disabled=false;b.textContent="🖨 Tạo Phiếu (2 trang A4) + Beamer trình chiếu"}
+  }finally{b.disabled=false;b.textContent="🖨 Tạo Phiếu in 1 lần (2 trang A4) + Beamer trình chiếu"}
 };
 $("#phbl-nhap-kho").onclick=async()=>{
   if(!PHBL.dl||!PHBL.chon)return;
@@ -3252,7 +3314,7 @@ $("#phbl-mau-luu").onclick=async()=>{
   if(!PHBL.chon){alert("Chọn bài học trước khi lưu mẫu.");return}
   const tenMau=prompt("Đặt tên mẫu phiếu học bài để dùng lại:",`${$("#phbl-ten").value.trim()||PHBL.chon.ten_bai} — Lớp ${PHBL.lop}`);
   if(!tenMau||!tenMau.trim())return;
-  const r=await api("/api/phbl/mau-luu",{ten_mau:tenMau.trim(),du_lieu:{cfg:phblCfg(),dl:PHBL.dl,van_ban:$("#phbl-dan").value}});
+  const r=await api("/api/phbl/mau-luu",{ten_mau:tenMau.trim(),du_lieu:{cfg:phblCfg(),baiCu:PHBL.baiCu,dl:PHBL.dl,van_ban:$("#phbl-dan").value}});
   if(!r.ok){alert(r.loi||"Chưa lưu được.");return}
   phblVeMau(r.ds);$("#phbl-mau-ds").value=r.item.id;$("#phbl-mau-tt").textContent=`✓ Đã lưu mẫu “${r.item.ten_mau}”.`;
 };
@@ -3261,7 +3323,6 @@ $("#phbl-mau-mo").onclick=async()=>{
   const d=m.du_lieu||{},c=d.cfg||{};
   if(c.lop&&c.lop!==PHBL.lop) await phblMoLop(c.lop);
   if(c.ten_bai!=null)$("#phbl-ten").value=c.ten_bai;
-  if(c.so_bai_cu!=null)$("#phbl-so-bc").value=c.so_bai_cu;
   if(c.nguon_bai_cu)$("#phbl-nguon-bc").value=c.nguon_bai_cu;
   if(c.so_dang!=null)$("#phbl-so-dang").value=c.so_dang;
   if(c.doi_tuong)$("#phbl-dt").value=c.doi_tuong;
@@ -3270,9 +3331,9 @@ $("#phbl-mau-mo").onclick=async()=>{
   if(c.beamer_pause!=null)$("#phbl-pause").checked=!!c.beamer_pause;
   if(c.ghi_chu!=null)$("#phbl-ghi").value=c.ghi_chu;
   if(d.van_ban!=null)$("#phbl-dan").value=d.van_ban;
-  PHBL.baiCu=c.bai_cu||[];
+  PHBL.baiCu=(d.baiCu||c.bai_cu||[]).map(x=>typeof x==="string"?{bai:x,ten:x,so:2}:{...x});
   const bai=PHBL.bai.find(x=>x.bai===c.bai_moi);
-  if(bai) phblChon(bai,true);
+  if(bai) phblChon(bai,true); else phblVeBcChips();
   PHBL.dl=d.dl||null; phblVeKq();
   $("#phbl-mau-tt").textContent=`✓ Đã mở mẫu “${m.ten_mau}”.`;
 };
@@ -3284,7 +3345,7 @@ $("#phbl-mau-xoa").onclick=async()=>{
 $("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(b)phblChon(PHBL.bai.find(x=>x.bai===b.dataset.b))};
 $("#phbl-tim").oninput=phblVeDs;
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
-["#phbl-ten","#phbl-so-bc","#phbl-nguon-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
+["#phbl-ten","#phbl-nguon-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
   $(s).addEventListener("input",phblLuu); $(s).addEventListener("change",phblLuu);
 });
 $("#nut-phbl").onclick=async()=>{
@@ -3292,13 +3353,13 @@ $("#nut-phbl").onclick=async()=>{
   const lops=[...new Set(DL.dang.map(d=>d.lop))].sort((a,b)=>a-b);
   $("#phbl-lop").innerHTML=lops.map(l=>`<button data-l="${l}">Lớp ${l}</button>`).join("");
   $("#phbl-lop").querySelectorAll("button").forEach(b=>b.onclick=()=>phblMoLop(+b.dataset.l));
+  $("#phbl-bc-lop").innerHTML=lops.map(l=>`<option value="${l}">Lớp ${l}</option>`).join("");
   let luu=null;try{luu=JSON.parse(localStorage.getItem("nh_phbl_v1")||"null")}catch(_){}
   $("#hop-phbl").style.display="flex";
   await phblMoLop(luu&&lops.includes(luu.lop)?luu.lop:(lops.includes(PHBL.lop)?PHBL.lop:lops[0]));
   await phblTaiMau();
   if(luu){
     if(luu.ten!=null)$("#phbl-ten").value=luu.ten;
-    if(luu.soBc!=null)$("#phbl-so-bc").value=luu.soBc;
     if(luu.nguonBc)$("#phbl-nguon-bc").value=luu.nguonBc;
     if(luu.soDang)$("#phbl-so-dang").value=luu.soDang;
     if(luu.dt)$("#phbl-dt").value=luu.dt;
@@ -3307,11 +3368,11 @@ $("#nut-phbl").onclick=async()=>{
     if(luu.pause!=null)$("#phbl-pause").checked=!!luu.pause;
     if(luu.ghi!=null)$("#phbl-ghi").value=luu.ghi;
     if(luu.dan!=null)$("#phbl-dan").value=luu.dan;
-    PHBL.baiCu=luu.baiCu||[];
+    PHBL.baiCu=(luu.baiCu||[]).map(x=>typeof x==="string"?{bai:x,ten:x,so:2}:{...x});
     const b=PHBL.bai.find(x=>x.bai===luu.bai);
-    if(b) phblChon(b,true);
+    if(b) phblChon(b,true); else phblVeBcChips();
     if($("#phbl-dan").value.trim()&&!PHBL.dl) phblDoc().catch(()=>{});
-  }
+  }else phblVeBcChips();
 };
 
 // ---------------- SAO LƯU & CHUYỂN MÁY

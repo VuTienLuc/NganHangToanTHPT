@@ -1595,12 +1595,20 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True})
                     if viec == "tao":
                         dong = []
-                        out_goc = PHBL.tao(d.get("cfg") or {}, d.get("dl") or {}, dong.append)
+                        out_goc, files = PHBL.tao(d.get("cfg") or {}, d.get("dl") or {}, dong.append)
                         rel = os.path.relpath(out_goc, GOC)
                         dang_bd = bool(d.get("bien_dich")) and bool(tim_pdflatex())
                         if dang_bd:
                             threading.Thread(target=bien_dich_phbl_nen, args=(rel,), daemon=True).start()
-                        return self.gui(200, {"ok": True, "nhat_ky": "\n".join(dong), "thu_muc": rel, "bien_dich": dang_bd})
+                        return self.gui(200, {
+                            "ok": True,
+                            "nhat_ky": "\n".join(dong),
+                            "thu_muc": rel,
+                            "bien_dich": dang_bd,
+                            "pdf_phieu": os.path.join(rel, files["pdf_phieu"]),
+                            "pdf_beamer": os.path.join(rel, files["pdf_beamer"]),
+                            "pdf_loigiai": os.path.join(rel, files["pdf_loigiai"]),
+                        })
                     if viec == "nhap-kho":
                         dong = []
                         r = PHBL.luu_vao_kho(d.get("bai_moi") or "", d.get("dl") or {}, d.get("ghi_kt") or "neu_trong", dong.append)
