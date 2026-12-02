@@ -323,7 +323,23 @@ body.gv h1,body.gv .phu.dau{display:none}
 .chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
 @media (prefers-color-scheme:dark){.chip[aria-pressed=true]{color:#0b1120}}
 .g-loc select{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;margin-left:auto;min-height:34px}
-.g-nhom{margin-top:var(--s4)}.g-nhom>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:15px;padding:6px 0;border-bottom:1px solid var(--border)}
+.g-phai{display:flex;gap:var(--s2);margin-left:auto;align-items:center;flex-wrap:wrap}.g-phai select{margin-left:0}
+.g-lophead{display:flex;align-items:baseline;gap:var(--s2);margin:var(--s4) 0 var(--s1);padding-top:var(--s2)}.g-lophead .g-lop{font-size:14px;padding:3px 10px}.g-lophead small{color:var(--muted);font-size:12.5px}
+.g-nhom>summary .bt{font-size:15px}.g-nhom>summary .ten{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-ds{display:flex;flex-direction:column;margin:var(--s2) 0 var(--s1) 18px;border-left:2px solid var(--border)}
+.g-dong{position:relative;display:flex;align-items:center;gap:var(--s2);min-height:40px;padding:4px 40px 4px var(--s3);text-decoration:none;color:var(--text);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:14px}
+.g-dong:hover{background:var(--surface-2)}.g-dong:focus-visible{outline:none;box-shadow:var(--ring)}
+.g-dong .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.g-dong .d{color:var(--muted);font-size:12px;white-space:nowrap}.g-dong .nhan{flex:none;min-width:58px;text-align:center}.g-dong .ghim{top:50%;transform:translateY(-50%);width:32px;height:32px;font-size:16px}
+.g-dong.cd{padding-right:var(--s3)}.g-dong .ma{display:flex;gap:4px;flex-wrap:wrap}
+.g-dong .ma a{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--primary-soft);color:var(--primary);text-decoration:none;min-width:34px;text-align:center}
+.g-dong .ma a.pdf{background:var(--pdf-soft);color:var(--pdf)}.g-dong .ma a:hover{outline:2px solid currentColor}
+.nhan.moi{background:#fef9c3;color:#a16207}
+.g-de .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.g-de .n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.g-de .n .g-btn{justify-content:center}.g-de{gap:4px;padding:10px 12px}
+.g-de .n .g-btn{white-space:nowrap;min-height:32px;padding:4px 2px;font-size:12.5px;gap:3px;overflow:hidden;min-width:0}.g-de .n .tdau{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.g-nhom>summary .so{white-space:nowrap}
+@media (max-width:640px){.g-ds{margin-left:4px}.g-dong .d{display:none}.g-phai{margin-left:0}.g-dong .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.g-dong .nhan{min-width:0}.g-dong.cd{flex-wrap:wrap;padding-top:6px;padding-bottom:6px}.g-dong.cd .t{flex:1 1 calc(100% - 90px)}.g-dong.cd .ma{flex-basis:100%;padding-left:2px}}
+.g-nhom{margin-top:var(--s3)}.g-nhom>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:var(--s2);font-weight:700;font-size:15px;padding:6px 0;border-bottom:1px solid var(--border)}
 .g-nhom>summary::-webkit-details-marker{display:none}.g-nhom>summary::before{content:"▸";color:var(--muted);transition:transform .15s}.g-nhom[open]>summary::before{transform:rotate(90deg)}
 .g-nhom>summary .so{color:var(--muted);font-weight:500;font-size:12.5px;margin-left:auto}
 .g-lop{font-size:12px;font-weight:800;color:var(--primary);background:var(--primary-soft);border-radius:6px;padding:2px 7px}
@@ -359,7 +375,7 @@ GV_JS = r"""function veGV(t){
  const L=k=>{try{return JSON.parse(localStorage.getItem('gv_'+k)||'null')}catch(_){return null}}, S=(k,v)=>{try{localStorage.setItem('gv_'+k,JSON.stringify(v))}catch(_){}};
  const bo=s=>[...String(s||'')].map(c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().charAt(0)||c).join('');
  const q0=new URLSearchParams(location.search);
- const st={q:'',lop:q0.get('lop')||L('lop')||'',kieu:'',xep:L('xep')||'muc_luc',tab:'dang_mo'};
+ const st={q:'',lop:q0.get('lop')||L('lop')||'',kieu:'',xep:L('xep')||'muc_luc',xem:L('xem')||'ds',tab:'dang_mo'};
  let BG=[], DE=t.de||[], ghim=L('ghim')||[], gan=L('gan')||[];
  nd.innerHTML=`<div class="g-top"><h2>Bàn làm việc giáo viên<small>Bài giảng trình chiếu · đề kiểm tra trực tuyến</small></h2>
   <a class="g-btn" href="/_gv/meo.html" target="_blank" rel="noopener" title="Mẹo dạy học hiệu quả với hệ thống: trước – trong – cuối giờ, hằng tuần, phụ đạo, phím tắt, hỏi đáp">💡 Cẩm nang</a>  <button class="g-btn" id="g-bd">📋 Bảng điểm</button>  <button class="g-btn" id="g-th" style="background:#1e40af;color:#fff;border-color:#1e40af">📊 Tổng hợp quá trình</button><a class="g-btn" href="#" id="thoat">Đăng xuất</a></div>
@@ -378,16 +394,35 @@ GV_JS = r"""function veGV(t){
   if(st.lop&&!lops.includes(+st.lop))st.lop='';
   const chip=(k,v,nhan)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${String(st[k])===String(v)}">${nhan}</button>`;
   $('loc').innerHTML=chip('lop','','Mọi lớp')+lops.map(l=>chip('lop',l,'Toán '+l)).join('')+'<span style="width:8px"></span>'+chip('kieu','','Tất cả')+chip('kieu','html','▶ Trình chiếu')+chip('kieu','phieu','📝 Phiếu học tập')+chip('kieu','pdf','PDF')+
-   `<select id="xep" aria-label="Sắp xếp"><option value="muc_luc">Theo mục lục</option><option value="moi">Mới nhất</option><option value="az">A → Z</option></select>`;
+   `<span class="g-phai"><button class="chip" id="g-xem" title="Đổi kiểu hiển thị: danh sách gọn / thẻ lớn">${st.xem==='the'?'☰ Danh sách':'▦ Thẻ'}</button><button class="chip" id="g-gap" title="Thu gọn / mở tất cả thư mục">⊟ Thu gọn</button>`+
+   `<select id="xep" aria-label="Sắp xếp"><option value="muc_luc">Theo mục lục</option><option value="moi">Mới nhất</option><option value="az">A → Z</option></select></span>`;
   $('xep').value=st.xep; $('xep').onchange=e=>{st.xep=e.target.value;S('xep',st.xep);veBG()};
-  $('loc').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;if(b.dataset.k==='lop')S('lop',st.lop);veLoc();veBG();veDe()})}
+  $('g-xem').onclick=()=>{st.xem=st.xem==='the'?'ds':'the';S('xem',st.xem);veLoc();veBG()};
+  $('g-gap').onclick=()=>{const d=[...$('bg').querySelectorAll('.g-nhom')],mo=d.some(x=>x.open),m=L('mo')||{};d.forEach(x=>{x.open=!mo;m[x.dataset.k]=!mo});S('mo',m);$('g-gap').textContent=mo?'⊞ Mở tất cả':'⊟ Thu gọn'};
+  $('loc').querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{st[b.dataset.k]=b.dataset.v;if(b.dataset.k==='lop')S('lop',st.lop);veLoc();veBG();veDe()})}
  const hl=(s,tk)=>{s=String(s||'');if(!tk.length)return e(s);const n=bo(s),dau=new Array(s.length).fill(0);
   for(const k of tk){let i=n.indexOf(k);while(i>=0){for(let j=i;j<i+k.length;j++)dau[j]=1;i=n.indexOf(k,i+k.length)}}
   let o='',m=0;for(let i=0;i<s.length;i++){if(dau[i]&&!m){o+='<mark>';m=1}if(!dau[i]&&m){o+='</mark>';m=0}o+=e(s[i])}return o+(m?'</mark>':'')};
- function the(x,tk){const g=ghim.includes(x.slug);
-  return `<a class="g-card ${x.loai_bg==='phieu'?'phieu':x.kieu}" href="/bai-giang/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener" data-s="${e(x.slug)}">
-   <span class="t" title="${e(x.ten)}">${hl(String(x.ten).replace(/^Toán\s*\d+\s*[–-]\s*/,''),tk||[])}</span><span class="m"><span class="nhan ${x.loai_bg==='phieu'?'ph':x.kieu}">${x.loai_bg==='phieu'?'📝 Phiếu':x.kieu==='pdf'?'PDF':'▶ Trình chiếu'}</span>${x.hs?'<span class="nhan hs" title="Học sinh khối '+x.lop+' đăng nhập xem được">👥 HS xem</span>':''}${x.chua_de?'<span class="nhan cd">Chữa đề</span>':''}<span class="g-lop">${x.lop}</span>${x.bai_so?'<span>Bài '+x.bai_so+'</span>':''}<span>${ngay(x.ngay)}</span></span>
-   <button class="ghim" data-g="${e(x.slug)}" aria-pressed="${g}" aria-label="${g?'Bỏ ghim':'Ghim'} ${e(x.ten)}" title="${g?'Bỏ ghim':'Ghim lên đầu'}">${g?'★':'☆'}</button></a>`}
+ const loaiCls=x=>x.loai_bg==='phieu'?'phieu':x.kieu, loaiNhan=x=>x.loai_bg==='phieu'?'📝 Phiếu':x.kieu==='pdf'?'PDF':'▶ Trình chiếu';
+ const gon=s=>String(s||'').replace(/^Toán\s*\d+\s*[–-]\s*/,'').replace(/\s*[–-]\s*(bài giảng|Tìm hiểu bài\s*[–-]\s*bài giảng)$/i,m=>/tìm hiểu/i.test(m)?' – Tìm hiểu bài':'');
+ const moi=x=>x.ngay&&(Date.now()-new Date(x.ngay))<7*864e5;
+ const nutGhim=x=>{const g=ghim.includes(x.slug);return `<button class="ghim" data-g="${e(x.slug)}" aria-pressed="${g}" aria-label="${g?'Bỏ ghim':'Ghim'} ${e(x.ten)}" title="${g?'Bỏ ghim':'Ghim lên đầu'}">${g?'★':'☆'}</button>`};
+ function the(x,tk){
+  return `<a class="g-card ${loaiCls(x)}" href="/bai-giang/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener" data-s="${e(x.slug)}">
+   <span class="t" title="${e(x.ten)}">${hl(gon(x.ten),tk||[])}</span><span class="m"><span class="nhan ${x.loai_bg==='phieu'?'ph':x.kieu}">${loaiNhan(x)}</span>${x.hs?'<span class="nhan hs" title="Học sinh khối '+x.lop+' đăng nhập xem được">👥 HS xem</span>':''}${x.chua_de?'<span class="nhan cd">Chữa đề</span>':''}<span class="g-lop">${x.lop}</span>${x.bai_so?'<span>Bài '+x.bai_so+'</span>':''}<span>${ngay(x.ngay)}</span></span>${nutGhim(x)}</a>`}
+ // một dòng gọn trong thư mục: biểu tượng loại · tên · bài · ngày · HS xem · ghim
+ function dong(x,tk){
+  return `<a class="g-dong ${loaiCls(x)}" href="/bai-giang/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener" data-s="${e(x.slug)}" title="${e(x.ten)}">
+   <span class="nhan ${x.loai_bg==='phieu'?'ph':x.kieu}">${loaiNhan(x)}</span><span class="t">${hl(gon(x.ten),tk||[])}</span>
+   ${x.hs?'<span class="nhan hs" title="Học sinh đăng nhập xem được">👥</span>':''}${moi(x)?'<span class="nhan moi">mới</span>':''}<span class="d">${x.bai_so?'Bài '+x.bai_so+' · ':''}${ngay(x.ngay).slice(0,5)}</span>${nutGhim(x)}</a>`}
+ const danhSach=(v,tk)=>st.xem==='the'?`<div class="g-cards">${v.map(x=>the(x,tk)).join('')}</div>`:`<div class="g-ds">${v.map(x=>dong(x,tk)).join('')}</div>`;
+ // chữa đề: gộp các mã + PDF của cùng một đề vào MỘT dòng
+ const deGoc=t=>String(t||'').replace(/\s*[–-]\s*chữa đề.*$/i,'').replace(/\s*[–-]\s*Mã\s*\d+\s*$/i,'').replace(/\s*\(PDF\)\s*$/i,'').trim();
+ function dongChuaDe(ten,v){const mo=v.slice().sort((a,b)=>(a.kieu==='pdf')-(b.kieu==='pdf')||a.ten.localeCompare(b.ten,'vi'));
+  return `<div class="g-dong cd"><span class="nhan cd">Chữa đề</span><span class="t" title="${e(ten)}">${e(ten)}</span><span class="ma">${mo.map(x=>{const m=/Mã\s*(\d+)/i.exec(x.ten);
+   return `<a href="/bai-giang/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener" data-s="${e(x.slug)}" class="${x.kieu==='pdf'?'pdf':''}" title="${e(x.ten)}">${x.kieu==='pdf'?'PDF'+(m?' '+m[1]:''):m?m[1]:'Mở'}</a>`}).join('')}</span><span class="d">${ngay(mo.map(x=>x.ngay).sort().pop()).slice(0,5)}</span></div>`}
+ function thuMuc(k,bt,ten,so,than,moiCo,mo){const open=mo[k]!=null?mo[k]:moiCo;
+  return `<details class="g-nhom" data-k="${e(k)}" ${open?'open':''}><summary><span class="bt" aria-hidden="true">${bt}</span><span class="ten">${e(ten)}</span>${moiCo?'<span class="nhan moi">mới</span>':''}<span class="so">${so}</span></summary>${than}</details>`}
  function locBG(){return BG.filter(x=>(!st.lop||x.lop==st.lop)&&(!st.kieu||(st.kieu==='phieu'?x.loai_bg==='phieu':x.kieu===st.kieu&&x.loai_bg!=='phieu')))}
  function veBG(){
   const tk=bo(st.q).split(/\s+/).filter(Boolean), ds=locBG(); let h='';
@@ -395,7 +430,7 @@ GV_JS = r"""function veGV(t){
      let d=0;for(const k of tk){if(ten.startsWith(k))d+=6;else if(new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(ten))d+=4;else if(ten.includes(k))d+=2;else d+=1}
      if(ghim.includes(x.slug))d+=2;return[d,x]}).filter(Boolean).sort((a,b)=>b[0]-a[0]||String(b[1].ngay).localeCompare(a[1].ngay));
    $('bg-dem').textContent=kq.length+' kết quả';
-   h=kq.length?`<div class="g-tieu">Kết quả cho “${e(st.q)}” — Enter mở bài đầu tiên</div><div class="g-cards">${kq.map(([,x])=>the(x,tk)).join('')}</div>`
+   h=kq.length?`<div class="g-tieu">Kết quả cho “${e(st.q)}” — Enter mở bài đầu tiên</div>${danhSach(kq.map(([,x])=>x),tk)}`
     :`<div class="g-rong"><b>Không tìm thấy bài giảng</b>Thử bỏ dấu, gõ ít chữ hơn (vd “tich vo huong”), hoặc chọn “Mọi lớp”.</div>`}
   else{$('bg-dem').textContent=ds.length+' bài';
    const tim=ma=>ma.map(s=>ds.find(x=>x.slug===s)).filter(Boolean);
@@ -404,29 +439,37 @@ GV_JS = r"""function veGV(t){
    if(r.length)h+=`<div class="g-tieu">🕘 Mở gần đây</div><div class="g-ngang">${r.map(x=>the(x)).join('')}</div>`;
    if(!ds.length)h+=`<div class="g-rong"><b>Chưa có bài giảng${st.lop?' Toán '+st.lop:''}</b>Đăng từ ứng dụng ra đề: ⚡ Tạo nhanh theo bài, hoặc 📚 Đăng bài giảng.</div>`;
    else if(st.xep!=='muc_luc'){const x2=ds.slice().sort(st.xep==='moi'?(a,b)=>String(b.ngay).localeCompare(a.ngay):(a,b)=>a.ten.localeCompare(b.ten,'vi'));
-    h+=`<div class="g-tieu">${st.xep==='moi'?'Mới nhất':'A → Z'}</div><div class="g-cards">${x2.map(x=>the(x)).join('')}</div>`}
-   else{const nhom=new Map();
-    for(const x of ds.slice().sort((a,b)=>a.lop-b.lop||(a.chua_de-b.chua_de)||(a.chuong_so-b.chuong_so)||(a.bai_so||999)-(b.bai_so||999)||String(b.ngay).localeCompare(a.ngay))){
-     const k=x.lop+'|'+(x.chua_de?'Chữa đề kiểm tra':x.chuong||'Bài giảng khác');(nhom.get(k)||nhom.set(k,[]).get(k)).push(x)}
-    const mo=L('mo')||{};let i=0;
-    for(const [k,v] of nhom){const [lop,ten]=k.split('|');const open=mo[k]!=null?mo[k]:i<4;i++;
-     h+=`<details class="g-nhom" data-k="${e(k)}" ${open?'open':''}><summary><span class="g-lop">${lop}</span>${e(ten)}<span class="so">${v.length} bài</span></summary><div class="g-cards">${v.map(x=>the(x)).join('')}</div></details>`}}}
+    h+=`<div class="g-tieu">${st.xep==='moi'?'Mới nhất':'A → Z'}</div>${danhSach(x2)}`}
+   else{const mo=L('mo')||{}, lops=[...new Set(ds.map(x=>x.lop))].sort((a,b)=>a-b);
+    for(const lop of lops){const v=ds.filter(x=>x.lop===lop), ch=new Map(), cd=new Map(), khac=[];
+     for(const x of v){if(x.chua_de){const k=deGoc(x.ten);(cd.get(k)||cd.set(k,[]).get(k)).push(x)}
+      else if(x.chuong){const k=x.chuong.replace(/^\s*Chương\s+\d+\.\s*/,'');const o=ch.get(k)||ch.set(k,{so:999,ds:[]}).get(k);o.ds.push(x);if(x.chuong_so)o.so=Math.min(o.so,x.chuong_so)}
+      else khac.push(x)}
+     h+=`<div class="g-lophead" id="lop-${lop}"><span class="g-lop">Toán ${lop}</span><small>${v.length} mục · ${ch.size} chương${cd.size?' · '+cd.size+' đề chữa':''}</small></div>`;
+     const xep=(a,b)=>(a.bai_so||999)-(b.bai_so||999)||(a.loai_bg==='phieu')-(b.loai_bg==='phieu')||String(b.ngay).localeCompare(a.ngay);
+     for(const [ten,o] of [...ch.entries()].sort((a,b)=>a[1].so-b[1].so||a[0].localeCompare(b[0],'vi'))){const d=o.ds.sort(xep);
+      h+=thuMuc(lop+'|'+ten,'📁',(o.so<999?'Chương '+o.so+'. ':'')+ten,d.length+' bài',danhSach(d),d.some(moi),mo)}
+     if(cd.size){const c=[...cd.entries()].sort((a,b)=>String(b[1].map(x=>x.ngay).sort().pop()).localeCompare(a[1].map(x=>x.ngay).sort().pop()));
+      h+=thuMuc(lop+'|cd','📝','Chữa đề kiểm tra',c.length+' đề',`<div class="g-ds">${c.map(([t,v])=>dongChuaDe(t,v)).join('')}</div>`,c.some(([,v])=>v.some(moi)),mo)}
+     if(khac.length)h+=thuMuc(lop+'|khac','📂','Bài giảng khác',khac.length+' bài',danhSach(khac.sort(xep)),khac.some(moi),mo)}}}
   $('bg').innerHTML=h;
   $('bg').querySelectorAll('.g-nhom').forEach(d=>d.ontoggle=()=>{const m=L('mo')||{};m[d.dataset.k]=d.open;S('mo',m)});
   $('bg').querySelectorAll('.ghim').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const s=b.dataset.g;
    ghim=ghim.includes(s)?ghim.filter(x=>x!==s):[s,...ghim].slice(0,12);S('ghim',ghim);toast(ghim.includes(s)?'Đã ghim':'Đã bỏ ghim');veBG()});
-  $('bg').querySelectorAll('.g-card').forEach(a=>a.addEventListener('click',()=>{gan=[a.dataset.s,...gan.filter(x=>x!==a.dataset.s)].slice(0,12);S('gan',gan);setTimeout(veBG,300)}))}
+  $('bg').querySelectorAll('a[data-s]').forEach(a=>a.addEventListener('click',()=>{gan=[a.dataset.s,...gan.filter(x=>x!==a.dataset.s)].slice(0,12);S('gan',gan);setTimeout(veBG,300)}))}
  const TT={dang_mo:['Đang mở','#15803d'],da_cong_bo:['Đã công bố','#b45309'],da_dong:['Đã đóng','#64748b']};
+ const lopDe=x=>{const m=/(1[0-2]|[3-9])/.exec(String(x.lop||''))||/(?:toán|lớp)\s*(1[0-2]|[3-9])\b/i.exec(String(x.ten||''));return m?+m[1]:0};
  function veDe(){const ds=DE.filter(x=>!st.lop||String(x.lop||'').toUpperCase().split(/[,\s]+/).some(l=>!l||l.startsWith(st.lop))||!x.lop);
   const dem=k=>ds.filter(x=>x.trang_thai===k).length;
   if(!dem(st.tab)&&!st.tabTay){const k=Object.keys(TT).find(dem);if(k)st.tab=k}
   $('de-dem').textContent=ds.length+' đề';
   $('tab').innerHTML=Object.entries(TT).map(([k,[n]])=>`<button role="tab" aria-selected="${st.tab===k}" data-t="${k}">${n} (${dem(k)})</button>`).join('');
   $('tab').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;st.tabTay=1;veDe()});
-  const v=ds.filter(x=>x.trang_thai===st.tab);
-  $('de').innerHTML=v.length?v.map(x=>`<div class="g-de"><span class="t">${e(x.ten)}</span><span class="m"><span>${x.lop?'Lớp '+e(x.lop):'Mọi lớp'}</span><span>${x.so_luot?x.so_luot+' lượt/em':'không giới hạn lượt'}</span>
-    <span>${x.so_hs?x.so_hs+' HS nộp · TB '+so(x.tb||0):'chưa có bài nộp'}</span></span>
-    <span class="n"><a class="g-btn" href="/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener">▶ Làm thử</a><a class="g-btn" href="/${encodeURIComponent(x.slug)}/?phong" target="_blank" rel="noopener" title="Trình chiếu câu hỏi, học sinh quét QR chọn đáp án — tính điểm cá nhân / đội" style="background:#7c3aed;color:#fff;border-color:#7c3aed">🎮 Thi đấu</a><button class="g-btn" data-bd="${e(x.slug)}" title="Điểm, số phút, số lần rời tab của từng lượt">📋 Điểm</button><button class="g-btn" data-l="${e(location.origin+'/'+x.slug+'/')}">Chép link</button></span></div>`).join('')
+  const v=ds.filter(x=>x.trang_thai===st.tab), lops=[...new Set(v.map(lopDe))].sort((a,b)=>(a||99)-(b||99));
+  const mot=x=>`<div class="g-de"><span class="t" title="${e(x.ten)}">${e(gon(x.ten))}</span><span class="m"><span>${x.lop?e(x.lop):'Mọi lớp'}</span><span>${x.so_luot?x.so_luot+' lượt':'∞ lượt'}</span>
+    <span>${x.so_hs?x.so_hs+' HS · TB '+so(x.tb||0):'chưa nộp'}</span></span>
+    <span class="n"><a class="g-btn" href="/${encodeURIComponent(x.slug)}/" target="_blank" rel="noopener" title="Làm thử (không lưu điểm)">▶ Thử</a><a class="g-btn tdau" href="/${encodeURIComponent(x.slug)}/?phong" target="_blank" rel="noopener" title="Trình chiếu câu hỏi, học sinh quét QR chọn đáp án — tính điểm cá nhân / đội">🎮 Đấu</a><button class="g-btn" data-bd="${e(x.slug)}" title="Điểm, số phút, số lần rời tab của từng lượt">📋 Điểm</button><button class="g-btn" data-l="${e(location.origin+'/'+x.slug+'/')}" title="Chép link gửi học sinh">🔗 Link</button></span></div>`;
+  $('de').innerHTML=v.length?lops.map(l=>{const c=v.filter(x=>lopDe(x)===l);return (lops.length>1?`<div class="g-tieu">${l?'Lớp '+l:'Mọi lớp'} · ${c.length}</div>`:'')+c.map(mot).join('')}).join('')
    :`<div class="g-rong"><b>Không có đề ${TT[st.tab][0].toLowerCase()}</b>Đăng đề từ ứng dụng ra đề (🌐 Link thi trực tuyến).</div>`;
   $('de').querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>thTai(()=>TongHop.bangDiem({goi:goiGV,nhom:b.dataset.bd})));
   $('de').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.l).then(()=>toast('Đã chép link'))})}
@@ -669,6 +712,43 @@ def _so_la_ma(v):
     return t
 
 
+_BAI = {}
+
+
+def _chuan(s):
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(s or "")).replace("đ", "d").replace("Đ", "D")
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+
+def _doan_bai(lop, ten):
+    """Bài giảng / phiếu chưa ghi chương: đoán chương (và bài) theo tên bài học có trong tiêu đề — tên dài nhất khớp được.
+    Không khớp tên bài thì thử khớp tên chương (vd "ÔN TẬP QUAN HỆ SONG SONG"). Trả {} nếu không đoán được."""
+    from nh_core import tai_id_map, lop_tu_so
+    if not _BAI:
+        for k, v in tai_id_map().items():
+            m = re.match(r"(\d)[A-Z](\d)\?(\d+)", k)
+            if m and v.get("chap_name"):
+                _BAI.setdefault(lop_tu_so(m.group(1)), {})[k.split("-")[0]] = (
+                    v["chap_name"].strip(), int(m.group(2)), (v.get("lesson_name") or "").strip(), int(m.group(3)))
+    t = _chuan(ten)
+    tot = None
+    for chuong, so, bai, sb in (_BAI.get(int(lop or 0)) or {}).values():
+        b = _chuan(re.sub(r"^\[.*?\]\s*", "", bai))
+        if len(b) >= 8 and re.search(r"(^| )" + re.escape(b) + r"( |$)", t) and (not tot or len(b) > tot[0]):
+            tot = (len(b), chuong, so, sb)
+    if tot:
+        return {"chuong": tot[1], "chuong_so": tot[2], "bai_so": tot[3]}
+    loi = re.sub(r"^(on tap|de on tap|de on thi|de kiem tra|kiem tra)\s+", "", t)
+    loi = re.sub(r"\s+(ma \d+|chua de|pdf|lan \d+).*$", "", loi)
+    if len(loi) >= 10:
+        for chuong, so, _, _ in (_BAI.get(int(lop or 0)) or {}).values():
+            if loi in _chuan(chuong):
+                return {"chuong": chuong, "chuong_so": so}
+    return {}
+
+
 def _the_bg(x):
     """Mục bài giảng cho trang tổng quan giáo viên: lớp, chương, bài (số) để xếp theo mục lục."""
     ten = x.get("ten") or ""
@@ -678,9 +758,18 @@ def _the_bg(x):
     so_ch = 0
     if mc:
         so_ch = _so_la_ma(mc.group(1))
+    chuong, so_ch, bai_so = x.get("chuong") or "", x.get("chuong_so") or so_ch, int(m.group(1)) if m else None
+    if not chua_de and (not chuong or not so_ch):
+        try:
+            g = _doan_bai(x.get("lop"), ten + " " + (x.get("bai") or ""))
+        except Exception:
+            g = {}
+        if g and (not chuong or _chuan(chuong) in _chuan(g["chuong"]) or _chuan(g["chuong"]) in _chuan(chuong)):
+            chuong, so_ch = g["chuong"], g["chuong_so"]
+            bai_so = bai_so or g.get("bai_so")
     return {"slug": x["slug"], "ten": ten, "lop": int(x.get("lop") or 0), "kieu": x.get("kieu") or "html",
-            "chuong": x.get("chuong") or "", "chuong_so": x.get("chuong_so") or so_ch, "bai": x.get("bai") or "",
-            "bai_so": int(m.group(1)) if m else None, "chua_de": chua_de,
+            "chuong": chuong, "chuong_so": so_ch, "bai": x.get("bai") or "",
+            "bai_so": bai_so, "chua_de": chua_de,
             "ngay": _ngay_iso(x.get("cap_nhat") or x.get("tao_luc")), "kb": x.get("kb"),
             "hs": bool(x.get("hs")), "loai_bg": x.get("loai_bg") or ""}
 
