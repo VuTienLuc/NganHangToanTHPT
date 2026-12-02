@@ -985,6 +985,11 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
 
+### 🔗 Bài cũ có chủ đích + câu hỏi chuyển giao (mặc định bật)
+- Ô **🔗 Câu hỏi chuyển giao sang bài mới** (tích sẵn). Prompt AI yêu cầu mỗi câu bài cũ ôn đúng **kiến thức nền mà bài mới dùng lại**, xếp từ nền tảng đến gần bài mới, nhiễu là lỗi sai hay gặp; lời giải ghi «→ Dùng ở bài mới: …».
+- Chưa chọn bài cũ (nguồn AI): AI **tự chọn 3 câu kiến thức nền** cần cho bài mới.
+- Mục `%%% CHUYEN_GIAO`: 1 tình huống ngắn — học sinh làm được bước đầu bằng kiến thức cũ nhưng vướng đúng chỗ bài mới giải quyết. Phiếu in có khung riêng ngay sau bài cũ, 2 dòng «Em dự đoán»; Lời giải có **Gợi ý dẫn dắt** cho GV; Beamer và Web có 1 slide, bấm hiện gợi ý.
+
 ### 📄 Phiếu học bài luôn đúng 2 trang A4
 - PDF học sinh **luôn ra đúng 2 trang A4** (in 1 tờ 2 mặt): app tự chỉnh mật độ, số dòng kẻ, chỗ ngắt trang.
 - Nội dung quá dài: app **thu nhỏ đều** cả phiếu cho vừa 2 trang (nhật ký ghi "↘ Thu nhỏ đều …%"); dưới 77% thì app cảnh báo — nên bớt dạng/bớt câu bài cũ cho chữ dễ đọc.

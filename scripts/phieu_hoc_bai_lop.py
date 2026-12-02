@@ -312,6 +312,18 @@ def _kt_ngan(bai):
     return re.sub(r"(?<!\\)%[^\n]*", "", g).strip()[:1400]
 
 
+def _yc_bai_cu_chuyen_giao(ten_bai):
+    """Yêu cầu chung cho câu bài cũ: ôn đúng kiến thức NỀN mà bài mới dùng lại → khởi động có chủ đích, dẫn sang bài mới."""
+    return (
+        "- Mức độ: **Nhận biết – Thông hiểu** (mức `N`/`H`), hỏi công thức, định nghĩa, tính chất hoặc tính 1–2 bước (KHÔNG hỏi nội dung của bài mới).\n"
+        f"- **Mỗi câu ôn đúng 1 kiến thức / kĩ năng NỀN sẽ được DÙNG LẠI trực tiếp trong bài «{ten_bai}»** "
+        "(công thức, phép biến đổi, tính chất mà các dạng của bài mới cần). Không hỏi kiến thức cũ không liên quan tới bài mới.\n"
+        "- Xếp câu **từ nền tảng → gần bài mới nhất**; câu cuối nối thẳng sang Câu hỏi chuyển giao.\n"
+        "- Phương án nhiễu là **lỗi sai hay gặp** của chính kiến thức đó (để lộ lỗ hổng cần lấp trước khi học bài mới).\n"
+        "- Lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số, **cuối lời giải ghi** ` → Dùng ở bài mới: <bước / dạng nào>` (ngắn).\n"
+    )
+
+
 def prompt_ai(cfg):
     """Tạo prompt chuẩn: tách bạch đúng các bài cũ cần ra câu TN + kiến thức & dạng cơ bản của bài học hôm nay."""
     import kho_kien_thuc
@@ -328,8 +340,9 @@ def prompt_ai(cfg):
     bc_items = _chuan_bai_cu(cfg.get("bai_cu"), so_mac_dinh=so_bc_tong, cac=cac)
     tong_bc = sum(it["so"] for it in bc_items) if bc_items else 0
 
-    if nguon_bc == "ai" and so_bc_tong > 0 and not bc_items:
-        raise ValueError("Hãy chọn ít nhất 1 bài cũ cần ra câu trắc nghiệm (hoặc chỉnh số câu bài cũ = 0).")
+    tu_chon_bc = nguon_bc == "ai" and not bc_items and cfg.get("bai_cu_tu_chon", True)
+    if tu_chon_bc:                     # chưa chọn bài cũ → mặc định AI tự chọn kiến thức NỀN mà bài mới cần
+        tong_bc = 3
 
     so_dang = max(1, min(4, int(cfg.get("so_dang") or min(3, max(1, len(inf["dang"]))))))
     dang_chon = [d for d in (cfg.get("dang_chon") or []) if d in inf["dang"]] or inf["dang"][:so_dang]
@@ -338,11 +351,12 @@ def prompt_ai(cfg):
     co_anh = bool(cfg.get("co_anh_sgk", True))
     ghi_chu = (cfg.get("ghi_chu") or "").strip()
     co_pt = bool(cfg.get("phieu_thoat", True))
+    co_cg = bool(cfg.get("chuyen_giao", True))
 
     dm_bai_moi = "\n".join(f"- `{d}`: {(id_map.get(d, {}).get('type_name') or d).strip()}" for d in inf["dang"])
     kt_bai_moi = _kt_ngan(bai_moi)
 
-    if tong_bc > 0 and nguon_bc == "ai":
+    if tong_bc > 0 and nguon_bc == "ai" and not tu_chon_bc:
         dong_bc, kt_bc = [], []
         for it in bc_items:
             b = it["bai"]; v = cac[b]
@@ -356,15 +370,36 @@ def prompt_ai(cfg):
             "| Bài cũ cần kiểm tra | Số câu | Mã dạng hợp lệ của bài cũ |\n"
             "|---|---|---|\n"
             + "\n".join(dong_bc) + "\n\n"
-            "- Mức độ: **Nhận biết – Thông hiểu** (mức `N`/`H`), hỏi trực tiếp công thức, định nghĩa, tính chất hoặc tính 1–2 bước từ các bài cũ trên (KHÔNG lấy nội dung của bài mới).\n"
-            "- Ghi chú rõ tên bài ở mỗi câu nếu cần; lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số.\n"
+            + _yc_bai_cu_chuyen_giao(ten_bai) +
             "- Định dạng mỗi câu:\n"
             "  `\\begin{ex}%[ma_dang]`\n  <đề bài>\n  `\\choice{PA1}{PA2}{PA3}{PA4}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\n"
-            "  `\\loigiai{<1–2 dòng ngắn gọn, không viết 'Chọn A'>}`\n  `\\end{ex}`\n\n"
+            "  `\\loigiai{<1–2 dòng ngắn gọn, không viết 'Chọn A'> → Dùng ở bài mới: <...>}`\n  `\\end{ex}`\n\n"
             + (("**Kiến thức các bài cũ (để ra câu bám sát):**\n" + "\n".join(kt_bc) + "\n\n") if kt_bc else "")
+        )
+    elif tu_chon_bc:
+        phan_bc = (
+            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án ôn **kiến thức NỀN** cần cho bài «{ten_bai}»\n"
+            "- Giáo viên chưa chỉ định bài cũ: **bạn tự xác định** các kiến thức, kĩ năng đã học (ở bài trước hoặc lớp dưới) mà các dạng của bài mới sẽ dùng tới, "
+            "rồi ra mỗi câu cho 1 kiến thức nền quan trọng nhất. Mã dạng để trống `%[]` nếu không chắc.\n"
+            + _yc_bai_cu_chuyen_giao(ten_bai) +
+            "- Định dạng mỗi câu:\n"
+            "  `\\begin{ex}%[ma_dang]`\n  <đề bài>\n  `\\choice{PA1}{PA2}{PA3}{PA4}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\n"
+            "  `\\loigiai{<1–2 dòng ngắn gọn> → Dùng ở bài mới: <...>}`\n  `\\end{ex}`\n\n"
         )
     else:
         phan_bc = "### 1) Phần trắc nghiệm bài cũ: giáo viên đã chọn lấy sẵn từ ngân hàng → **KHÔNG cần viết mục `%%% BAI_CU`**.\n\n"
+    if co_cg:
+        phan_bc += (
+            f"### 1b) `%%% CHUYEN_GIAO` — Câu hỏi chuyển giao sang bài mới (in ngay sau phần bài cũ, chiếu 1 slide)\n"
+            f"Mục tiêu: ôn bài cũ xong, học sinh **tự thấy vì sao cần học bài «{ten_bai}»**: kiến thức cũ giúp được đến đâu, chỗ nào phải cần kiến thức mới.\n"
+            "- Đúng **1 câu hỏi / tình huống ngắn (2–4 dòng)**, gần gũi: một bài toán thực tế, hoặc nối tiếp chính các câu bài cũ ở trên.\n"
+            "- Học sinh **làm được bước đầu bằng kiến thức cũ** nhưng **bị vướng đúng ở chỗ bài mới giải quyết** (thiếu công thức, làm thủ công quá dài, chưa biết khái niệm). "
+            "Kết thúc bằng câu hỏi mở kiểu: «Làm thế nào…?», «Có cách nào nhanh hơn…?», «Em hãy dự đoán…».\n"
+            "- **Không** hỏi thẳng định nghĩa/công thức của bài mới; không đòi học sinh trả lời đúng ngay — mục đích là **gợi nhu cầu học**. Số liệu đẹp, không cần hình.\n"
+            "- `\\loigiai{...}` dành cho giáo viên, 2–4 dòng: (1) học sinh dùng kiến thức cũ nào, làm được đến đâu; (2) chỗ vướng; "
+            "(3) **câu dẫn của giáo viên** sang bài mới (1 câu); có đáp số thì nêu (sẽ giải trọn trong bài mới).\n"
+            "- Định dạng: `\\begin{bt}` <câu hỏi> `\\loigiai{...}` `\\end{bt}`\n\n"
+        )
 
     dang_goi_y = "\n".join(
         f"  - Dạng {i}: mã `{d}` — {(id_map.get(d, {}).get('type_name') or d).strip()}"
@@ -414,6 +449,7 @@ def prompt_ai(cfg):
         "Trả về **DUY NHẤT MỘT khối mã** ```` ```latex ... ``` ```` theo đúng khung sau (không viết lời giải thích ngoài khối mã):\n"
         "```latex\n"
         + ("%%% BAI_CU\n\\begin{ex}%[...]\n...\n\\end{ex}\n\n" if (tong_bc > 0 and nguon_bc == "ai") else "")
+        + ("%%% CHUYEN_GIAO\n\\begin{bt}\n...\n\\loigiai{...}\n\\end{bt}\n\n" if co_cg else "")
         + "%%% KIEN_THUC\n"
         "\\begin{itemize}\n\\item ...\n\\end{itemize}\n\n"
         "%%% DANG 1: <Tên dạng 1>\n"
@@ -474,11 +510,26 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     m_pt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:PHIEU_THOAT|PHIẾU THOÁT)\b.*$", t)
     if m_pt:                                   # phiếu thoát: tách riêng (đứng cuối), không lẫn vào dạng cuối
         sau = t[m_pt.end():]
-        m_ke = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|BAI_CU|DANG|DẠNG|BÀI CŨ|KIẾN THỨC)\b", sau)
+        m_ke = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|BAI_CU|CHUYEN_GIAO|DANG|DẠNG|BÀI CŨ|KIẾN THỨC|CHUYỂN GIAO)\b", sau)
         doan_pt = sau[:m_ke.start()] if m_ke else sau
         t = t[:m_pt.start()] + (sau[m_ke.start():] if m_ke else "")
         for mk in re.finditer(r"\\begin\{(ex|bt)\}[\s\S]*?\\end\{\1\}", doan_pt):
             phieu_thoat.append(_tach_mot_cau(mk.group(0), "TN"))
+    chuyen_giao = None
+    m_cg = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:CHUYEN_GIAO|CHUYỂN GIAO)\b.*$", t)
+    if m_cg:                                   # câu hỏi chuyển giao: tách riêng, không lẫn vào bài cũ
+        sau = t[m_cg.end():]
+        m_ke = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|BAI_CU|DANG|DẠNG|BÀI CŨ|KIẾN THỨC)\b", sau)
+        doan_cg = sau[:m_ke.start()] if m_ke else sau
+        t = t[:m_cg.start()] + (sau[m_ke.start():] if m_ke else "")
+        mk = re.search(r"\\begin\{(ex|bt)\}[\s\S]*?\\end\{\1\}", doan_cg)
+        if mk:
+            c = _tach_mot_cau(mk.group(0), "TL")
+            chuyen_giao = {"de": c.get("de") or "", "lg": c.get("lg") or ""}
+        elif doan_cg.strip():
+            chuyen_giao = {"de": _chuan_math(doan_cg.strip()), "lg": ""}
+        if chuyen_giao and not chuyen_giao["de"].strip():
+            chuyen_giao = None
     pos_kt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|KIẾN THỨC(?:\s+TRỌNG TÂM)?)\b.*$", t)
     pos_bc = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:BAI_CU|BÀI CŨ)\b.*$", t)
     dang_matches = list(re.finditer(r"(?mi)^[ \t]*%{2,3}\s*(?:DANG|DẠNG)\s*\d*\s*:?\s*(.*)$", t))
@@ -541,7 +592,10 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     for c in phieu_thoat:
         if c.get("loi"):
             canh_bao.append("Phiếu thoát: " + "; ".join(c["loi"]))
-    return {"bai_cu": bai_cu, "kien_thuc": kien_thuc, "cac_dang": cac_dang, "phieu_thoat": phieu_thoat[:3], "canh_bao": canh_bao}
+    if (cfg or {}).get("chuyen_giao", True) and not chuyen_giao:
+        canh_bao.append("Chưa thấy mục %%% CHUYEN_GIAO — phiếu sẽ không có câu hỏi chuyển giao sang bài mới (thêm vào rồi bấm Đọc lại nếu cần).")
+    return {"bai_cu": bai_cu, "chuyen_giao": chuyen_giao, "kien_thuc": kien_thuc, "cac_dang": cac_dang,
+            "phieu_thoat": phieu_thoat[:3], "canh_bao": canh_bao}
 
 
 # ------------------------------------------------------------------ 🚪 PHIẾU THOÁT (cuối phiếu, cắt rời — chấm nhanh)
@@ -590,6 +644,21 @@ def _phieu_thoat_tex(ds, giai=False):
 def _pa_tn_hep(pa, mau, dap=None):
     from phieu_nghien_cuu import _pa_tn
     return _pa_tn(pa, mau, dap, hep=True)
+
+
+def _chuyen_giao_tex(cg, giai=False):
+    """🔗 Câu hỏi chuyển giao: sau bài cũ, gợi nhu cầu học bài mới (HS ghi dự đoán 2 dòng; bản lời giải có gợi ý dẫn dắt)."""
+    de = _chuan_math(cg.get("de") or "")
+    o = (r"\par\smallskip\begin{tcolorbox}[colback=mauBC!5,colframe=mauBC!75,boxrule=0.6pt,arc=1.5mm,left=2mm,right=2mm,top=1mm,bottom=1mm,breakable,"
+         r"title={\small\bfseries Câu hỏi chuyển giao — Vì sao cần học bài mới?},fonttitle=\small,coltitle=white,colbacktitle=mauBC!85,toptitle=0.3mm,bottomtitle=0.3mm]"
+         + r"{\setlength{\parindent}{0pt}" + de + r"\par}")
+    if giai:
+        lg = _chuan_math(cg.get("lg") or "")
+        if lg:
+            o += r"\par\smallskip\noindent{\small\color{mauBC}\bfseries Gợi ý dẫn dắt.}\ {\small " + lg + "}"
+    else:
+        o += r"\par\noindent{\small\itshape Em dự đoán / hướng làm:}\dongKe{2}"
+    return o + r"\end{tcolorbox}"
 
 
 def _cau_bai_cu_tex(ds, mau="mauBC", giai=False):
@@ -667,9 +736,14 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
 
     phan_list = [dau]
     bc = dl.get("bai_cu") or []
+    cg = dl.get("chuyen_giao") if cfg.get("chuyen_giao", True) else None
     if bc:
         phan_list.append(r"\phanPhieu{I. KHỞI ĐỘNG — TRẮC NGHIỆM BÀI CŨ}")
         phan_list.append(_cau_bai_cu_tex(bc, "mauBC", giai=loi_giai))
+    elif cg:
+        phan_list.append(r"\phanPhieu{I. KHỞI ĐỘNG}")
+    if cg:
+        phan_list.append(_chuyen_giao_tex(cg, giai=loi_giai))
 
     kt_raw = (dl.get("kien_thuc") or "").strip()
     if kt_raw and not loi_giai:
@@ -806,6 +880,16 @@ def _dung_beamer(out_tex, tt, cfg, dl):
                + r"\begin{itemize}[leftmargin=1.6em,itemsep=2pt]" + "\n".join(dong_pa) + r"\end{itemize}" + goi_y)
         f.append(r"\begin{frame}[t]{Khởi động – Câu " + str(idx) + r"}{" + tho(ten_bc) + r"}\hieuung\nenTrangTri" "\n"
                  r"\satTren\vuaKhung{" + noi + r"}\end{frame}" "\n")
+
+    # 🔗 Câu hỏi chuyển giao = 1 slide (bấm hiện gợi ý dẫn dắt sang bài mới)
+    cg = dl.get("chuyen_giao") if cfg.get("chuyen_giao", True) else None
+    if cg and (cg.get("de") or "").strip():
+        lg_cg = _chuan_math(cg.get("lg") or "")
+        hop_cg = (r"\begin{tcolorbox}[colback=mauHT!6,colframe=mauHT!60,boxrule=0.5pt,arc=1.5mm,left=2mm,right=2mm,top=1mm,bottom=1mm]"
+                  r"{\small\bfseries\color{mauHT} Gợi ý dẫn dắt.}\ {\small " + lg_cg + r"}\end{tcolorbox}") if lg_cg else ""
+        f.append(r"\begin{frame}[t]{Câu hỏi chuyển giao}{Vì sao cần học bài «" + tho(ten_bai) + r"»?}\hieuung\nenTrangTri" "\n"
+                 r"\satTren\vuaKhung{" + _chuan_math(cg["de"]) + (r"\par\smallskip\onslide<2->{" + hop_cg + "}" if hop_cg else "")
+                 + r"}\end{frame}" "\n")
 
     # Phần II: Kiến thức trọng tâm = 1 slide
     kt_raw = (dl.get("kien_thuc") or "").strip()
@@ -983,9 +1067,12 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
     # 2. Slide lộ trình (tính index động)
     muc_lt = []
     idx_slide = 2
-    if bc:
-        muc_lt.append((idx_slide, "1", f"Khởi động — Ôn tập bài cũ ({len(bc)} câu trắc nghiệm)"))
-        idx_slide += len(bc)
+    cg = dl.get("chuyen_giao") if cfg.get("chuyen_giao", True) else None
+    cg = cg if (cg and (cg.get("de") or "").strip()) else None
+    if bc or cg:
+        muc_lt.append((idx_slide, "1", (f"Khởi động — Ôn tập bài cũ ({len(bc)} câu trắc nghiệm)" if bc else "Khởi động")
+                       + (" & câu hỏi chuyển giao" if cg else "")))
+        idx_slide += len(bc) + (1 if cg else 0)
     if kt_raw:
         muc_lt.append((idx_slide, "2", "Kiến thức trọng tâm bài mới"))
         idx_slide += 1
@@ -1027,6 +1114,15 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
                 + (f'<div class="giai-nd">{lg_h}</div>' if lg_h else "")
                 + '</div>'
             ),
+        })
+
+    # 3b. 🔗 Câu hỏi chuyển giao (học sinh suy nghĩ → GV bấm hiện gợi ý dẫn dắt sang bài mới)
+    if cg:
+        lg_h = _html_doan(cg.get("lg") or "", hinh_map, "cg_lg")
+        slides.append({
+            "kieu": "chuyengiao", "tieu": "Câu hỏi chuyển giao", "phu": f"Vì sao cần học bài «{ten_bai}»?", "co_giai": bool(lg_h),
+            "html": (f'<div class="cau-de"><span class="tag tag-cg">CHUYỂN GIAO</span> {_html_doan(cg.get("de") or "", hinh_map, "cg_de")}</div>'
+                     + (f'<div class="giai-box"><div class="giai-tieu">💡 Gợi ý dẫn dắt sang bài mới</div><div class="giai-nd">{lg_h}</div></div>' if lg_h else "")),
         })
 
     # 4. Slide Kiến thức trọng tâm (1 slide)
@@ -1173,7 +1269,7 @@ body.dark .top{{background:linear-gradient(90deg,#1e293b,#0f172a);border-bottom:
 .lt-item:hover{{border-color:var(--acc);transform:translateX(4px)}}
 .lt-so{{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}}
 .tag{{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.7em;font-weight:800;color:#fff;vertical-align:middle;margin-right:8px}}
-.tag-bc{{background:#4f46e5}}.tag-pt{{background:#be185d}}.tag-vd{{background:#0284c7}}.tag-tt{{background:#ea580c}}
+.tag-bc{{background:#4f46e5}}.tag-cg{{background:#7c3aed}}.tag-pt{{background:#be185d}}.tag-vd{{background:#0284c7}}.tag-tt{{background:#ea580c}}
 .cau-de{{margin-bottom:16px}}
 .pa-grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}}
 @media(max-width:800px){{.pa-grid{{grid-template-columns:1fr}}}}
