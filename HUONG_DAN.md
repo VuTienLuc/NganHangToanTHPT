@@ -984,3 +984,8 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
   **tự đánh giá** 3 mức (☐ hiểu, tự làm được · ☐ làm được, chưa chắc · ☐ chưa hiểu, cần giảng lại) và 1 dòng *Điều em còn băn khoăn*.
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
+
+### 📄 Phiếu học bài luôn đúng 2 trang A4
+- PDF học sinh **luôn ra đúng 2 trang A4** (in 1 tờ 2 mặt): app tự chỉnh mật độ, số dòng kẻ, chỗ ngắt trang.
+- Nội dung quá dài: app **thu nhỏ đều** cả phiếu cho vừa 2 trang (nhật ký ghi "↘ Thu nhỏ đều …%"); dưới 77% thì app cảnh báo — nên bớt dạng/bớt câu bài cũ cho chữ dễ đọc.
+- Nội dung ngắn: phần trống tự thành **dòng kẻ ghi chép**, phiếu thoát luôn nằm sát chân trang 2.

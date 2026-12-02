@@ -620,7 +620,7 @@ def _cau_bai_cu_tex(ds, mau="mauBC", giai=False):
     return o
 
 
-def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, loi_giai=False):
+def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, loi_giai=False, ty_le=1.0):
     import mau_phieu
     from phieu_bai_hoc import chuan_kien_thuc, tieu_de_ten
     from phieu_nghien_cuu import thoat
@@ -634,7 +634,12 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
     co = "12" if loi_giai else mat_do["co"]
     le = "left=1.5cm,right=1.4cm,top=1.2cm,bottom=1.4cm,footskip=0.6cm" if loi_giai else mat_do["le"]
     mau = re.sub(r"\\documentclass\[\d+pt,", f"\\\\documentclass[{co}pt,", mau_goc, count=1)
-    mau = re.sub(r"\\usepackage\[a4paper,[^\]]*\]\{geometry\}", lambda m: f"\\usepackage[a4paper,{le}]{{geometry}}", mau, count=1)
+    giay = "a4paper"
+    if ty_le and ty_le > 1.0001 and not loi_giai:
+        # trang "ảo" lớn hơn A4 theo tỉ lệ → sau khi biên dịch thu về đúng A4 (pdfpages): ép đủ nội dung vào 2 trang
+        le = re.sub(r"([\d.]+)cm", lambda m: f"{float(m.group(1)) * ty_le:.3f}cm", le)
+        giay = f"paperwidth={210 * ty_le:.2f}mm,paperheight={297 * ty_le:.2f}mm"
+    mau = re.sub(r"\\usepackage\[a4paper,[^\]]*\]\{geometry\}", lambda m: f"\\usepackage[{giay},{le}]{{geometry}}", mau, count=1)
     mau = mau.replace("\\setlength{\\parskip}{6pt}", "\\setlength{\\parskip}{" + ("3pt" if loi_giai else mat_do["parskip"]) + "}")
     mau = mau.replace("\\setstretch{1.1}", "\\setstretch{" + ("1.1" if loi_giai else mat_do["stretch"]) + "}")
 
@@ -711,13 +716,18 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
 
     if not loi_giai and them_dong > 0 and not cac_dang:
         phan_list.append(r"\dongKe{" + str(them_dong) + "}")
+    dong_ghi = r"\leaders\vbox to " + dong_h + r"{\vss\hbox to\linewidth{\color{black!22}\dotfill}}\vfill"
+    if not loi_giai and chen_ngat and not cac_dang:   # phần chữ ngắn: kẻ dòng ghi chép kín trang 1 rồi sang trang 2
+        phan_list.append(r"\par" + dong_ghi + r"\newpage")
     pt_tex = _phieu_thoat_tex(dl["phieu_thoat"], giai=loi_giai) if (cfg.get("phieu_thoat", True) and dl.get("phieu_thoat")) else ""
     if pt_tex and loi_giai:
         phan_list.append(pt_tex); pt_tex = ""
 
     ky = (r"\par\smallskip\noindent\hfill{\small\itshape GV: " + thoat(gv) + r"}\par" if gv else "")
     if pt_tex:        # phiếu thoát nằm sát CHÂN trang cuối → học sinh cắt rời theo đường ✂ mà không mất nội dung phiếu
-        phan_list.append(r"\par\smallskip\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\par\vfill" + pt_tex + r"\label{trangCuoiPhieu}")
+        # khoảng trống còn lại phía trên phiếu thoát → dòng kẻ ghi chép / làm bài (tự giãn vừa chỗ trống)
+        phan_list.append(r"\par\vspace*{0pt}" + dong_ghi          # \vspace* giữ dòng kẻ cả khi ở đầu trang mới
+                         + r"\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + pt_tex + r"\label{trangCuoiPhieu}")
     else:
         phan_list.append((r"\par\smallskip" if (not loi_giai and mat_do["dong"] == 0) else r"\par\vfill")
                          + r"\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\label{trangCuoiPhieu}")
@@ -1415,16 +1425,17 @@ def bien_dich(thu_muc_de, in_ra=print):
         mau_goc = mau_goc.replace(a, thoat_an_toan(v))
 
     in_ra("Biên dịch & cân chỉnh Phiếu học bài đúng 2 trang A4 (in 1 lần cho học sinh)…")
-    muc_idx, chen_ngat, them_dong, so_trang = 0, False, 0, None
-    ok_phieu = False
-    for _ in range(10):
-        tex = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[muc_idx],
-                              chen_ngat=chen_ngat, them_dong=them_dong, loi_giai=False)
+
+    def thu(muc, chen, them, k=1.0):
+        tex = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[muc], chen_ngat=chen, them_dong=them, loi_giai=False, ty_le=k)
         ghi(os.path.join(tex_dir, "PhieuHocBai.tex"), tex)
-        ok_p, pdf_p = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=2)
-        so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log"))
+        ok, pdf = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=2)
+        return ok, pdf, _dem_trang_pdf(pdf, os.path.join(tex_dir, "PhieuHocBai.log"))
+
+    muc_idx, chen_ngat, them_dong, ty_le = 0, False, 0, 1.0
+    ok_phieu, pdf_p, so_trang = thu(muc_idx, chen_ngat, them_dong)
+    for _ in range(14):                                   # 1) chỉnh mật độ / dòng kẻ / ngắt trang cho đúng 2 trang
         if so_trang == 2 or so_trang is None:
-            ok_phieu = ok_p
             break
         if so_trang > 2:
             if chen_ngat:
@@ -1435,15 +1446,35 @@ def bien_dich(thu_muc_de, in_ra=print):
                 muc_idx += 1
             else:
                 break
-        elif so_trang < 2:
-            if not chen_ngat and dl.get("cac_dang"):
+        else:
+            if not chen_ngat:
                 chen_ngat = True
             else:
                 them_dong += 4
-
-    ok_p, pdf_p = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=1)
-    ok_phieu = ok_p
-    so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log"))
+        ok_phieu, pdf_p, so_trang = thu(muc_idx, chen_ngat, them_dong)
+    if so_trang and so_trang > 2:                         # 2) vẫn dài: thu nhỏ đều cả trang (trang ảo lớn hơn → thu về A4) tới khi vừa 2 trang
+        chen_ngat, them_dong = False, 0
+        for k in (1.05, 1.10, 1.16, 1.22, 1.29, 1.36, 1.44, 1.53, 1.63, 1.75, 1.9, 2.1):
+            ty_le = k
+            ok_phieu, pdf_p, so_trang = thu(muc_idx, False, 0, k)
+            if so_trang is None or so_trang <= 2:
+                break
+        if so_trang == 1:
+            ok_phieu, pdf_p, so_trang = thu(muc_idx, True, 0, ty_le)
+        if ty_le > 1.3:
+            in_ra(f"  ⚠ Nội dung dài: đã thu nhỏ còn {100 / ty_le:.0f}% để vừa 2 trang — nên bớt số câu bài cũ / số dạng nếu chữ quá nhỏ.")
+    if so_trang == 1:                                     # 3) quá ngắn: ngắt trang + thêm dòng kẻ làm bài
+        ok_phieu, pdf_p, so_trang = thu(muc_idx, True, max(them_dong, 4), ty_le)
+    if ty_le > 1.0001 and os.path.exists(pdf_p):          # thu trang ảo về đúng khổ A4
+        shutil.copyfile(pdf_p, os.path.join(tex_dir, "PhieuHocBai_trang_lon.pdf"))
+        ghi(os.path.join(tex_dir, "PhieuHocBai_A4.tex"),
+            "\\documentclass[a4paper]{article}\\usepackage{pdfpages}\\begin{document}"
+            "\\includepdf[pages=-,width=\\paperwidth,height=\\paperheight,keepaspectratio]{PhieuHocBai_trang_lon.pdf}\\end{document}\n")
+        ok_a4, pdf_a4 = _chay_pdflatex(pdfl, "PhieuHocBai_A4.tex", tex_dir, so_lan=1)
+        if ok_a4:
+            shutil.copyfile(pdf_a4, pdf_p)
+            in_ra(f"  ↘ Thu nhỏ đều {100 / ty_le:.0f}% để đủ nội dung trong 2 trang A4.")
+    so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log")) if ty_le <= 1.0001 else so_trang
     ten_pdf_hs = f"{ten_out} - Phieu hoc bai.pdf"
     if os.path.exists(pdf_p):
         shutil.copyfile(pdf_p, os.path.join(thu_muc_de, ten_pdf_hs))
