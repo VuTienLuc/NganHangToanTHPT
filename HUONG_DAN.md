@@ -1016,6 +1016,7 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 ### 🌐 Bài học trình chiếu lên web cùng lúc với phiếu
 - Ô chọn cạnh nút **🖨 Tạo Phiếu…**: **🌐 Đăng lên web · HS khối xem (QR trên phiếu)** (mặc định — học sinh quét mã QR trên phiếu 90 phút, đăng nhập **tài khoản học sinh** là mở được bài) · **🌐 Đăng lên web · chỉ GV** (phiếu không in QR, vì học sinh không mở được) · **Không đăng web**. App nhớ lựa chọn lần trước.
 - Bài đã đăng ở chế độ chỉ GV mà muốn học sinh xem: 🌐 Thi trực tuyến → bài đó → **Cho HS xem**.
+- **Phiếu 90 phút** (có mã QR): ô đăng web tự khoá ở **HS khối xem** — bấm Tạo phiếu là bài học tự đăng lên web song song với mã QR in trên phiếu (link QR và link đăng luôn trùng nhau, kể cả tên bài dài).
 - Bấm Tạo phiếu: trình chiếu HTML của bài được đưa lên trang thi trực tuyến, link cố định `…/bai-giang/bai-hoc-<lớp>-<tên-bài>/`, nằm trong Thư viện bài giảng theo Khối → Chương → Bài. Tạo lại cùng bài thì cập nhật đúng link cũ.
 - Hộp kết quả có nút **🔗 Chép link bài học online** và **📱 QR bài học** để chiếu cho cả lớp quét.
 - Đăng lỗi (mất mạng, hết đăng nhập Cloudflare): bài vẫn nằm sẵn trong thư viện, sửa lỗi rồi bấm **🌐 Thi trực tuyến → Đăng lại tất cả**.

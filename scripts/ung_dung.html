@@ -3500,7 +3500,11 @@ $("#phbl-tim").oninput=phblVeDs;
 $("#phbl-bai-ten").addEventListener("click",e=>{if(e.target.closest("#phbl-xoa-bai"))phblXoaBai()});
 $("#phbl-cg").onchange=()=>{if(PHBL.dl)phblVeKq()};
 $("#phbl-mt").addEventListener("change",()=>{if(PHBL.dl)phblVeKq()});
-function phblTl(){const c=$("#phbl-tl").value==="90";$("#phbl-mt-hop").hidden=!c;$("#phbl-pv").hidden=true;if(PHBL.dl)phblVeKq()}
+function phblTl(){const c=$("#phbl-tl").value==="90";$("#phbl-mt-hop").hidden=!c;$("#phbl-pv").hidden=true;
+  // phiếu 90 phút in mã QR → bài học luôn được đăng song song cho học sinh khối đó xem
+  const o=$("#phbl-online");if(c){o.dataset.cu=o.dataset.cu||o.value;o.value="hs";o.disabled=true;o.title="Phiếu 90 phút có mã QR: bài học luôn tự đăng lên web cho học sinh khối xem (đăng nhập tài khoản HS)."}
+  else if(o.disabled){o.disabled=false;if(o.dataset.cu)o.value=o.dataset.cu;delete o.dataset.cu;o.title=""}
+  if(PHBL.dl)phblVeKq()}
 $("#phbl-tl").addEventListener("change",phblTl);
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
 ["#phbl-ten","#phbl-nguon-bc","#phbl-muc-bc","#phbl-tl","#phbl-mt","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{

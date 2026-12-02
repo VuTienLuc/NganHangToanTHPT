@@ -308,7 +308,7 @@ def _url_online(cfg):
         if (cfg.get("dang_web") or "") != "hs":      # chỉ in QR khi học sinh khối đó mở được bằng tài khoản HS
             return ""
         lop = int(re.sub(r"\D", "", str(cfg.get("lop") or "")) or 10)
-        return f"{T.goc_url()}/bai-giang/bai-hoc-{lop}-{T.lam_slug((cfg.get('ten_bai') or 'Bài học').strip())}/"
+        return f"{T.goc_url()}/bai-giang/{T.slug_bai_hoc(lop, (cfg.get('ten_bai') or 'Bài học').strip())}/"
     except Exception:
         return ""
 

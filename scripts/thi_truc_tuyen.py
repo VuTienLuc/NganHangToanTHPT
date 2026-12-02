@@ -70,6 +70,14 @@ def lam_slug(s):
     return s or "de-thi"
 
 
+def slug_bai_hoc(lop, ten_bai):
+    """Slug cố định của bài học (trình chiếu phiếu học bài) — dùng chung cho link đăng web và mã QR in trên phiếu."""
+    x = f"bai-hoc-{int(lop)}-{lam_slug(ten_bai or 'Bài học')}"
+    while lam_slug(x) != x:              # tên dài bị cắt còn 60 kí tự → lấy đúng slug mà them_bai_giang sẽ lưu
+        x = lam_slug(x)
+    return x
+
+
 # ---------------------------------------------------------------- vá bài kiểm tra cho chế độ đăng nhập
 VA = [  # (tìm, thay) trong mã bài kiểm tra; thiếu một chỗ → không đăng (tránh lộ đáp án / hỏng chấm)
     ("correct=q.type==='mcq'?'ABCD'[q.answer]:", "correct=q.answer==null?'(thầy chưa công bố)':q.type==='mcq'?'ABCD'[q.answer]:"),

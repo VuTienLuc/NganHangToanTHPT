@@ -1648,19 +1648,22 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True, "url": "/phbl-slide", "dl": dl})
                     if viec == "tao":
                         dong = []
-                        out_goc, files = PHBL.tao(dict(d.get("cfg") or {}, dang_web=d.get("dang_web") or "khong"), d.get("dl") or {}, dong.append)
+                        out_goc, files = PHBL.tao(dict(d.get("cfg") or {}, dang_web=("hs" if str((d.get("cfg") or {}).get("thoi_luong")) == "90"
+                                                                                else d.get("dang_web") or "khong")), d.get("dl") or {}, dong.append)
                         rel = os.path.relpath(out_goc, GOC)
                         html_rel = os.path.join(rel, files["html_slide"])
                         _PHBL_WEB_TAM = open(os.path.join(out_goc, files["html_slide"]), encoding="utf-8").read()
                         dang_bd = bool(d.get("bien_dich")) and bool(tim_pdflatex())
                         slug_web, url_online = "", ""
+                        if str((d.get("cfg") or {}).get("thoi_luong")) == "90":
+                            d["dang_web"] = "hs"          # phiếu 90 phút có mã QR → luôn đăng bài học cho HS khối xem, song song với QR
                         if d.get("dang_web") in ("gv", "hs"):     # 🌐 đồng thời đưa bài học (HTML trình chiếu) lên trang thi trực tuyến
                             import thi_truc_tuyen as T
                             cfg = d.get("cfg") or {}
                             ten_bai = (cfg.get("ten_bai") or "Bài học").strip()
                             lop = int(re.sub(r"\D", "", str(cfg.get("lop") or "")) or 10)
                             try:
-                                slug_web = T.them_bai_giang(f"bai-hoc-{lop}-{T.lam_slug(ten_bai)}", f"Bài học – {ten_bai}", lop, "html",
+                                slug_web = T.them_bai_giang(T.slug_bai_hoc(lop, ten_bai), f"Bài học – {ten_bai}", lop, "html",
                                                             open(os.path.join(out_goc, files["html_slide"]), "rb").read(), True, html_rel,
                                                             cfg.get("ten_chuong") or "", ten_bai, 0, hs=d["dang_web"] == "hs")
                                 url_online = f"{T.goc_url()}/bai-giang/{slug_web}/"
