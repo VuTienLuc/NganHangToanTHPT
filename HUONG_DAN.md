@@ -989,3 +989,9 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - PDF học sinh **luôn ra đúng 2 trang A4** (in 1 tờ 2 mặt): app tự chỉnh mật độ, số dòng kẻ, chỗ ngắt trang.
 - Nội dung quá dài: app **thu nhỏ đều** cả phiếu cho vừa 2 trang (nhật ký ghi "↘ Thu nhỏ đều …%"); dưới 77% thì app cảnh báo — nên bớt dạng/bớt câu bài cũ cho chữ dễ đọc.
 - Nội dung ngắn: phần trống tự thành **dòng kẻ ghi chép**, phiếu thoát luôn nằm sát chân trang 2.
+
+### 🌐 Bài học trình chiếu lên web cùng lúc với phiếu
+- Ô chọn cạnh nút **🖨 Tạo Phiếu…**: **🌐 Đăng bài học lên web (chỉ GV)** (mặc định) · **🌐 Đăng lên web + HS khối xem** · **Không đăng web**. App nhớ lựa chọn lần trước.
+- Bấm Tạo phiếu: trình chiếu HTML của bài được đưa lên trang thi trực tuyến, link cố định `…/bai-giang/bai-hoc-<lớp>-<tên-bài>/`, nằm trong Thư viện bài giảng theo Khối → Chương → Bài. Tạo lại cùng bài thì cập nhật đúng link cũ.
+- Hộp kết quả có nút **🔗 Chép link bài học online** và **📱 QR bài học** để chiếu cho cả lớp quét.
+- Đăng lỗi (mất mạng, hết đăng nhập Cloudflare): bài vẫn nằm sẵn trong thư viện, sửa lỗi rồi bấm **🌐 Thi trực tuyến → Đăng lại tất cả**.

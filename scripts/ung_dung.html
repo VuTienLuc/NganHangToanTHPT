@@ -1388,6 +1388,11 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
   <div class="chan">
     <span id="phbl-tt" class="nho"></span>
     <button id="phbl-nhap-kho" disabled style="margin-left:auto" title="Tuỳ chọn: lưu các câu mới và kiến thức bài này vào ngân hàng">📥 Lưu câu &amp; kiến thức vào kho</button>
+    <select id="phbl-online" title="Khi bấm Tạo phiếu: đồng thời đưa bài học (HTML trình chiếu) lên trang thi trực tuyến, nằm trong Thư viện bài giảng theo Khối → Chương → Bài">
+      <option value="gv">🌐 Đăng bài học lên web (chỉ GV)</option>
+      <option value="hs">🌐 Đăng lên web + HS khối xem</option>
+      <option value="khong">Không đăng web</option>
+    </select>
     <button id="phbl-web" disabled title="Mở ngay slide trình chiếu tương tác trên trình duyệt web">🌐 Trình chiếu trên Web</button>
     <button id="phbl-tao" class="chinh" disabled>🖨 Tạo Phiếu in 1 lần (2 trang A4) + Beamer + Web</button>
   </div>
@@ -3337,11 +3342,13 @@ async function phblDoc(){
   phblLuu(); phblVeKq();
 }
 $("#phbl-doc").onclick=phblDoc;
+try{const v=localStorage.getItem("phbl_online");if(v)$("#phbl-online").value=v}catch(_){}
+$("#phbl-online").onchange=()=>{try{localStorage.setItem("phbl_online",$("#phbl-online").value)}catch(_){}};
 $("#phbl-tao").onclick=async()=>{
   if(!await phblBaoDamDuLieu())return;
   const b=$("#phbl-tao");b.disabled=true;b.textContent="Đang tạo phiếu & Web & Beamer…";
   try{
-    const r=await api("/api/phbl/tao",{cfg:phblCfg(),dl:PHBL.dl,bien_dich:$("#bien_dich").checked});
+    const r=await api("/api/phbl/tao",{cfg:phblCfg(),dl:PHBL.dl,bien_dich:$("#bien_dich").checked,dang_web:$("#phbl-online").value});
     if(!r.ok){hopThoai("Chưa tạo được phiếu",r.loi||"");return}
     const tv=await phblLuuTv(false,{thu_muc:r.thu_muc,html:r.html_slide},true).catch(()=>null);
     if(tv)r.nhat_ky+=`\n💾 Đã lưu vào 📚 Thư viện bài đã soạn: «${tv.ten}» (mở lại bằng nút 📚 Mở thư viện).`;
@@ -3353,8 +3360,12 @@ $("#phbl-tao").onclick=async()=>{
     if(r.bien_dich){
       nut.splice(1,0,["📄 Mở Phiếu 2 trang A4 để in",()=>api("/api/mo",{duong_dan:r.pdf_phieu})],["🖥 Mở Beamer PDF",()=>api("/api/mo",{duong_dan:r.pdf_beamer})]);
     }
-    hopThoai(`Đã xuất chung bài học: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch & cân chỉnh đúng 2 trang A4 + Beamer…":""),nut);
-    if(r.bien_dich) theoDoi(r.nhat_ky);
+    if(r.url_online){
+      nut.splice(1,0,["🔗 Chép link bài học online",()=>{navigator.clipboard.writeText(r.url_online).then(()=>alert("Đã chép link:\n"+r.url_online),()=>prompt("Chép link bài học:",r.url_online))}],
+        ["📱 QR bài học (chiếu lớp)",()=>window.open(qrUrl(r.url_online),"_blank","noopener")]);
+    }
+    hopThoai(`Đã xuất chung bài học: ${r.thu_muc}`,r.nhat_ky+(r.bien_dich?"\nĐang biên dịch & cân chỉnh đúng 2 trang A4 + Beamer…":"")+(r.url_online?"\nĐang đăng bài học lên web (1–2 phút)…":""),nut);
+    if(r.dang_nen) theoDoi(r.nhat_ky);
   }finally{b.disabled=false;b.textContent="🖨 Tạo Phiếu in 1 lần (2 trang A4) + Beamer + Web"}
 };
 $("#phbl-nhap-kho").onclick=async()=>{

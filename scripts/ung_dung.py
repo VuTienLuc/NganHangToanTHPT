@@ -233,6 +233,31 @@ def bien_dich_phbl_nen(rel):
     cong_viec.update(dang_chay=False, xong=True)
 
 
+def phbl_nen(rel, bien_dich=False, slug_web=""):
+    """📗 Sau khi tạo phiếu học bài: (1) biên dịch PDF 2 trang A4 + Beamer, (2) đăng trình chiếu HTML lên trang thi trực tuyến."""
+    cong_viec.update(dang_chay=True, xong=False, nhat_ky="", thi_url="")
+    def ghi_log(x):
+        cong_viec["nhat_ky"] += x + "\n"
+    if bien_dich:
+        try:
+            import phieu_hoc_bai_lop as PHBL
+            PHBL.bien_dich(os.path.join(GOC, rel), ghi_log)
+        except Exception as e:
+            ghi_log(f"Lỗi biên dịch: {e}")
+    if slug_web:
+        import thi_truc_tuyen as T
+        ghi_log("\n🌐 Đăng bài học (trình chiếu HTML) lên trang thi trực tuyến…")
+        try:
+            cong_viec["thi_url"] = T.dang(ghi_log)
+            cong_viec["thi_ok"] = True
+            ghi_log(f"   ✓ Bài học trên web: {T.goc_url()}/bai-giang/{slug_web}/")
+        except Exception as e:
+            cong_viec["thi_ok"] = False
+            ghi_log(f"   ✗ Chưa đăng lên web được: {e}\n     (Bài đã nằm sẵn trong thư viện bài giảng — sửa lỗi rồi bấm 🌐 Thi trực tuyến → Đăng lại tất cả.)")
+    ghi_log("Xong.")
+    cong_viec.update(dang_chay=False, xong=True)
+
+
 def otlt_ai_nen(d):
     """📚 Ôn thi lý thuyết: gọi AI (vai Soạn đề) theo prompt → trả nguyên văn kết quả để ứng dụng đọc, soát, trộn đề."""
     def ghi(x):
@@ -1625,9 +1650,25 @@ class XuLy(BaseHTTPRequestHandler):
                         html_rel = os.path.join(rel, files["html_slide"])
                         _PHBL_WEB_TAM = open(os.path.join(out_goc, files["html_slide"]), encoding="utf-8").read()
                         dang_bd = bool(d.get("bien_dich")) and bool(tim_pdflatex())
-                        if dang_bd:
-                            threading.Thread(target=bien_dich_phbl_nen, args=(rel,), daemon=True).start()
+                        slug_web, url_online = "", ""
+                        if d.get("dang_web") in ("gv", "hs"):     # 🌐 đồng thời đưa bài học (HTML trình chiếu) lên trang thi trực tuyến
+                            import thi_truc_tuyen as T
+                            cfg = d.get("cfg") or {}
+                            ten_bai = (cfg.get("ten_bai") or "Bài học").strip()
+                            lop = int(re.sub(r"\D", "", str(cfg.get("lop") or "")) or 10)
+                            try:
+                                slug_web = T.them_bai_giang(f"bai-hoc-{lop}-{T.lam_slug(ten_bai)}", f"Bài học – {ten_bai}", lop, "html",
+                                                            open(os.path.join(out_goc, files["html_slide"]), "rb").read(), True, html_rel,
+                                                            cfg.get("ten_chuong") or "", ten_bai, 0, hs=d["dang_web"] == "hs")
+                                url_online = f"{T.goc_url()}/bai-giang/{slug_web}/"
+                                dong.append(f"🌐 Bài học trên web ({'học sinh khối ' + str(lop) + ' xem được' if d['dang_web'] == 'hs' else 'chỉ giáo viên'}): {url_online}")
+                            except Exception as e:
+                                dong.append(f"✗ Chưa đưa được bài học lên web: {e}")
+                        if dang_bd or slug_web:
+                            threading.Thread(target=phbl_nen, args=(rel, dang_bd, slug_web), daemon=True).start()
                         return self.gui(200, {
+                            "url_online": url_online,
+                            "dang_nen": dang_bd or bool(slug_web),
                             "ok": True,
                             "nhat_ky": "\n".join(dong),
                             "thu_muc": rel,
