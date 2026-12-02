@@ -106,6 +106,108 @@ def xoa_mau(mid):
     return ds
 
 
+# ------------------------------------------------------------------ 📚 THƯ VIỆN BÀI ĐÃ SOẠN (lưu theo từng bài để mở lại, sửa, xuất lại)
+THU_VIEN = os.path.join(GOC, "du-lieu", "phieu-hoc-bai")      # mỗi bản lưu một tệp <id>.json; xoá → dời vào _da_xoa/
+
+
+def _tv_meta(x):
+    d = x.get("du_lieu") or {}
+    c, dl = d.get("cfg") or {}, d.get("dl") or {}
+    return {"id": x["id"], "ten": x.get("ten") or c.get("ten_bai") or "Phiếu học bài", "lop": int(c.get("lop") or 0),
+            "bai": c.get("bai_moi") or "", "ten_bai": c.get("ten_bai") or "", "ten_chuong": c.get("ten_chuong") or "",
+            "so_bai": x.get("so_bai") or 0, "luu_luc": x.get("luu_luc") or "", "cap_nhat": x.get("cap_nhat") or x.get("luu_luc") or "",
+            "so_bc": len(dl.get("bai_cu") or []), "so_dang": len(dl.get("cac_dang") or []), "co_kt": bool((dl.get("kien_thuc") or "").strip()),
+            "doi_tuong": c.get("doi_tuong") or "", "thu_muc": x.get("thu_muc") or "", "html": x.get("html") or "", "ghi_chu": x.get("ghi_chu") or ""}
+
+
+def _tv_doc(mid):
+    p = os.path.join(THU_VIEN, re.sub(r"[^\w-]", "", mid) + ".json")
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _tv_chuyen_mau_cu():
+    """Lần đầu: chép các 'mẫu đã lưu' kiểu cũ (phbl_mau.json) vào thư viện (giữ nguyên tệp cũ)."""
+    if os.path.isdir(THU_VIEN) or not os.path.exists(TEP_MAU):
+        return
+    os.makedirs(THU_VIEN, exist_ok=True)
+    for m in ds_mau():
+        x = {"id": "m" + m.get("id", time.strftime("%Y%m%d_%H%M%S")), "ten": m.get("ten_mau") or "", "luu_luc": m.get("luu_luc") or "",
+             "du_lieu": m.get("du_lieu") or {}}
+        json.dump(x, open(os.path.join(THU_VIEN, x["id"] + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def tv_ds():
+    _tv_chuyen_mau_cu()
+    ra = []
+    if os.path.isdir(THU_VIEN):
+        for f in os.listdir(THU_VIEN):
+            if f.endswith(".json"):
+                try:
+                    x = json.load(open(os.path.join(THU_VIEN, f), encoding="utf-8"))
+                    ra.append(_tv_meta(x))
+                except Exception:
+                    pass
+    so = {}
+    try:
+        import phieu_nghien_cuu as PNC
+        for l in {m["lop"] for m in ra if m["lop"]}:
+            for b in PNC.bai_cua_lop(l):
+                so[b["bai"]] = b.get("so_bai") or 0
+    except Exception:
+        pass
+    for m in ra:
+        m["so_bai"] = so.get(m["bai"], m["so_bai"])
+    ra.sort(key=lambda m: _ngay_sx(m["cap_nhat"]), reverse=True)
+    return ra
+
+
+def _ngay_sx(s):
+    m = re.match(r"(\d{2})/(\d{2})/(\d{4})\s*(\d{2}:\d{2})?", s or "")
+    return f"{m.group(3)}{m.group(2)}{m.group(1)}{m.group(4) or ''}" if m else ""
+
+
+def tv_mo(mid):
+    x = _tv_doc(mid)
+    if not x:
+        raise ValueError("Không tìm thấy bài đã lưu.")
+    return x
+
+
+def tv_luu(du_lieu, mid=None, ten=None, thu_muc=None, html=None, ghi_chu=None):
+    """Lưu (mid có sẵn → ghi đè đúng bản đó, giữ ngày tạo) hoặc tạo bản mới. Trả meta."""
+    os.makedirs(THU_VIEN, exist_ok=True)
+    cu = _tv_doc(mid) if mid else None
+    bay_gio = time.strftime("%d/%m/%Y %H:%M")
+    c = (du_lieu or {}).get("cfg") or {}
+    x = cu or {"id": time.strftime("%Y%m%d_%H%M%S") + f"_{random.randint(100, 999)}", "luu_luc": bay_gio}
+    x["du_lieu"] = du_lieu or {}
+    x["ten"] = (ten or "").strip() or x.get("ten") or (c.get("ten_bai") or "Phiếu học bài") + (f" — Lớp {c.get('lop')}" if c.get("lop") else "")
+    x["cap_nhat"] = bay_gio
+    if thu_muc:
+        x["thu_muc"] = thu_muc
+    if html:
+        x["html"] = html
+    if ghi_chu is not None:
+        x["ghi_chu"] = ghi_chu
+    p = os.path.join(THU_VIEN, x["id"] + ".json")
+    tam = p + ".tam"
+    json.dump(x, open(tam, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tam, p)
+    return _tv_meta(x)
+
+
+def tv_xoa(mid):
+    """Không xoá hẳn: dời vào du-lieu/phieu-hoc-bai/_da_xoa/."""
+    p = os.path.join(THU_VIEN, re.sub(r"[^\w-]", "", mid) + ".json")
+    if os.path.exists(p):
+        d = os.path.join(THU_VIEN, "_da_xoa"); os.makedirs(d, exist_ok=True)
+        shutil.move(p, os.path.join(d, os.path.basename(p)))
+    return True
+
+
 # ------------------------------------------------------------------ CÂU HỎI BÀI CŨ TỪ KHO
 def lay_cau_bai_cu(bai_cu, so=4, tranh=()):
     """Rút câu TN (ưu tiên mức N, H) đúng theo từng bài cũ đã chọn (và số câu mỗi bài nếu có)."""

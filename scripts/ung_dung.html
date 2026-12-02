@@ -352,6 +352,19 @@ footer .gian{flex:1}
 #ot-kq .the .dau{font-size:12.5px;color:#475569;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#ot-kq .the .dau button{margin-left:auto;font-size:12px;padding:2px 8px}
 #ot-kq .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;margin-top:4px}#ot-kq .pa .dung{color:#15803d;font-weight:600}
 #ot-kq details{margin-top:4px;color:#475569}#ot-kq .tk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}#ot-kq .tk i{font-style:normal;border-radius:999px;padding:1px 9px;background:#f1f5f9;font-size:12.5px}
+#hop-tvb{position:fixed;inset:0;background:rgb(15 23 42/.45);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+#hop-tvb .noi{background:#fff;border-radius:16px;width:min(980px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgb(0 0 0/.25);overflow:hidden}
+#hop-tvb h2{display:flex;align-items:center;gap:10px;margin:0;padding:12px 18px;font-size:18px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+.tvb-loc{display:flex;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}.tvb-loc input{flex:1;min-width:220px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+#tvb-lop{display:flex;gap:4px;flex-wrap:wrap}#tvb-lop button{border-radius:999px;padding:5px 12px}#tvb-lop button.on{background:#1e40af;color:#fff;border-color:#1e40af}
+.tvb-ds{overflow:auto;padding:6px 18px 16px}.tvb-lophead{margin:14px 0 2px;font-weight:800;color:#1e40af;font-size:15px}
+.tvb-ds details{border-bottom:1px solid #eef2f7}.tvb-ds summary{cursor:pointer;display:flex;gap:8px;align-items:center;padding:8px 2px;font-weight:700;list-style:none}
+.tvb-ds summary::-webkit-details-marker{display:none}.tvb-ds summary::before{content:"▸";color:#94a3b8;transition:transform .15s}.tvb-ds details[open]>summary::before{transform:rotate(90deg)}
+.tvb-ds summary .so{margin-left:auto;color:#64748b;font-weight:500;font-size:12.5px;white-space:nowrap}.tvb-ds details details{margin-left:18px;border:0}
+.tvb-ban{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px 36px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.tvb-ban.dang{border-color:#1e40af;background:#eff6ff}.tvb-ban .t{font-weight:650;flex:1;min-width:180px}.tvb-ban .m{color:#64748b;font-size:12.5px;flex-basis:100%;order:3}
+.tvb-ban button{font-size:12.5px;padding:4px 9px}.tvb-gan{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tvb-gan button{font-size:13px;border-radius:999px;padding:5px 12px;background:#f1f5f9}
+#phbl-ds .b .tv{font-style:normal;font-size:11.5px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px}
 .pnc-dt input:checked+span{background:#7c3aed;border-color:#7c3aed;color:#fff;font-weight:600}.pnc-dt input:focus-visible+span{outline:2px solid #7c3aed;outline-offset:2px}.pnc-kt{background:#dcfce7;color:#166534}.pnc-kt0{background:#f1f5f9;color:#64748b}
 #hop-pnc .phai,#hop-ot .phai{overflow:auto;padding:12px 16px;font-size:13.5px}
 #hop-pnc .o,#hop-ot .o{border:1px solid var(--vien);border-radius:11px;padding:9px 12px;margin-bottom:10px}
@@ -1284,6 +1297,12 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
   </div>
   <div class="chan"><span id="pnc-tt" class="nho"></span><button id="pnc-tao" class="chinh" style="margin-left:auto" disabled>🖨 Tạo phiếu · lời giải · Excel UNT</button></div>
 </div></div>
+<div id="hop-tvb"><div class="noi">
+  <h2>📚 Thư viện bài đã soạn <small style="font-weight:400;color:#64748b">Phiếu học bài trên lớp · lưu theo từng bài để mở lại, sửa, xuất lại</small>
+    <button id="tvb-dong" style="margin-left:auto">Đóng</button></h2>
+  <div class="tvb-loc"><input id="tvb-tim" type="search" placeholder="🔍 Tìm theo tên bài, chương, tên bản lưu (không dấu)…"><span id="tvb-lop"></span></div>
+  <div id="tvb-ds" class="tvb-ds"></div>
+</div></div>
 <div id="hop-phbl"><div class="noi">
   <h2>📗 Phiếu học bài trên lớp <small style="font-weight:400;color:#64748b">SGK Kết nối tri thức · in 1 lần (2 trang A4) + Beamer trình chiếu chung</small>
     <span id="phbl-lop" style="display:flex;gap:4px;flex-wrap:wrap"></span><button id="phbl-dong" style="margin-left:auto">Đóng</button></h2>
@@ -1294,13 +1313,13 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     </div>
     <div class="phai">
       <div class="o" style="background:#eff6ff;border-color:#bfdbfe">
-        <div class="hang" style="margin:0"><b>📂 Mẫu phiếu đã lưu:</b>
-          <select id="phbl-mau-ds" style="flex:1;min-width:210px"><option value="">— Chưa có mẫu đã lưu —</option></select>
-          <button id="phbl-mau-mo" title="Nạp lại cấu hình và nội dung phiếu đã lưu">📂 Mở mẫu</button>
-          <button id="phbl-mau-luu" class="chinh" title="Lưu phiếu học bài hiện tại để dùng cho lớp khác">💾 Lưu mẫu</button>
-          <button id="phbl-mau-xoa" title="Xoá mẫu đang chọn">🗑</button>
+        <div class="hang" style="margin:0"><b>📚 Bài đã soạn:</b>
+          <span id="phbl-tv-dang" style="flex:1;min-width:200px;font-weight:600;color:#1e40af">✎ Đang soạn mới (chưa lưu)</span>
+          <button id="phbl-tv-mo" title="Mở thư viện các bài đã soạn — xếp theo Lớp → Chương → Bài">📚 Mở thư viện</button>
+          <button id="phbl-tv-luu" class="chinh" title="Lưu bài đang soạn vào thư viện (đang sửa bài đã lưu thì ghi đè bản đó)">💾 Lưu</button>
+          <button id="phbl-tv-moi" title="Lưu thành một bản mới (giữ nguyên bản cũ)">⎘ Lưu bản mới</button>
         </div>
-        <small id="phbl-mau-tt" class="nho" style="display:block;margin-top:3px"></small>
+        <small id="phbl-mau-tt" class="nho" style="display:block;margin-top:3px">Bấm “🖨 Tạo phiếu…” cũng tự lưu vào thư viện, kèm thư mục đã xuất để mở lại.</small>
       </div>
       <div class="o" style="background:#f8fafc">
         <h3>1. Chọn bài cũ cần ra câu Trắc nghiệm (đầu giờ) <small id="phbl-bc-tong" style="font-weight:400;color:#4f46e5"></small></h3>
@@ -3090,7 +3109,7 @@ function phblVeDs(){
     if(q&&!boDauTC(b.ten_bai+" "+b.ten_chuong).includes(q)) continue;
     if(b.ten_chuong!==ch){ch=b.ten_chuong;h+=`<div class="ch">${esc(ch)}</div>`}
     h+=`<button class="b${PHBL.chon&&PHBL.chon.bai===b.bai?" on":""}" data-b="${esc(b.bai)}"><b>Bài ${b.so_bai}. ${esc(b.ten_bai)}</b>
-      <small><i class="pnc-tn">TN ${b.dem.TN}</i><i class="${b.co_kt?"pnc-kt":"pnc-kt0"}">${b.co_kt?"✓ kiến thức":"chưa có KT"}</i></small></button>`;
+      <small><i class="pnc-tn">TN ${b.dem.TN}</i><i class="${b.co_kt?"pnc-kt":"pnc-kt0"}">${b.co_kt?"✓ kiến thức":"chưa có KT"}</i>${(()=>{const n=(PHBL.tv||[]).filter(x=>x.bai===b.bai).length;return n?`<i class="tv" title="Đã lưu ${n} bản trong thư viện">💾 ${n}</i>`:""})()}</small></button>`;
   }
   $("#phbl-ds").innerHTML=h||"<p class='nho' style='padding:8px'>Không có bài nào.</p>";
 }
@@ -3323,6 +3342,8 @@ $("#phbl-tao").onclick=async()=>{
   try{
     const r=await api("/api/phbl/tao",{cfg:phblCfg(),dl:PHBL.dl,bien_dich:$("#bien_dich").checked});
     if(!r.ok){hopThoai("Chưa tạo được phiếu",r.loi||"");return}
+    const tv=await phblLuuTv(false,{thu_muc:r.thu_muc,html:r.html_slide},true).catch(()=>null);
+    if(tv)r.nhat_ky+=`\n💾 Đã lưu vào 📚 Thư viện bài đã soạn: «${tv.ten}» (mở lại bằng nút 📚 Mở thư viện).`;
     $("#hop-phbl").style.display="none";
     const nut=[
       ["🌐 Trình chiếu ngay trên Web",()=>window.open(r.url_web,"_blank","noopener"),true],
@@ -3345,23 +3366,24 @@ $("#phbl-nhap-kho").onclick=async()=>{
     await tai();
   }finally{b.disabled=false;b.textContent="📥 Lưu câu & kiến thức vào kho"}
 };
-function phblVeMau(ds){
-  PHBL.mau=ds||[];const sel=$("#phbl-mau-ds");
-  if(!PHBL.mau.length){sel.innerHTML=`<option value="">— Chưa có mẫu đã lưu —</option>`;return}
-  sel.innerHTML=PHBL.mau.map(m=>`<option value="${esc(m.id)}">${esc(m.ten_mau)} (${esc(m.luu_luc||"")})</option>`).join("");
-}
-async function phblTaiMau(){const r=await api("/api/phbl/mau-ds",{}).catch(()=>null);if(r&&r.ok)phblVeMau(r.ds)}
-$("#phbl-mau-luu").onclick=async()=>{
-  if(!PHBL.chon){alert("Chọn bài học trước khi lưu mẫu.");return}
-  const tenMau=prompt("Đặt tên mẫu phiếu học bài để dùng lại:",`${$("#phbl-ten").value.trim()||PHBL.chon.ten_bai} — Lớp ${PHBL.lop}`);
-  if(!tenMau||!tenMau.trim())return;
-  const r=await api("/api/phbl/mau-luu",{ten_mau:tenMau.trim(),du_lieu:{cfg:phblCfg(),baiCu:PHBL.baiCu,dl:PHBL.dl,van_ban:$("#phbl-dan").value}});
-  if(!r.ok){alert(r.loi||"Chưa lưu được.");return}
-  phblVeMau(r.ds);$("#phbl-mau-ds").value=r.item.id;$("#phbl-mau-tt").textContent=`✓ Đã lưu mẫu “${r.item.ten_mau}”.`;
-};
-$("#phbl-mau-mo").onclick=async()=>{
-  const id=$("#phbl-mau-ds").value,m=PHBL.mau.find(x=>x.id===id); if(!m){alert("Chưa có mẫu để mở.");return}
-  const d=m.du_lieu||{},c=d.cfg||{};
+// ---- 📚 THƯ VIỆN BÀI ĐÃ SOẠN (lưu theo từng bài: mở lại, sửa, xuất lại)
+PHBL.tv=[];PHBL.tvId=null;PHBL.tvTen="";PHBL.tvLop="";
+async function phblTaiTv(){const r=await api("/api/phbl/tv-ds",{}).catch(()=>null);if(r&&r.ok){PHBL.tv=r.ds;phblVeDs();if($("#hop-tvb").style.display==="flex")tvbVe()}}
+function phblVeTvDang(){$("#phbl-tv-dang").textContent=PHBL.tvId?`✏️ Đang sửa: ${PHBL.tvTen}`:"✎ Đang soạn mới (chưa lưu)"}
+function phblDuLieu(){return {cfg:phblCfg(),baiCu:PHBL.baiCu,dl:PHBL.dl,van_ban:$("#phbl-dan").value}}
+async function phblLuuTv(banMoi,them={},im=false){
+  if(!PHBL.chon){if(!im)alert("Chọn bài học ở cột trái trước khi lưu.");return null}
+  let ten=PHBL.tvId&&!banMoi?PHBL.tvTen:"";
+  if(!ten&&!im){ten=prompt("Đặt tên bản lưu (vd: 10A4 – tiết 1, bản cho lớp khá…):",`${$("#phbl-ten").value.trim()||PHBL.chon.ten_bai} — Lớp ${PHBL.lop}`);if(ten==null)return null}
+  const r=await api("/api/phbl/tv-luu",{id:banMoi?null:PHBL.tvId,ten:ten||"",du_lieu:phblDuLieu(),...them});
+  if(!r.ok){if(!im)alert(r.loi||"Chưa lưu được.");return null}
+  PHBL.tvId=r.bai.id;PHBL.tvTen=r.bai.ten;phblVeTvDang();
+  $("#phbl-mau-tt").textContent=`✓ Đã lưu “${r.bai.ten}” vào thư viện (${r.bai.cap_nhat}).`;
+  await phblTaiTv();return r.bai}
+$("#phbl-tv-luu").onclick=()=>phblLuuTv(false);
+$("#phbl-tv-moi").onclick=()=>phblLuuTv(true);
+async function phblApDung(d){
+  const c=d.cfg||{};
   if(c.lop&&c.lop!==PHBL.lop) await phblMoLop(c.lop);
   if(c.ten_bai!=null)$("#phbl-ten").value=c.ten_bai;
   if(c.nguon_bai_cu)$("#phbl-nguon-bc").value=c.nguon_bai_cu;
@@ -3375,15 +3397,50 @@ $("#phbl-mau-mo").onclick=async()=>{
   PHBL.baiCu=(d.baiCu||c.bai_cu||[]).map(x=>typeof x==="string"?{bai:x,ten:x,so:2}:{...x});
   const bai=PHBL.bai.find(x=>x.bai===c.bai_moi);
   if(bai) phblChon(bai,true); else phblVeBcChips();
-  PHBL.dl=d.dl||null; phblVeKq();
-  $("#phbl-mau-tt").textContent=`✓ Đã mở mẫu “${m.ten_mau}”.`;
-};
-$("#phbl-mau-xoa").onclick=async()=>{
-  const id=$("#phbl-mau-ds").value,m=PHBL.mau.find(x=>x.id===id); if(!m)return;
-  if(!confirm(`Xoá mẫu “${m.ten_mau}”?`))return;
-  const r=await api("/api/phbl/mau-xoa",{id}); if(r.ok){phblVeMau(r.ds);$("#phbl-mau-tt").textContent=`Đã xoá mẫu “${m.ten_mau}”.`}
-};
-$("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(b)phblChon(PHBL.bai.find(x=>x.bai===b.dataset.b))};
+  PHBL.dl=d.dl||null; phblVeKq(); phblLuu();
+}
+async function tvbMo(id){
+  const r=await api("/api/phbl/tv-mo",{id});if(!r.ok){alert(r.loi||"Không mở được.");return}
+  await phblApDung(r.bai.du_lieu||{});PHBL.tvId=r.bai.id;PHBL.tvTen=r.bai.ten;phblVeTvDang();
+  $("#phbl-mau-tt").textContent=`✓ Đã mở “${r.bai.ten}” — sửa xong bấm 💾 Lưu (ghi đè) hoặc ⎘ Lưu bản mới.`;
+  $("#hop-tvb").style.display="none";$("#hop-phbl").style.display="flex"}
+function tvbVe(){
+  const q=boDauTC($("#tvb-tim").value).trim(),lop=PHBL.tvLop;
+  const ds=PHBL.tv.filter(x=>(!lop||x.lop==lop)&&(!q||boDauTC([x.ten,x.ten_bai,x.ten_chuong].join(" ")).includes(q)));
+  const lops=[...new Set(PHBL.tv.map(x=>x.lop))].sort((a,b)=>a-b);
+  $("#tvb-lop").innerHTML=`<button data-l="" class="${!lop?"on":""}">Tất cả</button>`+lops.map(l=>`<button data-l="${l}" class="${lop==l?"on":""}">Lớp ${l}</button>`).join("");
+  $("#tvb-lop").querySelectorAll("button").forEach(b=>b.onclick=()=>{PHBL.tvLop=b.dataset.l;tvbVe()});
+  if(!PHBL.tv.length){$("#tvb-ds").innerHTML=`<p class="nho" style="padding:24px;text-align:center"><b>Chưa có bài nào được lưu.</b><br>Soạn xong một bài, bấm 💾 Lưu — hoặc bấm 🖨 Tạo phiếu (tự lưu).</p>`;return}
+  if(!ds.length){$("#tvb-ds").innerHTML=`<p class="nho" style="padding:24px;text-align:center">Không tìm thấy bài phù hợp.</p>`;return}
+  const ban=x=>`<div class="tvb-ban${x.id===PHBL.tvId?" dang":""}"><span class="t">${esc(x.ten)}</span>
+    <button class="chinh" data-mo="${esc(x.id)}" title="Nạp lại toàn bộ để sửa, rồi xuất lại">✏️ Mở để sửa</button>
+    ${x.html?`<button data-web="${esc(x.html)}" title="Mở lại trang trình chiếu Web đã xuất">🌐 Trình chiếu</button>`:""}
+    ${x.thu_muc?`<button data-tm="${esc(x.thu_muc)}" title="Mở thư mục PDF / Beamer / Web đã xuất">📂 Thư mục</button>`:""}
+    <button data-ten="${esc(x.id)}" title="Đổi tên bản lưu">✎</button><button data-xoa="${esc(x.id)}" title="Bỏ bản lưu (dời vào thùng _da_xoa, không mất hẳn)">🗑</button>
+    <span class="m">Cập nhật ${esc(x.cap_nhat)} · ${x.so_bc} câu bài cũ · ${x.so_dang} dạng${x.co_kt?" · có kiến thức":""}${x.doi_tuong?" · "+esc((([...$("#phbl-dt").options].find(o=>o.value===x.doi_tuong)||{}).textContent)||x.doi_tuong):""}${x.thu_muc?" · đã xuất":" · chưa xuất"}</span></div>`;
+  let h="";
+  if(!q&&!lop){const g=PHBL.tv.slice(0,5);h+=`<div class="tvb-lophead">🕘 Mở gần đây</div><div class="tvb-gan">${g.map(x=>`<button data-mo="${esc(x.id)}" title="${esc(x.ten)}">${esc(x.ten.length>46?x.ten.slice(0,45)+"…":x.ten)}</button>`).join("")}</div>`}
+  for(const l of [...new Set(ds.map(x=>x.lop))].sort((a,b)=>a-b)){
+    const v=ds.filter(x=>x.lop===l);h+=`<div class="tvb-lophead">Toán ${l||"?"} · ${v.length} bản lưu</div>`;
+    const ch=new Map();for(const x of v){const k=x.ten_chuong||"Chưa rõ chương";(ch.get(k)||ch.set(k,[]).get(k)).push(x)}
+    for(const [tc,xs] of ch){const bai=new Map();for(const x of xs){const k=x.bai||x.ten_bai;(bai.get(k)||bai.set(k,[]).get(k)).push(x)}
+      const moCh=!!q||xs.some(x=>x.id===PHBL.tvId)||ch.size===1;
+      h+=`<details ${moCh?"open":""}><summary>📁 ${esc(tc)}<span class="so">${bai.size} bài · ${xs.length} bản</span></summary>`;
+      for(const [,bs] of [...bai.entries()].sort((a,b)=>(a[1][0].so_bai||99)-(b[1][0].so_bai||99))){const b0=bs[0];
+        h+=`<details ${moCh||bs.some(x=>x.id===PHBL.tvId)?"open":""}><summary>📗 ${b0.so_bai?"Bài "+b0.so_bai+". ":""}${esc(b0.ten_bai||b0.ten)}<span class="so">${bs.length} bản</span></summary>${bs.map(ban).join("")}</details>`}
+      h+=`</details>`}}
+  $("#tvb-ds").innerHTML=h;
+  $("#tvb-ds").querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>tvbMo(b.dataset.mo));
+  $("#tvb-ds").querySelectorAll("[data-web]").forEach(b=>b.onclick=()=>window.open("/phbl-slide?p="+encodeURIComponent(b.dataset.web),"_blank","noopener"));
+  $("#tvb-ds").querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>api("/api/mo",{duong_dan:b.dataset.tm}));
+  $("#tvb-ds").querySelectorAll("[data-ten]").forEach(b=>b.onclick=async()=>{const x=PHBL.tv.find(y=>y.id===b.dataset.ten);const t=prompt("Tên mới:",x.ten);if(!t||!t.trim())return;
+    const m=await api("/api/phbl/tv-mo",{id:x.id});if(!m.ok)return;await api("/api/phbl/tv-luu",{id:x.id,ten:t.trim(),du_lieu:m.bai.du_lieu});if(PHBL.tvId===x.id){PHBL.tvTen=t.trim();phblVeTvDang()}phblTaiTv()});
+  $("#tvb-ds").querySelectorAll("[data-xoa]").forEach(b=>b.onclick=async()=>{const x=PHBL.tv.find(y=>y.id===b.dataset.xoa);
+    if(!confirm(`Bỏ bản lưu “${x.ten}”? (dời vào du-lieu/phieu-hoc-bai/_da_xoa, lấy lại được)`))return;
+    await api("/api/phbl/tv-xoa",{id:x.id});if(PHBL.tvId===x.id){PHBL.tvId=null;phblVeTvDang()}phblTaiTv()})}
+$("#phbl-tv-mo").onclick=async()=>{await phblTaiTv();$("#hop-tvb").style.display="flex";tvbVe();$("#tvb-tim").focus()};
+$("#tvb-tim").oninput=tvbVe;$("#tvb-dong").onclick=()=>$("#hop-tvb").style.display="none";
+$("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(!b)return;if(PHBL.tvId&&(!PHBL.chon||PHBL.chon.bai!==b.dataset.b)){PHBL.tvId=null;PHBL.dl=null;phblVeTvDang();phblVeKq()}phblChon(PHBL.bai.find(x=>x.bai===b.dataset.b))};
 $("#phbl-tim").oninput=phblVeDs;
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
 ["#phbl-ten","#phbl-nguon-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
@@ -3398,7 +3455,7 @@ $("#nut-phbl").onclick=async()=>{
   let luu=null;try{luu=JSON.parse(localStorage.getItem("nh_phbl_v1")||"null")}catch(_){}
   $("#hop-phbl").style.display="flex";
   await phblMoLop(luu&&lops.includes(luu.lop)?luu.lop:(lops.includes(PHBL.lop)?PHBL.lop:lops[0]));
-  await phblTaiMau();
+  await phblTaiTv();
   if(luu){
     if(luu.ten!=null)$("#phbl-ten").value=luu.ten;
     if(luu.nguonBc)$("#phbl-nguon-bc").value=luu.nguonBc;

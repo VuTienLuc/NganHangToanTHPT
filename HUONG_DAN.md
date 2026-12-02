@@ -967,3 +967,13 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
    Mỗi lần bị loại, máy gửi lỗi cụ thể cho AI sửa, tối đa 3 lần.
 3. Khuôn đạt được lưu ở `du-lieu/khuon/<mã câu mẫu>.py` (đồng bộ qua git), lần sau sinh tiếp **không tốn lượt AI**. Thầy sửa tay được; tích **AI viết lại khuôn** để làm mới.
 4. Câu sinh ra có các dòng `% mau: <mã>` (dùng cho phiếu theo mẫu), `% khuon: <mã>`, và với câu TN có thêm `% nhieu: B=quên chia 2; …` (lỗi sai sinh ra từng phương án nhiễu). Sau đó câu vẫn qua bước biên dịch thử của `nhap_cau`.
+
+
+## 📚 Thư viện bài đã soạn (Phiếu học bài trên lớp)
+- Trong hộp **📗 Phiếu học bài trên lớp**, dòng trên cùng: **📚 Mở thư viện · 💾 Lưu · ⎘ Lưu bản mới**.
+  - **💾 Lưu**: lưu toàn bộ bài đang soạn (bài học, bài cũ + số câu, kết quả AI, kiến thức, các dạng, tuỳ chọn in) — đang sửa bài đã mở thì ghi đè đúng bản đó.
+  - **⎘ Lưu bản mới**: giữ bản cũ, lưu thêm một bản (vd bản cho lớp khá, bản cho lớp yếu).
+  - **🖨 Tạo phiếu…** cũng **tự lưu** vào thư viện, kèm thư mục đã xuất.
+- **📚 Mở thư viện**: xếp **Lớp → Chương → Bài → các bản lưu**, có ô tìm (không dấu), lọc lớp, mục **🕘 Mở gần đây**. Mỗi bản: **✏️ Mở để sửa** (nạp lại đủ để sửa rồi xuất lại),
+  **🌐 Trình chiếu** (mở lại trang Web đã xuất), **📂 Thư mục** (PDF / Beamer), **✎** đổi tên, **🗑** bỏ (dời vào `du-lieu/phieu-hoc-bai/_da_xoa/`, lấy lại được).
+- Danh sách bài ở cột trái hiện nhãn **💾 n** cho bài đã có bản lưu. Dữ liệu nằm ở `du-lieu/phieu-hoc-bai/` (đồng bộ iCloud + GitHub); các "mẫu đã lưu" cũ được chép sang tự động.

@@ -1638,6 +1638,16 @@ class XuLy(BaseHTTPRequestHandler):
                             "html_slide": html_rel,
                             "url_web": "/phbl-slide?p=" + quote(html_rel),
                         })
+                    if viec == "tv-ds":                  # 📚 thư viện bài đã soạn
+                        return self.gui(200, {"ok": True, "ds": PHBL.tv_ds()})
+                    if viec == "tv-mo":
+                        return self.gui(200, {"ok": True, "bai": PHBL.tv_mo(d.get("id") or "")})
+                    if viec == "tv-luu":
+                        m = PHBL.tv_luu(d.get("du_lieu") or {}, d.get("id") or None, d.get("ten"), d.get("thu_muc"), d.get("html"), d.get("ghi_chu"))
+                        return self.gui(200, {"ok": True, "bai": m})
+                    if viec == "tv-xoa":
+                        PHBL.tv_xoa(d.get("id") or "")
+                        return self.gui(200, {"ok": True})
                     if viec == "nhap-kho":
                         dong = []
                         r = PHBL.luu_vao_kho(d.get("bai_moi") or "", d.get("dl") or {}, d.get("ghi_kt") or "neu_trong", dong.append)
