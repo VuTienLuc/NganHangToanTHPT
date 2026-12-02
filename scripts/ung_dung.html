@@ -3179,7 +3179,8 @@ $("#phbl-bc-goi-y").onclick=()=>{
 };
 function phblChon(b,giuBc=false){
   PHBL.chon=b; phblVeDs();
-  $("#phbl-bai-ten").innerHTML=`2. Bài ${b.so_bai}. ${esc(b.ten_bai)} <small style="font-weight:400;color:#64748b">· ${esc(b.ten_chuong)}</small>`;
+  $("#phbl-bai-ten").innerHTML=`2. Bài ${b.so_bai}. ${esc(b.ten_bai)} <small style="font-weight:400;color:#64748b">· ${esc(b.ten_chuong)}</small>
+    <button type="button" id="phbl-xoa-bai" title="Bỏ bài đang soạn (bài cũ, dạng, nội dung AI) để chọn lại bài học khác. Bản đã lưu trong 📚 Thư viện không bị mất." style="margin-left:8px;font-size:12px;padding:2px 10px;color:#b91c1c;border-color:#fca5a5;background:#fff">🗑 Xoá, chọn lại bài</button>`;
   if(!giuBc) $("#phbl-ten").value=b.ten_bai;
   const maxD=Math.min(4,Math.max(1,b.dang.length));
   if(!giuBc) $("#phbl-so-dang").value=Math.min(3,maxD);
@@ -3190,6 +3191,17 @@ function phblChon(b,giuBc=false){
   });
   $("#phbl-pv").hidden=true;
   phblVeBcChips(); if(!$("#phbl-bc-bang").hidden) phblVeBcList(); phblLuu();
+}
+function phblXoaBai(){
+  const coNd=PHBL.dl||$("#phbl-dan").value.trim()||PHBL.baiCu.length;
+  if(coNd&&!confirm("Xoá bài đang soạn để chọn lại bài học?\n\nSẽ bỏ: bài học đã chọn, bài cũ, dạng toán, nội dung AI đã dán.\n(Bản đã lưu trong 📚 Thư viện vẫn còn, mở lại được.)"))return;
+  PHBL.chon=null;PHBL.baiCu=[];PHBL.dl=null;PHBL.tvId=null;PHBL.tvTen="";
+  $("#phbl-bai-ten").textContent="2. Bài học hôm nay (chọn ở cột trái)";
+  ["#phbl-ten","#phbl-dan","#phbl-ghi","#phbl-tim"].forEach(x=>$(x).value="");
+  $("#phbl-dang").innerHTML="";$("#phbl-pv").hidden=true;$("#phbl-bc-bang").hidden=true;
+  ["#phbl-doc-tt","#phbl-tt"].forEach(x=>$(x).textContent="");
+  phblVeDs();phblVeBcChips();phblVeKq();phblVeTvDang();phblLuu();
+  $("#phbl-ds").scrollTop=0;$("#phbl-tim").focus();
 }
 function phblCfg(){
   const b=PHBL.chon||{};
@@ -3465,6 +3477,7 @@ $("#phbl-tv-mo").onclick=async()=>{await phblTaiTv();$("#hop-tvb").style.display
 $("#tvb-tim").oninput=tvbVe;$("#tvb-dong").onclick=()=>$("#hop-tvb").style.display="none";
 $("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(!b)return;if(PHBL.tvId&&(!PHBL.chon||PHBL.chon.bai!==b.dataset.b)){PHBL.tvId=null;PHBL.dl=null;phblVeTvDang();phblVeKq()}phblChon(PHBL.bai.find(x=>x.bai===b.dataset.b))};
 $("#phbl-tim").oninput=phblVeDs;
+$("#phbl-bai-ten").addEventListener("click",e=>{if(e.target.closest("#phbl-xoa-bai"))phblXoaBai()});
 $("#phbl-cg").onchange=()=>{if(PHBL.dl)phblVeKq()};
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
 ["#phbl-ten","#phbl-nguon-bc","#phbl-muc-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{

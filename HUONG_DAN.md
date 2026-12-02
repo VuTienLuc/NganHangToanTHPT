@@ -985,6 +985,9 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
 
+### 🗑 Xoá, chọn lại bài học
+- Chọn bài xong, cạnh tên bài ở mục **2** có nút **🗑 Xoá, chọn lại bài**: bỏ bài đang soạn (bài học, bài cũ, dạng, nội dung AI đã dán) để chọn bài khác từ đầu. Có hỏi xác nhận; bản đã lưu trong 📚 Thư viện không mất.
+
 ### 🔗 Bài cũ có chủ đích + câu hỏi chuyển giao (mặc định bật)
 - Ô **🔗 Câu hỏi chuyển giao sang bài mới** (tích sẵn). Prompt AI yêu cầu mỗi câu bài cũ ôn đúng **kiến thức nền mà bài mới dùng lại**, xếp từ nền tảng đến gần bài mới, nhiễu là lỗi sai hay gặp; lời giải ghi «→ Dùng ở bài mới: …».
 - Ô **Mục đích** câu bài cũ (cạnh Nguồn): **🧱 Kiến thức nền cho bài mới** (mặc định) · **🔁 Củng cố kiến thức quan trọng đã học** (không cần liên quan bài mới, lời giải ghi «→ Ghi nhớ: …») · **⚖ Cả hai** (nửa củng cố trước, nửa kiến thức nền sau). Câu hỏi chuyển giao có ở cả 3 lựa chọn.
