@@ -193,6 +193,45 @@ def pnc_ai_nen(d):
     cong_viec.update(dang_chay=False, xong=True, ket_qua=ra)
 
 
+def phbl_ai_nen(d):
+    """📗 Phiếu học bài trên lớp: gọi AI (vai Soạn đề) theo prompt → trả kết quả văn bản để đọc & xuất."""
+    def ghi(x):
+        cong_viec["nhat_ky"] += x + "\n"
+    ra = {"ok": False}
+    try:
+        import phieu_hoc_bai_lop as PHBL, hoi_dong_ai as HD
+        vai = HD.phan_vai()
+        if not vai:
+            raise RuntimeError("Chưa có khoá API AI — bấm ⚙ Khoá AI… hoặc dùng 📝 Tạo prompt (chép – dán sang ChatGPT / Gemini / Claude).")
+        p = PHBL.prompt_ai(d.get("cfg") or {})
+        nha = vai.get("soan")
+        ghi(f"🤖 {HD.ST.TEN_NHA.get(nha, nha)} đang soạn Phiếu học bài trên lớp (1–3 phút)…")
+        xk = HD.xoay_cho("soan", nha, ghi=ghi)
+        xk.max_tok = max(xk.max_tok, 16000)
+        t, cat, _ = xk.goi(p)
+        if cat:
+            ghi("  ⚠ AI trả lời bị cắt giữa chừng — nên giảm số dạng hoặc chạy lại.")
+        ghi("✅ Đã nhận kết quả — đang đọc và phân tích cấu trúc phiếu.")
+        ra = {"ok": True, "van_ban": t}
+    except Exception as e:
+        ghi(f"Lỗi: {e}")
+    ra["nhat_ky"] = cong_viec["nhat_ky"]
+    cong_viec.update(dang_chay=False, xong=True, ket_qua=ra)
+
+
+def bien_dich_phbl_nen(rel):
+    cong_viec.update(dang_chay=True, xong=False, nhat_ky="")
+    def ghi_log(x):
+        cong_viec["nhat_ky"] += x + "\n"
+    try:
+        import phieu_hoc_bai_lop as PHBL
+        PHBL.bien_dich(os.path.join(GOC, rel), ghi_log)
+    except Exception as e:
+        ghi_log(f"Lỗi biên dịch: {e}")
+    ghi_log("Xong.")
+    cong_viec.update(dang_chay=False, xong=True)
+
+
 def otlt_ai_nen(d):
     """📚 Ôn thi lý thuyết: gọi AI (vai Soạn đề) theo prompt → trả nguyên văn kết quả để ứng dụng đọc, soát, trộn đề."""
     def ghi(x):
@@ -1530,6 +1569,48 @@ class XuLy(BaseHTTPRequestHandler):
                         if dang_bd:
                             threading.Thread(target=bien_dich_nen, args=(rel,), daemon=True).start()
                         return self.gui(200, {"ok": True, "nhat_ky": "\n".join(dong), "thu_muc": rel, "bien_dich": dang_bd})
+                except Exception as e:
+                    return self.gui(200, {"ok": False, "loi": str(e)})
+                return self.gui(404, {"loi": "không có"})
+            if u.path.startswith("/api/phbl/"):      # 📗 phiếu học bài trên lớp (2 trang A4 + Beamer)
+                import phieu_hoc_bai_lop as PHBL, phieu_nghien_cuu as PNC
+                viec = u.path.rsplit("/", 1)[1]
+                try:
+                    if viec == "bai":
+                        return self.gui(200, {"ok": True, "bai": PNC.bai_cua_lop(int(d.get("lop") or 10))})
+                    if viec == "kho-bai-cu":
+                        cau = PHBL.lay_cau_bai_cu(d.get("bai_cu") or [], int(d.get("so") or 4), d.get("tranh") or [])
+                        return self.gui(200, {"ok": True, "cau": cau})
+                    if viec == "prompt":
+                        return self.gui(200, {"ok": True, "noi_dung": PHBL.prompt_ai(d.get("cfg") or {})})
+                    if viec == "doc":
+                        kq = PHBL.phan_tich_ket_qua(d.get("van_ban") or "", d.get("cfg") or {})
+                        return self.gui(200, {"ok": True, **kq})
+                    if viec == "ai":
+                        PHBL.prompt_ai(d.get("cfg") or {})
+                        if cong_viec.get("dang_chay"):
+                            return self.gui(200, {"ok": False, "loi": "Đang có việc khác chạy, đợi xong rồi bấm lại."})
+                        cong_viec.update(dang_chay=True, xong=False, nhat_ky="", ket_qua=None)
+                        threading.Thread(target=phbl_ai_nen, args=(dict(d),), daemon=True).start()
+                        return self.gui(200, {"ok": True})
+                    if viec == "tao":
+                        dong = []
+                        out_goc = PHBL.tao(d.get("cfg") or {}, d.get("dl") or {}, dong.append)
+                        rel = os.path.relpath(out_goc, GOC)
+                        dang_bd = bool(d.get("bien_dich")) and bool(tim_pdflatex())
+                        if dang_bd:
+                            threading.Thread(target=bien_dich_phbl_nen, args=(rel,), daemon=True).start()
+                        return self.gui(200, {"ok": True, "nhat_ky": "\n".join(dong), "thu_muc": rel, "bien_dich": dang_bd})
+                    if viec == "nhap-kho":
+                        dong = []
+                        r = PHBL.luu_vao_kho(d.get("bai_moi") or "", d.get("dl") or {}, d.get("ghi_kt") or "neu_trong", dong.append)
+                        return self.gui(200, {"ok": True, **r, "nhat_ky": "\n".join(dong)})
+                    if viec == "mau-ds":
+                        return self.gui(200, {"ok": True, "ds": PHBL.ds_mau()})
+                    if viec == "mau-luu":
+                        return self.gui(200, {"ok": True, **PHBL.luu_mau(d.get("ten_mau") or "", d.get("du_lieu") or {})})
+                    if viec == "mau-xoa":
+                        return self.gui(200, {"ok": True, "ds": PHBL.xoa_mau(d.get("id") or "")})
                 except Exception as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
                 return self.gui(404, {"loi": "không có"})
