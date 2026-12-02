@@ -12,6 +12,7 @@ Tuỳ chọn:
 
 Kết quả: thư mục de-da-ra/Lớp N/<chương | Đề kiểm tra – Ôn thi/<kỳ>>/<yyyy-mm-dd> <Tên kỳ thi>/ gồm
   De_101.pdf…  LoiGiai_101.pdf…   (khi có --bien-dich và máy có pdflatex)
+  TatCa_De.pdf, TatCa_LoiGiai.pdf  gộp mọi mã đề thành 1 file (+ bản _In2Mat chèn trang trắng khi đề lẻ trang)
   DapAn.xlsx                      đáp án mọi mã đề theo mẫu Chấm Phiếu AI (sheet "Đáp án")
   DapAn_UNT.xlsx                  đáp án dạng phần mềm chấm UNT (Câu 1…n liên tục, TLN dấu chấm)
   tex/                            De_101.tex, De_101_LoiGiai.tex, TatCa_De.tex, khung LaTeX, dap_an.csv

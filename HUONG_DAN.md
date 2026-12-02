@@ -985,6 +985,11 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
 
+### 📚 Gộp các mã đề thành 1 file
+- Trộn đề có biên dịch PDF: ngoài `De_101.pdf`, `LoiGiai_101.pdf`… app tạo thêm **`TatCa_De.pdf`** (mọi mã đề nối liền, in 1 lần) và **`TatCa_LoiGiai.pdf`** (cùng cách với bản tiết kiệm / làm bài nếu có).
+- Có mã đề lẻ trang thì có thêm **`TatCa_De_In2Mat.pdf`**: chèn 1 trang trắng sau đề lẻ để **mỗi mã đề bắt đầu tờ mới khi in 2 mặt** (không bị đề sau in lên mặt sau đề trước).
+- Biên dịch lại thư mục đề cũ cũng tạo các file gộp này.
+
 ### ⏱ Phiếu học bài 90 phút — 4 trang A4, hành trình 6 chặng
 - Ô **Thời lượng** (mục 2): **45 phút · 2 trang** (như cũ) hoặc **90 phút · 4 trang (6 chặng)** — in 2 tờ A4 hai mặt. Chọn 90 phút thì hiện thêm ô **🔐 Mật thư**.
 - Sáu chặng: **1 Khởi động** (bài cũ + bài toán mở đầu) · **2 Khám phá** (học sinh tự rút ra kiến thức qua 1–2 hoạt động có chỗ trống, rồi tự điền khung kiến thức) · **3 Dạng toán** (phương pháp, ví dụ mẫu, Em làm + bạn cùng bàn kiểm tra chéo) · **4 Thám tử bắt lỗi** (lời giải của bạn An có 1 lỗi) · **5 Đường đua** Đồng → Bạc → Vàng (6 câu trả lời ngắn, thi đua nhóm, mật thư tuỳ chọn) · **6 Vận dụng & tổng kết** (giải trọn bài toán mở đầu, sơ đồ ghi nhớ, về nhà + QR bài học online, phiếu thoát).

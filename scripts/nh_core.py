@@ -384,6 +384,53 @@ def tim_pdflatex():
             return c
     return None
 
+def _so_trang_log(tex, ten):
+    """Số trang của tex/<ten>.pdf, đọc từ dòng 'Output written on … (n pages' trong .log."""
+    try:
+        m = re.search(r"Output written on .*?\((\d+) pages?", open(os.path.join(tex, ten + ".log"), encoding="latin-1").read(), re.S)
+        return int(m.group(1)) if m else None
+    except OSError:
+        return None
+
+
+def gop_pdf_ma_de(thu_muc_de, in_ra=print, pdfl=None):
+    """Gộp PDF các mã đề thành 1 file để in một lần:
+    TatCa_De.pdf (các đề nối liền) · TatCa_De_In2Mat.pdf (chèn trang trắng để mỗi mã đề bắt đầu tờ mới khi in 2 mặt,
+    chỉ tạo khi có đề lẻ trang) · TatCa_LoiGiai / TatCa_TietKiem / TatCa_LamBai tương tự."""
+    import subprocess, time as _t, shutil as _sh
+    pdfl = pdfl or tim_pdflatex()
+    tex = os.path.join(thu_muc_de, "tex")
+    if not pdfl or not os.path.isdir(tex):
+        return
+    for tien_to, tex_duoi in (("De", ""), ("LoiGiai", "_LoiGiai"), ("TietKiem", "_TietKiem"), ("LamBai", "_LamBai")):
+        ds = sorted(f for f in os.listdir(thu_muc_de) if re.fullmatch(tien_to + r"_\d+\.pdf", f))
+        if len(ds) < 2:
+            continue
+        trang = []
+        for f in ds:
+            ma = re.search(r"_(\d+)\.pdf$", f).group(1)
+            trang.append(_so_trang_log(tex, f"De_{ma}{tex_duoi}"))
+        kieu = [("", False)] + ([("_In2Mat", True)] if any(n and n % 2 for n in trang) else [])
+        for duoi, hai_mat in kieu:
+            ten = f"_Gop_{tien_to}{duoi}"
+            dong = [r"\documentclass[a4paper]{article}", r"\usepackage{pdfpages}", r"\begin{document}"]
+            for f, n in zip(ds, trang):
+                le = hai_mat and n and n % 2
+                dong.append(r"\includepdf[pages={-" + (",{}" if le else "") + r"}]{../" + f + "}")
+            dong.append(r"\end{document}")
+            open(os.path.join(tex, ten + ".tex"), "w", encoding="utf-8").write("\n".join(dong) + "\n")
+            bat_dau = _t.time()
+            subprocess.run([pdfl, "-interaction=nonstopmode", ten + ".tex"], cwd=tex, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=600)
+            pdf = os.path.join(tex, ten + ".pdf")
+            ok = os.path.exists(pdf) and os.path.getmtime(pdf) >= bat_dau - 1
+            ra = f"TatCa_{tien_to}{duoi}.pdf"
+            if ok:
+                _sh.copyfile(pdf, os.path.join(thu_muc_de, ra))
+            ghi = (" — mỗi mã đề bắt đầu tờ mới khi in 2 mặt" if hai_mat else f" — gộp {len(ds)} mã đề thành 1 file")
+            in_ra(f"  {'✓' if ok else '✗ lỗi gộp (xem tex/' + ten + '.log)'} {ra[:-4]}{ghi}")
+
+
 def bien_dich_thu_muc(thu_muc_de, in_ra=print):
     """Biên dịch tex/De_*.tex (2 lần để đúng số trang) rồi chép PDF ra thư mục đề."""
     import subprocess, shutil as _sh, time as _t
@@ -410,6 +457,7 @@ def bien_dich_thu_muc(thu_muc_de, in_ra=print):
             _sh.copyfile(pdf, os.path.join(thu_muc_de, ten_ra + ".pdf"))
         ok_het &= ok
         in_ra(f"  {'✓' if ok else '✗ lỗi (xem tex/' + f[:-4] + '.log)'} {f[:-4]}")
+    gop_pdf_ma_de(thu_muc_de, in_ra, pdfl)
     # bản Leftnote (lề ghi chú) và Beamer trình chiếu sửa bài (trắng / xanh) cho từng mã đề
     phu = sorted(f for f in os.listdir(tex) if re.match(r"(Leftnote|BeamerTrang|BeamerXanh|TrinhChieu)_\d+\.tex$", f))
     if phu:
