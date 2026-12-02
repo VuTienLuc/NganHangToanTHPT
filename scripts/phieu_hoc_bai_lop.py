@@ -713,7 +713,7 @@ def _render_tikz_png_map(cac_doan, thu_muc_tex=None):
                     buf = io.BytesIO()
                     doc[i].render(scale=2.2).to_pil().save(buf, format="PNG")
                     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-                    ra[key] = f'<img src="data:image/png;base64,{b64}" alt="Hình minh hoạ" style="max-width:100%;max-height:280px;height:auto;border-radius:8px">'
+                    ra[key] = f'<img src="data:image/png;base64,{b64}" alt="Hình minh hoạ" style="max-width:100%;max-height:42vh;height:auto;border-radius:8px">'
     return ra
 
 
@@ -924,21 +924,27 @@ body.dark{{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--sub:#cbd5e1;--acc:#60a5fa
 *{{box-sizing:border-box}}
 html,body{{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);overflow:hidden}}
 .app{{display:flex;flex-direction:column;height:100vh}}
-.top{{background:linear-gradient(90deg,#1e40af,#0284c7);color:#fff;padding:10px 22px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}}
+.top{{background:linear-gradient(90deg,#1e40af,#0284c7);color:#fff;padding:7px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}}
 body.dark .top{{background:linear-gradient(90deg,#1e293b,#0f172a);border-bottom:1px solid #334155}}
-.top h2{{margin:0;font-size:20px;font-weight:700}}
+.top h2{{margin:0;font-size:clamp(18px,1.7vw,26px);font-weight:700}}
 .top .phu{{margin-left:auto;font-size:15px;opacity:.92}}
-.stage{{position:relative;flex:1;padding:18px 28px;display:flex;align-items:stretch;justify-content:center;min-height:0}}
-.slide{{background:var(--card);border:1px solid var(--vien);border-radius:18px;box-shadow:0 12px 34px rgba(15,23,42,.08);width:min(1320px,100%);padding:26px 34px;overflow:auto;font-size:var(--sz);line-height:1.55;display:flex;flex-direction:column;justify-content:center}}
-#draw{{position:absolute;inset:18px 28px;pointer-events:none;z-index:5;border-radius:18px}}
+.stage{{position:relative;flex:1;padding:10px 14px;display:flex;align-items:stretch;justify-content:center;min-height:0}}
+.slide{{background:var(--card);border:1px solid var(--vien);border-radius:14px;box-shadow:0 8px 24px rgba(15,23,42,.07);width:100%;padding:2.2vh 2.6vw;overflow:auto;font-size:var(--sz);line-height:1.5;display:flex;flex-direction:column;justify-content:flex-start}}
+.slide p{{margin:.35em 0}}.slide ol,.slide ul{{margin:.3em 0;padding-left:1.6em}}.slide li{{margin:.15em 0}}
+.cau-de>.tag+p{{display:inline}}.cau-de>.tag{{font-size:.62em}}
+.cau-de ol[type="1"],.cau-de ol[type="a"],.giai-nd ol[type="1"],.giai-nd ol[type="a"]{{list-style:none;counter-reset:cau;padding-left:2.1em}}
+.cau-de ol[type="1"]>li,.cau-de ol[type="a"]>li,.giai-nd ol[type="1"]>li,.giai-nd ol[type="a"]>li{{counter-increment:cau;position:relative}}
+.cau-de ol[type="1"]>li::before,.cau-de ol[type="a"]>li::before,.giai-nd ol[type="1"]>li::before,.giai-nd ol[type="a"]>li::before{{content:counter(cau,lower-alpha) ")";position:absolute;left:-1.6em;font-weight:700;color:var(--acc)}}
+.slide img{{max-height:42vh;max-width:100%;height:auto}}
+#draw{{position:absolute;inset:10px 14px;pointer-events:none;z-index:5;border-radius:14px}}
 #draw.on{{pointer-events:auto;cursor:crosshair}}
 .bia{{text-align:center;margin:auto;max-width:960px}}
-.bia-truong{{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}}
-.bia-nhan{{display:inline-block;padding:6px 16px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:700;font-size:15px;margin-bottom:14px}}
-.bia h1{{margin:8px 0 14px;font-size:clamp(30px,4vw,48px);color:var(--acc);line-height:1.2}}
-.bia-phu{{font-size:20px;color:var(--sub)}}
-.bia-gv{{margin-top:18px;font-size:18px;color:var(--txt)}}
-.btn-start{{margin-top:26px;padding:12px 28px;font-size:19px;font-weight:700;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.28)}}
+.bia-truong{{font-size:.55em;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}}
+.bia-nhan{{display:inline-block;padding:.25em .8em;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:700;font-size:.55em;margin-bottom:14px}}
+.bia h1{{margin:.3em 0 .4em;font-size:1.9em;color:var(--acc);line-height:1.2}}
+.bia-phu{{font-size:.7em;color:var(--sub)}}
+.bia-gv{{margin-top:.7em;font-size:.65em;color:var(--txt)}}
+.btn-start{{margin-top:1em;padding:.45em 1.2em;font-size:.7em;font-weight:700;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.28)}}
 .lt-list{{display:flex;flex-direction:column;gap:12px;max-width:960px;margin:auto;width:100%}}
 .lt-item{{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--vien);border-radius:14px;background:var(--card);color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:.15s}}
 .lt-item:hover{{border-color:var(--acc);transform:translateX(4px)}}
@@ -1000,9 +1006,13 @@ body.dark .giai-box{{background:#0f172a;color:#f8fafc}}
 </div>
 <script>
 const SLIDES = {slides_json};
-let cur = 0, fontSz = 24, penOn = false, drawing = false, timerId = null;
+let cur = 0, fontSz = 24, zoom = 1, penOn = false, drawing = false, timerId = null;
 const cv = document.getElementById('draw'), ctx = cv.getContext('2d');
-function resizeCanvas(){{const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(1,r.width-56);cv.height=Math.max(1,r.height-36)}}
+function resizeCanvas(){{const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(1,r.width-28);cv.height=Math.max(1,r.height-20)}}
+// chữ tự co giãn cho đầy khung slide: bắt đầu từ cỡ lớn theo kích thước màn hình, nhỏ dần tới khi vừa (không phải cuộn)
+function fitSlide(){{const el=document.getElementById('s-noi');let sz=Math.round(Math.min(innerHeight/19,innerWidth/34)*zoom);sz=Math.max(18,Math.min(64,sz));
+  el.style.fontSize=sz+'px';let n=0;while(el.scrollHeight>el.clientHeight+2&&sz>16&&n++<60){{sz-=1;el.style.fontSize=sz+'px'}}fontSz=sz}}
+window.addEventListener('resize',()=>{{resizeCanvas();fitSlide()}});
 window.addEventListener('resize', resizeCanvas);
 function clearPen(){{ctx.clearRect(0,0,cv.width,cv.height)}}
 function togglePen(){{penOn=!penOn;cv.classList.toggle('on',penOn);document.getElementById('btn-pen').classList.toggle('on',penOn);document.getElementById('btn-clear').style.display=penOn?'':'none'}}
@@ -1015,6 +1025,7 @@ function chonPA(btn){{
   wrap.querySelectorAll('.pa-btn').forEach(b=>{{b.classList.remove('dung','sai');if(b.dataset.ch===da)b.classList.add('dung')}});
   if(ch!==da) btn.classList.add('sai');
   const g=document.querySelector('#s-noi .giai-box'); if(g) g.classList.add('hien');
+  fitSlide();
 }}
 function toggleGiai(){{
   const g=document.querySelector('#s-noi .giai-box'); if(!g)return;
@@ -1022,6 +1033,7 @@ function toggleGiai(){{
   if(open && g.dataset.da){{
     document.querySelectorAll('#s-noi .pa-btn').forEach(b=>{{if(b.dataset.ch===g.dataset.da)b.classList.add('dung')}});
   }}
+  fitSlide();
 }}
 function startTimer(sec){{
   clearInterval(timerId); let left=sec;
@@ -1030,7 +1042,7 @@ function startTimer(sec){{
   el.textContent=fmt(left);
   timerId=setInterval(()=>{{left--;el.textContent=left>0?fmt(left):'Hết giờ!';if(left<=0)clearInterval(timerId)}},1000);
 }}
-function zoomFont(d){{fontSz=Math.max(16,Math.min(40,fontSz+d));document.documentElement.style.setProperty('--sz',fontSz+'px')}}
+function zoomFont(d){{zoom=Math.max(.5,Math.min(1.6,zoom+(d>0?.1:-.1)));fitSlide()}}
 function toggleFull(){{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}}
 function renderSlide(){{
   const s=SLIDES[cur]; clearPen(); clearInterval(timerId); document.getElementById('timer-txt').textContent='';
@@ -1041,7 +1053,8 @@ function renderSlide(){{
   document.getElementById('btn-giai').style.display=s.co_giai?'':'none';
   document.getElementById('timer-wrap').style.display=s.timer?'inline-flex':'none';
   resizeCanvas();
-  if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('s-noi')]).catch(()=>{{}});
+  fitSlide();
+  if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('s-noi')]).then(fitSlide).catch(()=>{{}});
 }}
 function goSlide(i){{cur=Math.max(0,Math.min(SLIDES.length-1,i));renderSlide()}}
 function prevSlide(){{if(cur>0)goSlide(cur-1)}}
