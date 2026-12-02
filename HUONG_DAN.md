@@ -992,7 +992,7 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Ô **🔗 Câu hỏi chuyển giao sang bài mới** (tích sẵn). Prompt AI yêu cầu mỗi câu bài cũ ôn đúng **kiến thức nền mà bài mới dùng lại**, xếp từ nền tảng đến gần bài mới, nhiễu là lỗi sai hay gặp; lời giải ghi «→ Dùng ở bài mới: …».
 - Ô **Mục đích** câu bài cũ (cạnh Nguồn): **🧱 Kiến thức nền cho bài mới** (mặc định) · **🔁 Củng cố kiến thức quan trọng đã học** (không cần liên quan bài mới, lời giải ghi «→ Ghi nhớ: …») · **⚖ Cả hai** (nửa củng cố trước, nửa kiến thức nền sau). Câu hỏi chuyển giao có ở cả 3 lựa chọn.
 - Chưa chọn bài cũ (nguồn AI): AI **tự chọn 3 câu** theo mục đích đã chọn (nền: kiến thức bài mới cần; củng cố: kiến thức quan trọng của các bài liền trước).
-- Mục `%%% CHUYEN_GIAO`: 1 tình huống ngắn — học sinh làm được bước đầu bằng kiến thức cũ nhưng vướng đúng chỗ bài mới giải quyết. Phiếu in có khung riêng ngay sau bài cũ, 2 dòng «Em dự đoán»; Lời giải có **Gợi ý dẫn dắt** cho GV; Beamer và Web có 1 slide, bấm hiện gợi ý.
+- Mục `%%% CHUYEN_GIAO`: 1 tình huống ngắn — học sinh làm được bước đầu bằng kiến thức cũ nhưng vướng đúng chỗ bài mới giải quyết. Phiếu in có khung **«Bài toán mở đầu»** ngay sau bài cũ, lời dẫn tự nhiên «Xét bài toán thực tế sau, em hãy thử giải quyết.» và 2 dòng «Cách giải quyết của em»; Lời giải có **Gợi ý dẫn dắt** cho GV; Beamer và Web có 1 slide, bấm hiện gợi ý.
 
 ### 📄 Phiếu học bài luôn đúng 2 trang A4
 - PDF học sinh **luôn ra đúng 2 trang A4** (in 1 tờ 2 mặt): app tự chỉnh mật độ, số dòng kẻ, chỗ ngắt trang.

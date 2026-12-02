@@ -419,7 +419,9 @@ def prompt_ai(cfg):
         phan_bc += (
             f"### 1b) `%%% CHUYEN_GIAO` — Câu hỏi chuyển giao sang bài mới (in ngay sau phần bài cũ, chiếu 1 slide)\n"
             f"Mục tiêu: ôn bài cũ xong, học sinh **tự thấy vì sao cần học bài «{ten_bai}»**: kiến thức cũ giúp được đến đâu, chỗ nào phải cần kiến thức mới.\n"
-            "- Đúng **1 câu hỏi / tình huống ngắn (2–4 dòng)**, gần gũi: một bài toán thực tế, hoặc nối tiếp chính các câu bài cũ ở trên.\n"
+            "- Đúng **1 bài toán thực tế ngắn (2–4 dòng)**, gần gũi đời sống học sinh (có thể dùng lại kiến thức các câu bài cũ ở trên). "
+            "Phiếu tự in sẵn lời dẫn «Xét bài toán thực tế sau, em hãy thử giải quyết.» nên **vào thẳng tình huống**, viết tự nhiên như lời thầy cô kể; "
+            "**không** dùng chữ «chuyển giao», «bài mới», «câu hỏi gợi mở».\n"
             "- Học sinh **làm được bước đầu bằng kiến thức cũ** nhưng **bị vướng đúng ở chỗ bài mới giải quyết** (thiếu công thức, làm thủ công quá dài, chưa biết khái niệm). "
             "Kết thúc bằng câu hỏi mở kiểu: «Làm thế nào…?», «Có cách nào nhanh hơn…?», «Em hãy dự đoán…».\n"
             "- **Không** hỏi thẳng định nghĩa/công thức của bài mới; không đòi học sinh trả lời đúng ngay — mục đích là **gợi nhu cầu học**. Số liệu đẹp, không cần hình.\n"
@@ -677,14 +679,14 @@ def _chuyen_giao_tex(cg, giai=False):
     """🔗 Câu hỏi chuyển giao: sau bài cũ, gợi nhu cầu học bài mới (HS ghi dự đoán 2 dòng; bản lời giải có gợi ý dẫn dắt)."""
     de = _chuan_math(cg.get("de") or "")
     o = (r"\par\smallskip\begin{tcolorbox}[colback=mauBC!5,colframe=mauBC!75,boxrule=0.6pt,arc=1.5mm,left=2mm,right=2mm,top=1mm,bottom=1mm,breakable,"
-         r"title={\small\bfseries Câu hỏi chuyển giao — Vì sao cần học bài mới?},fonttitle=\small,coltitle=white,colbacktitle=mauBC!85,toptitle=0.3mm,bottomtitle=0.3mm]"
-         + r"{\setlength{\parindent}{0pt}" + de + r"\par}")
+         r"title={\small\bfseries Bài toán mở đầu},fonttitle=\small,coltitle=white,colbacktitle=mauBC!85,toptitle=0.3mm,bottomtitle=0.3mm]"
+         + r"{\setlength{\parindent}{0pt}\textit{Xét bài toán thực tế sau, em hãy thử giải quyết.}\par\smallskip " + de + r"\par}")
     if giai:
         lg = _chuan_math(cg.get("lg") or "")
         if lg:
             o += r"\par\smallskip\noindent{\small\color{mauBC}\bfseries Gợi ý dẫn dắt.}\ {\small " + lg + "}"
     else:
-        o += r"\par\noindent{\small\itshape Em dự đoán / hướng làm:}\dongKe{2}"
+        o += r"\par\noindent{\small\itshape Cách giải quyết của em:}\dongKe{2}"
     return o + r"\end{tcolorbox}"
 
 
@@ -914,8 +916,8 @@ def _dung_beamer(out_tex, tt, cfg, dl):
         lg_cg = _chuan_math(cg.get("lg") or "")
         hop_cg = (r"\begin{tcolorbox}[colback=mauHT!6,colframe=mauHT!60,boxrule=0.5pt,arc=1.5mm,left=2mm,right=2mm,top=1mm,bottom=1mm]"
                   r"{\small\bfseries\color{mauHT} Gợi ý dẫn dắt.}\ {\small " + lg_cg + r"}\end{tcolorbox}") if lg_cg else ""
-        f.append(r"\begin{frame}[t]{Câu hỏi chuyển giao}{Vì sao cần học bài «" + tho(ten_bai) + r"»?}\hieuung\nenTrangTri" "\n"
-                 r"\satTren\vuaKhung{" + _chuan_math(cg["de"]) + (r"\par\smallskip\onslide<2->{" + hop_cg + "}" if hop_cg else "")
+        f.append(r"\begin{frame}[t]{Bài toán mở đầu}{Em hãy thử giải quyết}\hieuung\nenTrangTri" "\n"
+                 r"\satTren\vuaKhung{\textit{Xét bài toán thực tế sau, em hãy thử giải quyết.}\par\smallskip " + _chuan_math(cg["de"]) + (r"\par\smallskip\onslide<2->{" + hop_cg + "}" if hop_cg else "")
                  + r"}\end{frame}" "\n")
 
     # Phần II: Kiến thức trọng tâm = 1 slide
@@ -1098,7 +1100,7 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
     cg = cg if (cg and (cg.get("de") or "").strip()) else None
     if bc or cg:
         muc_lt.append((idx_slide, "1", (f"Khởi động — Ôn tập bài cũ ({len(bc)} câu trắc nghiệm)" if bc else "Khởi động")
-                       + (" & câu hỏi chuyển giao" if cg else "")))
+                       + (" & bài toán mở đầu" if cg else "")))
         idx_slide += len(bc) + (1 if cg else 0)
     if kt_raw:
         muc_lt.append((idx_slide, "2", "Kiến thức trọng tâm bài mới"))
@@ -1147,8 +1149,8 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
     if cg:
         lg_h = _html_doan(cg.get("lg") or "", hinh_map, "cg_lg")
         slides.append({
-            "kieu": "chuyengiao", "tieu": "Câu hỏi chuyển giao", "phu": f"Vì sao cần học bài «{ten_bai}»?", "co_giai": bool(lg_h),
-            "html": (f'<div class="cau-de"><span class="tag tag-cg">CHUYỂN GIAO</span> {_html_doan(cg.get("de") or "", hinh_map, "cg_de")}</div>'
+            "kieu": "chuyengiao", "tieu": "Bài toán mở đầu", "phu": "Xét bài toán thực tế sau, em hãy thử giải quyết", "co_giai": bool(lg_h),
+            "html": (f'<div class="cau-de"><span class="tag tag-cg">BÀI TOÁN MỞ ĐẦU</span> {_html_doan(cg.get("de") or "", hinh_map, "cg_de")}</div>'
                      + (f'<div class="giai-box"><div class="giai-tieu">💡 Gợi ý dẫn dắt sang bài mới</div><div class="giai-nd">{lg_h}</div></div>' if lg_h else "")),
         })
 
