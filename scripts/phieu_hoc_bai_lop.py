@@ -312,16 +312,37 @@ def _kt_ngan(bai):
     return re.sub(r"(?<!\\)%[^\n]*", "", g).strip()[:1400]
 
 
-def _yc_bai_cu_chuyen_giao(ten_bai):
-    """Yêu cầu chung cho câu bài cũ: ôn đúng kiến thức NỀN mà bài mới dùng lại → khởi động có chủ đích, dẫn sang bài mới."""
-    return (
-        "- Mức độ: **Nhận biết – Thông hiểu** (mức `N`/`H`), hỏi công thức, định nghĩa, tính chất hoặc tính 1–2 bước (KHÔNG hỏi nội dung của bài mới).\n"
-        f"- **Mỗi câu ôn đúng 1 kiến thức / kĩ năng NỀN sẽ được DÙNG LẠI trực tiếp trong bài «{ten_bai}»** "
-        "(công thức, phép biến đổi, tính chất mà các dạng của bài mới cần). Không hỏi kiến thức cũ không liên quan tới bài mới.\n"
-        "- Xếp câu **từ nền tảng → gần bài mới nhất**; câu cuối nối thẳng sang Câu hỏi chuyển giao.\n"
-        "- Phương án nhiễu là **lỗi sai hay gặp** của chính kiến thức đó (để lộ lỗ hổng cần lấp trước khi học bài mới).\n"
-        "- Lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số, **cuối lời giải ghi** ` → Dùng ở bài mới: <bước / dạng nào>` (ngắn).\n"
-    )
+MUC_DICH_BC = {
+    "nen": "Kiến thức nền cho bài mới",
+    "cung_co": "Củng cố kiến thức quan trọng đã học",
+    "ca_hai": "Cả hai: củng cố + nền cho bài mới",
+}
+
+
+def _yc_bai_cu_chuyen_giao(ten_bai, muc="nen"):
+    """Yêu cầu câu bài cũ theo mục đích: nền cho bài mới / củng cố kiến thức quan trọng / cả hai."""
+    chung = "- Mức độ: **Nhận biết – Thông hiểu** (mức `N`/`H`), hỏi công thức, định nghĩa, tính chất hoặc tính 1–2 bước (KHÔNG hỏi nội dung của bài mới).\n"
+    nhieu = "- Phương án nhiễu là **lỗi sai hay gặp** của chính kiến thức đó (để lộ lỗ hổng cần lấp).\n"
+    if muc == "cung_co":
+        return (chung
+                + "- **Mục đích: CỦNG CỐ** — mỗi câu ôn 1 kiến thức / kĩ năng **QUAN TRỌNG NHẤT** của các bài cũ (trọng tâm, học sinh hay sai, hay gặp trong kiểm tra), "
+                f"**không bắt buộc liên quan bài «{ten_bai}»**. Mỗi câu 1 kiến thức khác nhau, không trùng lặp.\n"
+                + nhieu
+                + "- Lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số, **cuối lời giải ghi** ` → Ghi nhớ: <điều cần nhớ / lỗi cần tránh>` (ngắn).\n")
+    if muc == "ca_hai":
+        return (chung
+                + "- **Mục đích: CẢ HAI** — khoảng **một nửa số câu (làm tròn lên) ôn kiến thức NỀN sẽ được DÙNG LẠI trực tiếp trong bài "
+                f"«{ten_bai}»**, số câu còn lại **CỦNG CỐ kiến thức quan trọng nhất** của các bài cũ (trọng tâm, hay sai), không cần liên quan bài mới.\n"
+                + "- Xếp **câu củng cố trước, câu kiến thức nền sau**; câu cuối là câu nền, nối thẳng sang Câu hỏi chuyển giao.\n"
+                + nhieu
+                + "- Lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số; cuối lời giải câu nền ghi ` → Dùng ở bài mới: <bước / dạng nào>`, "
+                "câu củng cố ghi ` → Ghi nhớ: <điều cần nhớ / lỗi cần tránh>`.\n")
+    return (chung
+            + f"- **Mỗi câu ôn đúng 1 kiến thức / kĩ năng NỀN sẽ được DÙNG LẠI trực tiếp trong bài «{ten_bai}»** "
+            "(công thức, phép biến đổi, tính chất mà các dạng của bài mới cần). Không hỏi kiến thức cũ không liên quan tới bài mới.\n"
+            "- Xếp câu **từ nền tảng → gần bài mới nhất**; câu cuối nối thẳng sang Câu hỏi chuyển giao.\n"
+            + nhieu
+            + "- Lời giải **1–2 dòng ngắn gọn**, nêu rõ đáp số, **cuối lời giải ghi** ` → Dùng ở bài mới: <bước / dạng nào>` (ngắn).\n")
 
 
 def prompt_ai(cfg):
@@ -352,6 +373,9 @@ def prompt_ai(cfg):
     ghi_chu = (cfg.get("ghi_chu") or "").strip()
     co_pt = bool(cfg.get("phieu_thoat", True))
     co_cg = bool(cfg.get("chuyen_giao", True))
+    muc_bc = cfg.get("muc_dich_bc") if cfg.get("muc_dich_bc") in MUC_DICH_BC else "nen"
+    duoi_lg = {"nen": "→ Dùng ở bài mới: <...>", "cung_co": "→ Ghi nhớ: <...>",
+               "ca_hai": "→ Dùng ở bài mới: <...> hoặc → Ghi nhớ: <...>"}[muc_bc]
 
     dm_bai_moi = "\n".join(f"- `{d}`: {(id_map.get(d, {}).get('type_name') or d).strip()}" for d in inf["dang"])
     kt_bai_moi = _kt_ngan(bai_moi)
@@ -366,25 +390,28 @@ def prompt_ai(cfg):
             if k_b:
                 kt_bc.append(f"#### `{b}` — Bài {v['so_bai']}. {v['ten_bai']}\n{k_b}")
         phan_bc = (
-            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án (CHỈ ra đúng các bài cũ dưới đây)\n"
+            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án (CHỈ ra đúng các bài cũ dưới đây · mục đích: {MUC_DICH_BC[muc_bc].lower()})\n"
             "| Bài cũ cần kiểm tra | Số câu | Mã dạng hợp lệ của bài cũ |\n"
             "|---|---|---|\n"
             + "\n".join(dong_bc) + "\n\n"
-            + _yc_bai_cu_chuyen_giao(ten_bai) +
+            + _yc_bai_cu_chuyen_giao(ten_bai, muc_bc) +
             "- Định dạng mỗi câu:\n"
             "  `\\begin{ex}%[ma_dang]`\n  <đề bài>\n  `\\choice{PA1}{PA2}{PA3}{PA4}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\n"
-            "  `\\loigiai{<1–2 dòng ngắn gọn, không viết 'Chọn A'> → Dùng ở bài mới: <...>}`\n  `\\end{ex}`\n\n"
+            f"  `\\loigiai{{<1–2 dòng ngắn gọn, không viết 'Chọn A'> {duoi_lg}}}`\n  `\\end{{ex}}`\n\n"
             + (("**Kiến thức các bài cũ (để ra câu bám sát):**\n" + "\n".join(kt_bc) + "\n\n") if kt_bc else "")
         )
     elif tu_chon_bc:
         phan_bc = (
-            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án ôn **kiến thức NỀN** cần cho bài «{ten_bai}»\n"
-            "- Giáo viên chưa chỉ định bài cũ: **bạn tự xác định** các kiến thức, kĩ năng đã học (ở bài trước hoặc lớp dưới) mà các dạng của bài mới sẽ dùng tới, "
-            "rồi ra mỗi câu cho 1 kiến thức nền quan trọng nhất. Mã dạng để trống `%[]` nếu không chắc.\n"
-            + _yc_bai_cu_chuyen_giao(ten_bai) +
+            f"### 1) `%%% BAI_CU` — ĐÚNG {tong_bc} câu Trắc nghiệm 4 phương án (mục đích: {MUC_DICH_BC[muc_bc].lower()})\n"
+            + ("- Giáo viên chưa chỉ định bài cũ: **bạn tự chọn** kiến thức quan trọng nhất của **các bài liền trước** bài mới trong cùng chương (hoặc chương trước). "
+               if muc_bc == "cung_co" else
+               "- Giáo viên chưa chỉ định bài cũ: **bạn tự xác định** các kiến thức, kĩ năng đã học (ở bài trước hoặc lớp dưới) mà các dạng của bài mới sẽ dùng tới"
+               + (", cùng kiến thức quan trọng của các bài liền trước. " if muc_bc == "ca_hai" else ". "))
+            + "Mã dạng để trống `%[]` nếu không chắc.\n"
+            + _yc_bai_cu_chuyen_giao(ten_bai, muc_bc) +
             "- Định dạng mỗi câu:\n"
             "  `\\begin{ex}%[ma_dang]`\n  <đề bài>\n  `\\choice{PA1}{PA2}{PA3}{PA4}` (đặt `\\True` trước đúng 1 phương án đúng; không ghi A./B./C./D.)\n"
-            "  `\\loigiai{<1–2 dòng ngắn gọn> → Dùng ở bài mới: <...>}`\n  `\\end{ex}`\n\n"
+            f"  `\\loigiai{{<1–2 dòng ngắn gọn> {duoi_lg}}}`\n  `\\end{{ex}}`\n\n"
         )
     else:
         phan_bc = "### 1) Phần trắc nghiệm bài cũ: giáo viên đã chọn lấy sẵn từ ngân hàng → **KHÔNG cần viết mục `%%% BAI_CU`**.\n\n"

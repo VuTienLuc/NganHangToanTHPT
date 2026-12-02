@@ -987,7 +987,8 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 
 ### 🔗 Bài cũ có chủ đích + câu hỏi chuyển giao (mặc định bật)
 - Ô **🔗 Câu hỏi chuyển giao sang bài mới** (tích sẵn). Prompt AI yêu cầu mỗi câu bài cũ ôn đúng **kiến thức nền mà bài mới dùng lại**, xếp từ nền tảng đến gần bài mới, nhiễu là lỗi sai hay gặp; lời giải ghi «→ Dùng ở bài mới: …».
-- Chưa chọn bài cũ (nguồn AI): AI **tự chọn 3 câu kiến thức nền** cần cho bài mới.
+- Ô **Mục đích** câu bài cũ (cạnh Nguồn): **🧱 Kiến thức nền cho bài mới** (mặc định) · **🔁 Củng cố kiến thức quan trọng đã học** (không cần liên quan bài mới, lời giải ghi «→ Ghi nhớ: …») · **⚖ Cả hai** (nửa củng cố trước, nửa kiến thức nền sau). Câu hỏi chuyển giao có ở cả 3 lựa chọn.
+- Chưa chọn bài cũ (nguồn AI): AI **tự chọn 3 câu** theo mục đích đã chọn (nền: kiến thức bài mới cần; củng cố: kiến thức quan trọng của các bài liền trước).
 - Mục `%%% CHUYEN_GIAO`: 1 tình huống ngắn — học sinh làm được bước đầu bằng kiến thức cũ nhưng vướng đúng chỗ bài mới giải quyết. Phiếu in có khung riêng ngay sau bài cũ, 2 dòng «Em dự đoán»; Lời giải có **Gợi ý dẫn dắt** cho GV; Beamer và Web có 1 slide, bấm hiện gợi ý.
 
 ### 📄 Phiếu học bài luôn đúng 2 trang A4

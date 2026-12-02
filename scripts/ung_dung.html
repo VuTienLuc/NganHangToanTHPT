@@ -1332,6 +1332,11 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
             <option value="kho">🏦 Rút sẵn từ ngân hàng câu hỏi</option>
           </select></label>
           <button id="phbl-lay-kho" title="Rút câu TN đúng các bài cũ đã chọn từ ngân hàng">🔄 Rút từ kho</button>
+          <label title="Mục đích câu bài cũ khi AI soạn. Câu hỏi chuyển giao sang bài mới vẫn có ở cả 3 lựa chọn.">Mục đích <select id="phbl-muc-bc">
+            <option value="nen" selected>🧱 Kiến thức nền cho bài mới</option>
+            <option value="cung_co">🔁 Củng cố kiến thức quan trọng đã học</option>
+            <option value="ca_hai">⚖ Cả hai (củng cố + nền)</option>
+          </select></label>
         </div>
         <div id="phbl-bc-bang" hidden>
           <div class="hang" style="margin:0">
@@ -3095,7 +3100,7 @@ const PHBL={lop:10,bai:[],baiTheoLop:{},bcLop:10,chon:null,baiCu:[],dl:null,mau:
 function phblLuu(){
   try{localStorage.setItem("nh_phbl_v1",JSON.stringify({
     lop:PHBL.lop,bai:PHBL.chon?.bai||"",baiCu:PHBL.baiCu,ten:$("#phbl-ten").value,
-    nguonBc:$("#phbl-nguon-bc").value,soDang:+$("#phbl-so-dang").value,
+    nguonBc:$("#phbl-nguon-bc").value,mucBc:$("#phbl-muc-bc").value,soDang:+$("#phbl-so-dang").value,
     dt:$("#phbl-dt").value,mauPdf:$("#phbl-mau-pdf").value,anh:$("#phbl-anh").checked,
     pause:$("#phbl-pause").checked,ghi:$("#phbl-ghi").value,dan:$("#phbl-dan").value
   }))}catch(_){}
@@ -3193,7 +3198,7 @@ function phblCfg(){
     bai_moi:b.bai||"", lop:PHBL.lop, ten_chuong:b.ten_chuong||"",
     ten_bai:$("#phbl-ten").value.trim()||(b.ten_bai||""),
     bai_cu:PHBL.baiCu.map(x=>({bai:x.bai,so:+x.so||1})), so_bai_cu:tongBc,
-    nguon_bai_cu:$("#phbl-nguon-bc").value,
+    nguon_bai_cu:$("#phbl-nguon-bc").value,muc_dich_bc:$("#phbl-muc-bc").value,
     so_dang:+$("#phbl-so-dang").value||2,
     dang_chon:[...document.querySelectorAll("#phbl-dang input:checked")].map(x=>x.value),
     doi_tuong:$("#phbl-dt").value,
@@ -3404,6 +3409,7 @@ async function phblApDung(d){
   if(c.lop&&c.lop!==PHBL.lop) await phblMoLop(c.lop);
   if(c.ten_bai!=null)$("#phbl-ten").value=c.ten_bai;
   if(c.nguon_bai_cu)$("#phbl-nguon-bc").value=c.nguon_bai_cu;
+  if(c.muc_dich_bc)$("#phbl-muc-bc").value=c.muc_dich_bc;
   if(c.so_dang!=null)$("#phbl-so-dang").value=c.so_dang;
   if(c.doi_tuong)$("#phbl-dt").value=c.doi_tuong;
   if(c.mau_trinh_bay)$("#phbl-mau-pdf").value=c.mau_trinh_bay;
@@ -3461,7 +3467,7 @@ $("#phbl-ds").onclick=e=>{const b=e.target.closest(".b");if(!b)return;if(PHBL.tv
 $("#phbl-tim").oninput=phblVeDs;
 $("#phbl-cg").onchange=()=>{if(PHBL.dl)phblVeKq()};
 $("#phbl-dong").onclick=()=>$("#hop-phbl").style.display="none";
-["#phbl-ten","#phbl-nguon-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
+["#phbl-ten","#phbl-nguon-bc","#phbl-muc-bc","#phbl-so-dang","#phbl-dt","#phbl-mau-pdf","#phbl-anh","#phbl-pause","#phbl-ghi","#phbl-dan"].forEach(s=>{
   $(s).addEventListener("input",phblLuu); $(s).addEventListener("change",phblLuu);
 });
 $("#nut-phbl").onclick=async()=>{
@@ -3477,6 +3483,7 @@ $("#nut-phbl").onclick=async()=>{
   if(luu){
     if(luu.ten!=null)$("#phbl-ten").value=luu.ten;
     if(luu.nguonBc)$("#phbl-nguon-bc").value=luu.nguonBc;
+    if(luu.mucBc)$("#phbl-muc-bc").value=luu.mucBc;
     if(luu.soDang)$("#phbl-so-dang").value=luu.soDang;
     if(luu.dt)$("#phbl-dt").value=luu.dt;
     if(luu.mauPdf)$("#phbl-mau-pdf").value=luu.mauPdf;
