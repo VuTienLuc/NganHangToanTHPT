@@ -337,6 +337,7 @@ def prompt_ai(cfg):
     dt_ten, dt_mo = DOI_TUONG.get(dt_key, DOI_TUONG["tbk"])
     co_anh = bool(cfg.get("co_anh_sgk", True))
     ghi_chu = (cfg.get("ghi_chu") or "").strip()
+    co_pt = bool(cfg.get("phieu_thoat", True))
 
     dm_bai_moi = "\n".join(f"- `{d}`: {(id_map.get(d, {}).get('type_name') or d).strip()}" for d in inf["dang"])
     kt_bai_moi = _kt_ngan(bai_moi)
@@ -400,6 +401,13 @@ def prompt_ai(cfg):
         f"  `\\begin{{bt}}%[ma_dang]`\n  <đề ví dụ>\n  `\\loigiai{{<lời giải ngắn gọn, rõ từng ý>}}`\n  `\\end{{bt}}`\n"
         f"- `%%% TUONG_TU` (1 bài tập tương tự cùng dạng & mức Trung bình – Khá cho học sinh thực hành theo, lời giải ngắn 3–5 dòng):\n"
         f"  `\\begin{{bt}}%[ma_dang]`\n  <đề bài tương tự>\n  `\\loigiai{{<lời giải ngắn gọn, nêu rõ đáp số>}}`\n  `\\end{{bt}}`\n\n"
+        + ((f"### 4) `%%% PHIEU_THOAT` — Phiếu thoát cuối giờ (3 phút, in ở cuối trang 2, học sinh cắt rời nộp lại)\n"
+            f"Mục tiêu: giáo viên **chấm nhanh trong 1–2 phút cả lớp** để biết em nào đã nắm bài «{ten_bai}», em nào cần giúp. Vì vậy:\n"
+            "- **Đúng 3 câu**, CHỈ hỏi nội dung **bài mới hôm nay** (kiến thức trọng tâm + các dạng vừa học), mức **Nhận biết – Thông hiểu** (`N`/`H`), mỗi câu ứng với **1 mục tiêu cốt lõi** khác nhau.\n"
+            "- **Câu 1, Câu 2: Trắc nghiệm 4 phương án** (`\\begin{ex}` + `\\choice`, đúng 1 `\\True`) — học sinh chỉ cần **khoanh chữ cái**; phương án nhiễu là **lỗi sai hay gặp** của chính dạng vừa học; đề ≤ 2 dòng, phương án ngắn (in được 4 phương án trên 1 dòng).\n"
+            "- **Câu 3: Trả lời ngắn** (`\\begin{bt}` + `\\shortans{<đáp số>}`) — một phép tính 1–2 bước của dạng chính, **đáp số là số đẹp tối đa 4 kí tự** (vd `-2`, `0,5`, `12`) để ghi vào 4 ô.\n"
+            "- Không cần hình vẽ; số liệu nhẩm được; lời giải **1 dòng** nêu đáp án và lí do (để giáo viên chữa nhanh).\n"
+            "- Đáp án Câu 1 và Câu 2 **khác chữ cái nhau**.\n\n") if co_pt else "")
         + (f"## Kiến thức bài «{ten_bai}» hiện có trong kho (tham khảo)\n```latex\n{kt_bai_moi}\n```\n\n" if kt_bai_moi else "")
         + f"## Mã dạng hợp lệ của bài «{ten_bai}»\n{dm_bai_moi}\n\n"
         + "# ĐỊNH DẠNG KẾT QUẢ TRẢ VỀ\n"
@@ -415,7 +423,9 @@ def prompt_ai(cfg):
         "\\begin{bt}%[...]\n...\n\\loigiai{...}\n\\end{bt}\n"
         "%%% TUONG_TU\n"
         "\\begin{bt}%[...]\n...\n\\loigiai{...}\n\\end{bt}\n"
-        "```"
+        + ("\n%%% PHIEU_THOAT\n\\begin{ex}%[...]\n...\n\\choice{...}{...}{...}{...}\n\\loigiai{...}\n\\end{ex}\n"
+           "\\begin{ex}%[...]\n...\n\\end{ex}\n\\begin{bt}%[...]\n...\n\\shortans{...}\n\\loigiai{...}\n\\end{bt}\n" if co_pt else "")
+        + "```"
     )
     return re.sub(r"\n{3,}", "\n\n", p)
 
@@ -460,6 +470,15 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     t = re.sub(r"\r\n?", "\n", t)
 
     canh_bao = []
+    phieu_thoat = []
+    m_pt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:PHIEU_THOAT|PHIẾU THOÁT)\b.*$", t)
+    if m_pt:                                   # phiếu thoát: tách riêng (đứng cuối), không lẫn vào dạng cuối
+        sau = t[m_pt.end():]
+        m_ke = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|BAI_CU|DANG|DẠNG|BÀI CŨ|KIẾN THỨC)\b", sau)
+        doan_pt = sau[:m_ke.start()] if m_ke else sau
+        t = t[:m_pt.start()] + (sau[m_ke.start():] if m_ke else "")
+        for mk in re.finditer(r"\\begin\{(ex|bt)\}[\s\S]*?\\end\{\1\}", doan_pt):
+            phieu_thoat.append(_tach_mot_cau(mk.group(0), "TN"))
     pos_kt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|KIẾN THỨC(?:\s+TRỌNG TÂM)?)\b.*$", t)
     pos_bc = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:BAI_CU|BÀI CŨ)\b.*$", t)
     dang_matches = list(re.finditer(r"(?mi)^[ \t]*%{2,3}\s*(?:DANG|DẠNG)\s*\d*\s*:?\s*(.*)$", t))
@@ -517,7 +536,54 @@ def phan_tich_ket_qua(van_ban, cfg=None):
 
     if not kien_thuc and not cac_dang and not bai_cu:
         raise ValueError("Chưa nhận diện được cấu trúc %%% KIEN_THUC / %%% DANG trong văn bản dán vào.")
-    return {"bai_cu": bai_cu, "kien_thuc": kien_thuc, "cac_dang": cac_dang, "canh_bao": canh_bao}
+    if (cfg or {}).get("phieu_thoat", True) and not phieu_thoat:
+        canh_bao.append("Chưa thấy mục %%% PHIEU_THOAT — khi tạo phiếu, máy tự rút 3 câu trắc nghiệm của bài mới trong ngân hàng làm phiếu thoát.")
+    for c in phieu_thoat:
+        if c.get("loi"):
+            canh_bao.append("Phiếu thoát: " + "; ".join(c["loi"]))
+    return {"bai_cu": bai_cu, "kien_thuc": kien_thuc, "cac_dang": cac_dang, "phieu_thoat": phieu_thoat[:3], "canh_bao": canh_bao}
+
+
+# ------------------------------------------------------------------ 🚪 PHIẾU THOÁT (cuối phiếu, cắt rời — chấm nhanh)
+def _o_tln_tex(n=4, da=None):
+    o = "".join(r"\fbox{\makebox[4.2mm][c]{\rule{0pt}{3.6mm}" + (da[i] if da and i < len(da) else "") + "}}" for i in range(n))
+    return r"\setlength{\fboxsep}{0.6pt}" + o
+
+
+def _phieu_thoat_tex(ds, giai=False):
+    """Phiếu thoát: 3 câu (TN khoanh chữ · trả lời ngắn 4 ô) + dải TRẢ LỜI một dòng để giáo viên dò đáp án cả lớp thật nhanh
+    + tự đánh giá 3 mức (tích ô) + 1 dòng băn khoăn. Bản học sinh: đường cắt ✂ và ô Họ tên/Lớp; bản lời giải: đáp án + 1 dòng giải."""
+    if not ds:
+        return ""
+    cau, dai = [], []
+    for i, c in enumerate(ds, 1):
+        de = _chuan_math(c.get("de") or "")
+        da = (c.get("dap_an") or "").replace("{,}", ",")
+        if c.get("loai") == "TN" or len(c.get("pa") or []) == 4:
+            pa = [_chuan_math(x) for x in (c.get("pa") or ["", "", "", ""])]
+            s = r"\noindent{\color{mauBC}\bfseries Câu " + str(i) + r".}\ " + de + "\n" + _pa_tn_hep(pa, "mauBC", da if giai else None)
+            dai.append(r"\textbf{" + str(i) + r".}\," + r"\,".join(
+                (r"\textcircled{\scriptsize\bfseries " + x + "}") if not (giai and x == da) else (r"\colorbox{mauBC!25}{\textcircled{\scriptsize\bfseries " + x + "}}") for x in "ABCD"))
+        else:
+            s = r"\noindent{\color{mauBC}\bfseries Câu " + str(i) + r".}\ " + de
+            dai.append(r"\textbf{" + str(i) + r".}\," + _o_tln_tex(4, da if giai else None))
+        if giai and (c.get("lg") or "").strip():
+            s += r"\par\noindent{\small\color{mauBC}\bfseries Đáp án " + thoat_an_toan(da or "?") + r".}\ {\small " + _chuan_math(c["lg"]) + "}"
+        cau.append(s)
+    tu_dg = (r"\noindent\textbf{Em tự đánh giá:}\ \ $\square$\,\faSmileO\ Hiểu, tự làm được\quad $\square$\,\faMehO\ Làm được, chưa chắc"
+             r"\quad $\square$\,\faFrownO\ Chưa hiểu, cần giảng lại\par\smallskip"
+             r"\noindent Điều em còn băn khoăn: \dotfill\par")
+    ten = r"\hfill\textmd{Họ tên: \makebox[3.8cm]{\dotfill}\ Lớp: \makebox[1.1cm]{\dotfill}}" if not giai else r"\hfill\textmd{— đáp án}"
+    hop = (r"\begin{tcolorbox}[enhanced,colback=white,colframe=mauBC!75,boxrule=0.7pt,arc=2mm,left=2mm,right=2mm,top=1mm,bottom=1.2mm,"
+           r"colbacktitle=mauBC!12,coltitle=black,fonttitle=\small,toptitle=0.6mm,bottomtitle=0.6mm,"
+           r"title={\bfseries\faSignOut\ PHIẾU THOÁT \textmd{\footnotesize(3 phút cuối giờ)}" + ten + "}]\n"
+           + r"\setlength{\parindent}{0pt}" + "\n\\par\\smallskip\n".join(cau)
+           + r"\par\smallskip{\color{mauBC!60}\hrule}\smallskip\noindent\textbf{Trả lời:}\ \ " + r"\qquad ".join(dai) + r"\par"
+           + ("" if giai else r"\smallskip" + tu_dg) + r"\end{tcolorbox}")
+    if giai:
+        return r"\phanPhieu{PHIẾU THOÁT — ĐÁP ÁN}" + "\n" + hop
+    return (r"\par\needspace{11\baselineskip}\medskip\noindent{\scriptsize\color{black!50}\faScissors\ \dotfill\ cắt theo đường này, nộp lại cho thầy cô trước khi ra về\ \dotfill}\par\nopagebreak"
+            + "\n" + hop)
 
 
 # ------------------------------------------------------------------ DỰNG LATEX PHIẾU 2 TRANG A4 & LỜI GIẢI
@@ -645,10 +711,16 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
 
     if not loi_giai and them_dong > 0 and not cac_dang:
         phan_list.append(r"\dongKe{" + str(them_dong) + "}")
+    pt_tex = _phieu_thoat_tex(dl["phieu_thoat"], giai=loi_giai) if (cfg.get("phieu_thoat", True) and dl.get("phieu_thoat")) else ""
+    if pt_tex and loi_giai:
+        phan_list.append(pt_tex); pt_tex = ""
 
     ky = (r"\par\smallskip\noindent\hfill{\small\itshape GV: " + thoat(gv) + r"}\par" if gv else "")
-    phan_list.append((r"\par\smallskip" if (not loi_giai and mat_do["dong"] == 0) else r"\par\vfill")
-                     + r"\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\label{trangCuoiPhieu}")
+    if pt_tex:        # phiếu thoát nằm sát CHÂN trang cuối → học sinh cắt rời theo đường ✂ mà không mất nội dung phiếu
+        phan_list.append(r"\par\smallskip\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\par\vfill" + pt_tex + r"\label{trangCuoiPhieu}")
+    else:
+        phan_list.append((r"\par\smallskip" if (not loi_giai and mat_do["dong"] == 0) else r"\par\vfill")
+                         + r"\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\label{trangCuoiPhieu}")
     nd = mau_phieu.gan_bieu_tuong("\n".join(phan_list))
     che_do = r"\hienthiloigiai" if loi_giai else r"\anloigiai"
     return mau.replace("<<CHE_DO_LOI_GIAI>>", che_do).replace("<<NOI_DUNG>>", nd)
@@ -764,6 +836,25 @@ def _dung_beamer(out_tex, tt, cfg, dl):
             noi_tt = r"\nhanTuLam\ " + de_tt + r"\par\smallskip" + (r"\onslide<2->{" + lg_box2 + "}" if pause else lg_box2)
             f.append(r"\begin{frame}[t]{Dạng " + str(j) + r" \textendash{} Thực hành tương tự}{" + tho(ten_d) + r"}\hieuung\nenTrangTri" "\n"
                      r"\satTren\vuaKhung{" + noi_tt + r"}\end{frame}" "\n")
+
+    # 🚪 Phiếu thoát: 1 slide (học sinh làm trên phiếu giấy, giáo viên bấm hiện đáp án để chữa nhanh)
+    pt = dl.get("phieu_thoat") if cfg.get("phieu_thoat", True) else None
+    if pt:
+        f.append(dat(0))
+        dong = []
+        for i, c in enumerate(pt, 1):
+            da = (c.get("dap_an") or "").replace("{,}", ",")
+            if len(c.get("pa") or []) == 4:
+                pa = [_chuan_math(x) for x in c["pa"]]
+                dong.append(r"\item[\textbf{" + str(i) + r".}] " + _chuan_math(c.get("de") or "") + r"\\ {\small "
+                            + r"\quad ".join(r"\textbf{" + "ABCD"[j] + ".} " + pa[j] for j in range(4)) + "}"
+                            + r"\onslide<2->{\ \ {\color{red!75!black}\bfseries$\Rightarrow$ " + tho(da) + "}}")
+            else:
+                dong.append(r"\item[\textbf{" + str(i) + r".}] " + _chuan_math(c.get("de") or "")
+                            + r"\onslide<2->{\ \ {\color{red!75!black}\bfseries$\Rightarrow$ " + tho(da) + "}}")
+        f.append(r"\begin{frame}[t]{Phiếu thoát \textendash{} 3 phút cuối giờ}{Làm trên phiếu, cắt rời nộp lại}\hieuung\nenTrangTri" "\n"
+                 r"\satTren\vuaKhung{\begin{itemize}[leftmargin=1.8em,itemsep=6pt]" + "\n".join(dong) + r"\end{itemize}"
+                 r"\par\smallskip{\small\color{mauHT}Tự đánh giá: \faSmileO\ hiểu, tự làm được \quad \faMehO\ chưa chắc \quad \faFrownO\ cần giảng lại}}\end{frame}" "\n")
 
     # Slide kết
     f.append(dat(0))
@@ -980,7 +1071,27 @@ def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
                 ),
             })
 
-    # 6. Slide kết
+    # 6. 🚪 Phiếu thoát (bấm chọn → chấm ngay; nút Hiện đáp án để chữa cả lớp)
+    pt = dl.get("phieu_thoat") if cfg.get("phieu_thoat", True) else None
+    for i, c in enumerate(pt or []):
+        de_h = _html_doan(c.get("de") or "", hinh_map, f"pt_de_{i}")
+        lg_h = _html_doan(c.get("lg") or "", hinh_map, f"pt_lg_{i}")
+        da = (c.get("dap_an") or "").replace("{,}", ",").strip()
+        if len(c.get("pa") or []) == 4:
+            than = (f'<div class="pa-grid">' + "".join(
+                f'<button class="pa-btn" data-da="{_html.escape(da)}" data-ch="{"ABCD"[j]}" onclick="chonPA(this)">'
+                f'<span class="pa-nhan">{"ABCD"[j]}</span><span>{_html_doan(x, hinh_map, f"pt_pa_{i}_{j}")}</span></button>'
+                for j, x in enumerate(c["pa"])) + "</div>")
+        else:
+            than = '<p style="color:var(--sub)">Ghi đáp số vào 4 ô trên phiếu.</p>'
+        slides.append({
+            "kieu": "phieuthoat", "tieu": f"🚪 Phiếu thoát – Câu {i + 1}/{len(pt)}", "phu": "3 phút cuối giờ · làm trên phiếu giấy", "co_giai": True,
+            "html": (f'<div class="cau-de"><span class="tag tag-pt">PHIẾU THOÁT · CÂU {i + 1}</span> {de_h}</div>' + than
+                     + f'<div class="giai-box" data-da="{_html.escape(da)}"><div class="giai-tieu">✓ Đáp án: <b>{_html.escape(da)}</b></div>'
+                     + (f'<div class="giai-nd">{lg_h}</div>' if lg_h else "") + "</div>"),
+        })
+
+    # 7. Slide kết
     slides.append({
         "kieu": "ket",
         "tieu": "Tổng kết tiết học",
@@ -1052,7 +1163,7 @@ body.dark .top{{background:linear-gradient(90deg,#1e293b,#0f172a);border-bottom:
 .lt-item:hover{{border-color:var(--acc);transform:translateX(4px)}}
 .lt-so{{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}}
 .tag{{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.7em;font-weight:800;color:#fff;vertical-align:middle;margin-right:8px}}
-.tag-bc{{background:#4f46e5}}.tag-vd{{background:#0284c7}}.tag-tt{{background:#ea580c}}
+.tag-bc{{background:#4f46e5}}.tag-pt{{background:#be185d}}.tag-vd{{background:#0284c7}}.tag-tt{{background:#ea580c}}
 .cau-de{{margin-bottom:16px}}
 .pa-grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}}
 @media(max-width:800px){{.pa-grid{{grid-template-columns:1fr}}}}
@@ -1197,6 +1308,11 @@ def tao(cfg, dl, in_ra=print):
 
     ten_bai = (cfg.get("ten_bai") or dl.get("ten_bai") or "Phiếu học bài").strip()
     tt = {**cau_hinh().get("thong_tin_de", {}), **{k: v for k, v in cfg.items() if v not in (None, "")}}
+    if cfg.get("phieu_thoat", True) and not dl.get("phieu_thoat") and cfg.get("bai_moi"):
+        da_dung = [c.get("ma") for c in (dl.get("bai_cu") or []) if c.get("ma")]
+        dl["phieu_thoat"] = lay_cau_bai_cu([{"bai": cfg["bai_moi"], "so": 3}], 3, da_dung)
+        if dl["phieu_thoat"]:
+            in_ra(f"ℹ Phiếu thoát: rút {len(dl['phieu_thoat'])} câu trắc nghiệm bài mới từ ngân hàng (chưa có phần AI soạn).")
 
     ten_thu_muc = _thu_gon_ten_tep(f"PhieuHocBai - {ten_bai} - {time.strftime('%d-%m-%Y')}", 88)
     dang_keys = [d["ma_dang"] for d in (dl.get("bai_cu") or []) if d.get("ma_dang")]
@@ -1235,7 +1351,8 @@ def tao(cfg, dl, in_ra=print):
     in_ra(f"   • In 1 lần cho HS (2 trang A4): {ten_out} - Phieu hoc bai.pdf")
     in_ra(f"   • Trình chiếu trên Web (mở ngay): {ten_html}")
     in_ra(f"   • Trình chiếu Beamer (16:9): {ten_out} - Beamer trinh chieu.pdf")
-    in_ra(f"   • Bài cũ: {len(dl.get('bai_cu') or [])} câu TN · Các dạng cơ bản: {len(dl.get('cac_dang') or [])} dạng")
+    in_ra(f"   • Bài cũ: {len(dl.get('bai_cu') or [])} câu TN · Các dạng cơ bản: {len(dl.get('cac_dang') or [])} dạng"
+          + (f" · 🚪 Phiếu thoát cuối phiếu: {len(dl['phieu_thoat'])} câu" if cfg.get("phieu_thoat", True) and dl.get("phieu_thoat") else ""))
     return out_goc, {
         "pdf_phieu": f"{ten_out} - Phieu hoc bai.pdf",
         "pdf_beamer": f"{ten_out} - Beamer trinh chieu.pdf",

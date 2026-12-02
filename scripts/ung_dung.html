@@ -1360,6 +1360,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
           <button id="phbl-lay-bai-moi" title="Tự lấy Kiến thức trọng tâm + Phương pháp + Ví dụ + Tương tự bài mới trực tiếp từ ngân hàng kho">🏦 Lấy bài mới từ kho</button>
           <label>Mẫu PDF <select id="phbl-mau-pdf"><option value="hien_dai" selected>Hiện đại (xanh dương)</option><option value="tuoi_sang">Tươi sáng (tím cam)</option><option value="toi_gian">Tối giản (đen trắng)</option></select></label>
           <label class="hop" title="Nhắc AI đọc kỹ ảnh SGK thầy đính kèm khi dán prompt sang ChatGPT / Gemini / Claude"><input type="checkbox" id="phbl-anh" checked> Kèm chỉ dẫn đọc ảnh SGK đính kèm</label>
+          <label class="hop" title="Cuối trang 2: khung cắt rời 3 câu (2 TN khoanh chữ + 1 trả lời ngắn 4 ô), dải TRẢ LỜI một dòng để thầy dò đáp án cả lớp trong 1–2 phút, tự đánh giá 3 mức (tích ô) và 1 dòng băn khoăn. Prompt AI có thêm mục %%% PHIEU_THOAT; không có thì máy rút từ ngân hàng."><input type="checkbox" id="phbl-pt" checked> 🚪 Phiếu thoát cuối phiếu</label>
           <label class="hop" title="Slide Beamer hiện đề trước, bấm Next mới hiện đáp án / lời giải ngắn ngay trên cùng 1 slide"><input type="checkbox" id="phbl-pause" checked> Beamer bấm hiện đáp án</label>
         </div>
         <div class="hang"><label style="flex:1">Ghi chú thêm / mô tả ảnh SGK <input type="text" id="phbl-ghi" style="width:100%" placeholder="vd: Làm tương tự Ví dụ 1, 2 và Bài tập trang 82 SGK KNTT (bám ảnh đính kèm)…"></label></div>
@@ -3191,7 +3192,7 @@ function phblCfg(){
     dang_chon:[...document.querySelectorAll("#phbl-dang input:checked")].map(x=>x.value),
     doi_tuong:$("#phbl-dt").value,
     mau_trinh_bay:$("#phbl-mau-pdf").value,
-    co_anh_sgk:$("#phbl-anh").checked,
+    co_anh_sgk:$("#phbl-anh").checked,phieu_thoat:$("#phbl-pt").checked,
     beamer_pause:$("#phbl-pause").checked,
     ghi_chu:$("#phbl-ghi").value.trim(),
     giao_vien:($("#giao_vien")?.value||"").trim()

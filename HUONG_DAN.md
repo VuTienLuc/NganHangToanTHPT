@@ -977,3 +977,10 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - **📚 Mở thư viện**: xếp **Lớp → Chương → Bài → các bản lưu**, có ô tìm (không dấu), lọc lớp, mục **🕘 Mở gần đây**. Mỗi bản: **✏️ Mở để sửa** (nạp lại đủ để sửa rồi xuất lại),
   **🌐 Trình chiếu** (mở lại trang Web đã xuất), **📂 Thư mục** (PDF / Beamer), **✎** đổi tên, **🗑** bỏ (dời vào `du-lieu/phieu-hoc-bai/_da_xoa/`, lấy lại được).
 - Danh sách bài ở cột trái hiện nhãn **💾 n** cho bài đã có bản lưu. Dữ liệu nằm ở `du-lieu/phieu-hoc-bai/` (đồng bộ iCloud + GitHub); các "mẫu đã lưu" cũ được chép sang tự động.
+
+### 🚪 Phiếu thoát cuối phiếu (Phiếu học bài trên lớp)
+- Ô **🚪 Phiếu thoát cuối phiếu** (tích sẵn). Cuối trang 2 có đường cắt ✂ và khung **PHIẾU THOÁT (3 phút cuối giờ)**: Họ tên/Lớp,
+  **3 câu** (Câu 1–2 trắc nghiệm khoanh chữ · Câu 3 trả lời ngắn 4 ô), dải **Trả lời** một dòng (Ⓐ Ⓑ Ⓒ Ⓓ / 4 ô) để thầy dò đáp án cả lớp trong 1–2 phút,
+  **tự đánh giá** 3 mức (☐ hiểu, tự làm được · ☐ làm được, chưa chắc · ☐ chưa hiểu, cần giảng lại) và 1 dòng *Điều em còn băn khoăn*.
+- Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
+- Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
