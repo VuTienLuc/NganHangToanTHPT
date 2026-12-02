@@ -15,6 +15,7 @@ SCRIPTS = os.path.join(GOC, "scripts")
 CAC_LOAI, CAC_MUC = ["TN", "DS", "TLN", "TL"], ["N", "H", "V", "C"]
 lan_ping = [time.time()]
 cong_viec = {"dang_chay": False, "nhat_ky": "", "xong": True}
+_PHBL_WEB_TAM = ""
 
 def chay(args, timeout=600):
     r = subprocess.run([PY] + args, cwd=GOC, capture_output=True, text=True, timeout=timeout)
@@ -932,6 +933,16 @@ class XuLy(BaseHTTPRequestHandler):
             if u.path == "/trinh-chieu-app":
                 return self.gui(200, open(os.path.join(GOC, "khung", "TrinhChieu", "ung_dung_trinh_chieu.html"), "rb").read(),
                                 "text/html; charset=utf-8")
+            if u.path == "/phbl-slide":
+                rel_p = (q.get("p") or [""])[0]
+                if rel_p:
+                    goc = os.path.realpath(os.path.join(GOC, "de-da-ra"))
+                    fp = os.path.realpath(os.path.join(GOC, rel_p))
+                    if fp.startswith(goc + os.sep) and os.path.isfile(fp):
+                        return self.gui(200, open(fp, "rb").read(), "text/html; charset=utf-8")
+                if globals().get("_PHBL_WEB_TAM"):
+                    return self.gui(200, _PHBL_WEB_TAM.encode("utf-8"), "text/html; charset=utf-8")
+                return self.gui(404, {"loi": "Chưa có slide trình chiếu nào."})
             if u.path == "/api/ping":
                 return self.gui(200, {"ok": True, "ban": MA_KHOI, "cu": ma_ma_nguon() != MA_KHOI})
             if u.path == "/tai":            # tải file đề đã xuất (chỉ trong de-da-ra)
@@ -1572,8 +1583,10 @@ class XuLy(BaseHTTPRequestHandler):
                 except Exception as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
                 return self.gui(404, {"loi": "không có"})
-            if u.path.startswith("/api/phbl/"):      # 📗 phiếu học bài trên lớp (2 trang A4 + Beamer)
+            if u.path.startswith("/api/phbl/"):      # 📗 phiếu học bài trên lớp (2 trang A4 + Beamer + Web)
                 import phieu_hoc_bai_lop as PHBL, phieu_nghien_cuu as PNC
+                from urllib.parse import quote
+                global _PHBL_WEB_TAM
                 viec = u.path.rsplit("/", 1)[1]
                 try:
                     if viec == "bai":
@@ -1581,6 +1594,9 @@ class XuLy(BaseHTTPRequestHandler):
                     if viec == "kho-bai-cu":
                         cau = PHBL.lay_cau_bai_cu(d.get("bai_cu") or [], int(d.get("so") or 4), d.get("tranh") or [])
                         return self.gui(200, {"ok": True, "cau": cau})
+                    if viec == "kho-bai-moi":
+                        bm = PHBL.lay_bai_moi_tu_kho(d.get("cfg") or {})
+                        return self.gui(200, {"ok": True, **bm})
                     if viec == "prompt":
                         return self.gui(200, {"ok": True, "noi_dung": PHBL.prompt_ai(d.get("cfg") or {})})
                     if viec == "doc":
@@ -1593,10 +1609,21 @@ class XuLy(BaseHTTPRequestHandler):
                         cong_viec.update(dang_chay=True, xong=False, nhat_ky="", ket_qua=None)
                         threading.Thread(target=phbl_ai_nen, args=(dict(d),), daemon=True).start()
                         return self.gui(200, {"ok": True})
+                    if viec == "web-slide":
+                        cfg = d.get("cfg") or {}
+                        dl = dict(d.get("dl") or {})
+                        if not (dl.get("kien_thuc") or "").strip() and not (dl.get("cac_dang") or []):
+                            bm = PHBL.lay_bai_moi_tu_kho(cfg)
+                            dl["kien_thuc"] = bm.get("kien_thuc") or ""
+                            dl["cac_dang"] = bm.get("cac_dang") or []
+                        _PHBL_WEB_TAM = PHBL.dung_trinh_chieu_web(cfg, dl)
+                        return self.gui(200, {"ok": True, "url": "/phbl-slide", "dl": dl})
                     if viec == "tao":
                         dong = []
                         out_goc, files = PHBL.tao(d.get("cfg") or {}, d.get("dl") or {}, dong.append)
                         rel = os.path.relpath(out_goc, GOC)
+                        html_rel = os.path.join(rel, files["html_slide"])
+                        _PHBL_WEB_TAM = open(os.path.join(out_goc, files["html_slide"]), encoding="utf-8").read()
                         dang_bd = bool(d.get("bien_dich")) and bool(tim_pdflatex())
                         if dang_bd:
                             threading.Thread(target=bien_dich_phbl_nen, args=(rel,), daemon=True).start()
@@ -1608,6 +1635,8 @@ class XuLy(BaseHTTPRequestHandler):
                             "pdf_phieu": os.path.join(rel, files["pdf_phieu"]),
                             "pdf_beamer": os.path.join(rel, files["pdf_beamer"]),
                             "pdf_loigiai": os.path.join(rel, files["pdf_loigiai"]),
+                            "html_slide": html_rel,
+                            "url_web": "/phbl-slide?p=" + quote(html_rel),
                         })
                     if viec == "nhap-kho":
                         dong = []

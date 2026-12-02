@@ -34,7 +34,9 @@ MUC_MAT_DO = [
     {"co": "10", "le": "left=0.9cm,right=0.85cm,top=0.7cm,bottom=0.9cm,footskip=0.42cm",
      "parskip": "1pt", "stretch": "0.96", "dong": 2, "cot": 2, "dong_h": "5.5mm"},
     {"co": "10", "le": "left=0.8cm,right=0.75cm,top=0.65cm,bottom=0.85cm,footskip=0.4cm",
-     "parskip": "0.5pt", "stretch": "0.92", "dong": 1, "cot": 2, "dong_h": "5mm"},
+     "parskip": "0.5pt", "stretch": "0.92", "dong": 1, "cot": 2, "dong_h": "4.8mm"},
+    {"co": "10", "le": "left=0.72cm,right=0.68cm,top=0.58cm,bottom=0.8cm,footskip=0.38cm",
+     "parskip": "0.3pt", "stretch": "0.88", "dong": 0, "cot": 2, "dong_h": "4.5mm", "font9": True},
 ]
 
 
@@ -144,6 +146,58 @@ def lay_cau_bai_cu(bai_cu, so=4, tranh=()):
                          "pa": p.get("pa") or ["", "", "", ""], "dap_an": da,
                          "lg": p.get("lg") or "", "tex": c["noi_dung"], "nguon": "kho", "loi": []})
     return chon
+
+
+def lay_bai_moi_tu_kho(cfg):
+    """Lấy phần bài mới từ kho (Kiến thức trọng tâm + Phương pháp + Ví dụ mẫu + Thực hành tương tự cho mỗi dạng)."""
+    import kho_kien_thuc, beamer_phieu
+    from phieu_nghien_cuu import _kho, _lich_su, _dung_duoc, _tach, _lg_tot
+
+    cfg = cfg or {}
+    id_map = tai_id_map()
+    cac = kho_kien_thuc.cac_bai(id_map)
+    bai_moi = cfg.get("bai_moi") or ""
+    inf = cac.get(bai_moi)
+    if not inf:
+        raise ValueError("Chưa chọn bài học hôm nay.")
+
+    kt_full = kho_kien_thuc.doc(bai_moi).strip()
+    kt_chung, pp_map = beamer_phieu.tach_phuong_phap(kt_full, inf["dang"])
+    so_dang = max(1, min(4, int(cfg.get("so_dang") or min(3, max(1, len(inf["dang"]))))))
+    dang_chon = [d for d in (cfg.get("dang_chon") or []) if d in inf["dang"]] or inf["dang"][:so_dang]
+
+    K, ls = _kho(), _lich_su()
+    cac_dang = []
+    thieu = []
+    for d in dang_chon:
+        ten_d = (id_map.get(d, {}).get("type_name") or d).strip()
+        pp = (pp_map.get(d) or beamer_phieu.doc_pp(d) or "").strip()
+        ung = [c for c in K.values() if c.get("dang_key") == d and _dung_duoc(c)]
+        # Ưu tiên câu có lời giải ngắn gọn rõ ràng (tránh bài quá dài gây chật trang), mức N/H
+        ung.sort(key=lambda c: (
+            0 if c.get("loai") == "TL" else 1 if c.get("loai") == "TLN" else 2,
+            0 if (c.get("muc_chuan") or "H") in ("N", "H") else 1,
+            0 if 30 <= _lg_tot(c) <= 420 else 1,
+            len(c.get("noi_dung") or ""),
+            bool(ls.get(c["ma"])),
+        ))
+        def _pack(c):
+            p = _tach(c) or {}
+            return {"ma": c["ma"], "ma_dang": c.get("dang_key") or d, "loai": c.get("loai") or "TL",
+                    "de": p.get("de") or "", "pa": p.get("pa") or [], "dap_an": "",
+                    "lg": p.get("lg") or "", "tex": c.get("noi_dung") or "", "loi": []}
+        vd = _pack(ung[0]) if len(ung) >= 1 else None
+        tt = _pack(ung[1]) if len(ung) >= 2 else None
+        if not vd:
+            thieu.append(f"Dạng «{ten_d}» chưa có câu ví dụ trong kho.")
+        if not tt:
+            thieu.append(f"Dạng «{ten_d}» chưa có câu thực hành tương tự trong kho.")
+        if vd or tt or pp:
+            cac_dang.append({"ten": ten_d, "phuong_phap": _chuan_math(pp), "vi_du": vd, "tuong_tu": tt})
+
+    if not kt_chung and not cac_dang:
+        raise ValueError(f"Bài «{inf['ten_bai']}» chưa có kiến thức lẫn câu hỏi trong kho — thầy hãy dùng Prompt / AI API để soạn.")
+    return {"kien_thuc": _chuan_math(kt_chung), "cac_dang": cac_dang, "canh_bao": thieu}
 
 
 # ------------------------------------------------------------------ PROMPT AI
@@ -304,9 +358,9 @@ def phan_tich_ket_qua(van_ban, cfg=None):
     t = re.sub(r"\r\n?", "\n", t)
 
     canh_bao = []
-    pos_kt = re.search(r"(?m)^[ \t]*%%%\s*KIEN_THUC\b.*$", t)
-    pos_bc = re.search(r"(?m)^[ \t]*%%%\s*BAI_CU\b.*$", t)
-    dang_matches = list(re.finditer(r"(?m)^[ \t]*%%%\s*DANG\s+\d+\s*:?\s*(.*)$", t))
+    pos_kt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:KIEN_THUC|KIẾN THỨC(?:\s+TRỌNG TÂM)?)\b.*$", t)
+    pos_bc = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:BAI_CU|BÀI CŨ)\b.*$", t)
+    dang_matches = list(re.finditer(r"(?mi)^[ \t]*%{2,3}\s*(?:DANG|DẠNG)\s*\d*\s*:?\s*(.*)$", t))
 
     bai_cu = []
     if pos_bc:
@@ -330,9 +384,9 @@ def phan_tich_ket_qua(van_ban, cfg=None):
         ten_d = dm.group(1).strip() or f"Dạng {i + 1}"
         end_d = dang_matches[i + 1].start() if i + 1 < len(dang_matches) else len(t)
         than = t[dm.end():end_d]
-        m_pp = re.search(r"(?m)^[ \t]*%%%\s*PHUONG_PHAP\b.*$", than)
-        m_vd = re.search(r"(?m)^[ \t]*%%%\s*VI_DU\b.*$", than)
-        m_tt = re.search(r"(?m)^[ \t]*%%%\s*TUONG_TU\b.*$", than)
+        m_pp = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:PHUONG_PHAP|PHƯƠNG PHÁP)\b.*$", than)
+        m_vd = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:VI_DU|VÍ DỤ)\b.*$", than)
+        m_tt = re.search(r"(?mi)^[ \t]*%{2,3}\s*(?:TUONG_TU|TƯƠNG TỰ)\b.*$", than)
 
         pp = ""
         if m_pp:
@@ -430,6 +484,7 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
         r"\usepackage{needspace}\usepackage{multicol}\setlength{\columnsep}{0.55cm}\setlength{\columnseprule}{0.3pt}",
         r"\renewcommand{\dongKe}[1]{\par\ifnum#1>0\foreach \i in {1,...,#1}{\noindent\makebox[\linewidth]{\rule{0pt}{" + dong_h + r"}{\color{black!25}\dotfill}}\par}\fi}",
         r"\renewcommand{\immini}[3][]{{\tieudehinh #2}\par\nopagebreak{\centering #3\par}}" if mat_do["cot"] == 2 else "",
+        r"\AtBeginDocument{\fontsize{9}{10.5}\selectfont}" if (not loi_giai and mat_do.get("font9")) else "",
     ]
     mau = mau.replace("\\begin{document}", "\n".join(x for x in them if x) + "\n\\begin{document}", 1)
 
@@ -490,7 +545,8 @@ def _dung_tex_phieu(mau_goc, tt, cfg, dl, mat_do, chen_ngat=False, them_dong=0, 
         phan_list.append(r"\dongKe{" + str(them_dong) + "}")
 
     ky = (r"\par\smallskip\noindent\hfill{\small\itshape GV: " + thoat(gv) + r"}\par" if gv else "")
-    phan_list.append(r"\par\vfill\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\label{trangCuoiPhieu}")
+    phan_list.append((r"\par\smallskip" if (not loi_giai and mat_do["dong"] == 0) else r"\par\vfill")
+                     + r"\begin{center}{\small\itshape --- Hết ---}\end{center}" + ky + r"\label{trangCuoiPhieu}")
     nd = mau_phieu.gan_bieu_tuong("\n".join(phan_list))
     che_do = r"\hienthiloigiai" if loi_giai else r"\anloigiai"
     return mau.replace("<<CHE_DO_LOI_GIAI>>", che_do).replace("<<NOI_DUNG>>", nd)
@@ -510,7 +566,7 @@ def _dung_beamer(out_tex, tt, cfg, dl):
 
     tt2 = dict(tt, ten_ky_thi=f"GV: {gv} · {ten_bai}"[:85])
     dau = dau_beamer(out_tex, "xanh", tt2, "001", "2/3")
-    dau = dau.replace(r"\begin{document}", GIAO_DIEN + r"\begin{document}", 1)
+    dau = dau.replace(r"\begin{document}", r"\usepackage{tasks}" + "\n" + GIAO_DIEN + r"\begin{document}", 1)
     dau = re.sub(r"\\setbeamertemplate\{footline\}\{\\hspace\*\{0\.3cm\}\{\\fontsize\{5\}\{6\}\\selectfont\\color\{xanhDam\}\\TENKY\\ -- Mã đề \\MADE\}.*?\n.*?\n",
                  "", dau, count=1, flags=re.S)
     f = [dau]
@@ -620,11 +676,410 @@ def _dung_beamer(out_tex, tt, cfg, dl):
     return bo_ky_tu_toan("".join(f))
 
 
-# ------------------------------------------------------------------ XUẤT CHUNG 1 LẦN & CÂN 2 TRANG A4
-def tao(cfg, dl, in_ra=print):
-    """Tạo thư mục xuất CHUNG 1 lần cho bài học gồm PhieuHocBai.tex (2 trang A4), PhieuHocBai_LoiGiai.tex, Beamer_HocBai.tex."""
+# ------------------------------------------------------------------ TRÌNH CHIẾU WEB (1 NỘI DUNG / 1 SLIDE)
+def _render_tikz_png_map(cac_doan, thu_muc_tex=None):
+    """Chuyển tất cả \\begin{tikzpicture}...\\end{tikzpicture} trong các đoạn (nếu có) thành <img> PNG base64."""
+    import base64, io, tempfile
+    pdfl = tim_pdflatex()
+    if not pdfl:
+        return {}
+    tikz_pat = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
+    khoi = []
+    for k, txt in cac_doan:
+        for idx, m in enumerate(tikz_pat.finditer(txt or "")):
+            khoi.append((f"{k}:{idx}", m.group(0)))
+    if not khoi:
+        return {}
+    try:
+        import pypdfium2 as pdfium
+    except Exception:
+        return {}
+    src = thu_muc_tex if (thu_muc_tex and os.path.isdir(os.path.join(thu_muc_tex, "Khaibao"))) else os.path.join(GOC, "khung", "DeThiChinhThuc")
+    mau = doc_tep(os.path.join(GOC, "khung", "DeThiChinhThuc", "mau_de.tex"))
+    mau = mau.replace("\\begin{document}", "\\usepackage[active,tightpage]{preview}\\PreviewEnvironment{tikzpicture}\n\\begin{document}", 1)
+    body = "\n".join(x[1] for x in khoi)
+    tex_src = mau.replace("<<CHE_DO_LOI_GIAI>>", "").replace("<<NOI_DUNG>>", body)
+    ra = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(src, tmp, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.pdf", "*.log", "*.aux", "Phieu*", "Beamer*"))
+        open(os.path.join(tmp, "hinh_tikz.tex"), "w", encoding="utf-8").write(tex_src)
+        p = subprocess.run([pdfl, "-interaction=nonstopmode", "hinh_tikz.tex"], cwd=tmp,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=90)
+        pdf = os.path.join(tmp, "hinh_tikz.pdf")
+        if p.returncode == 0 and os.path.exists(pdf):
+            doc = pdfium.PdfDocument(pdf)
+            for i, (key, _) in enumerate(khoi):
+                if i < len(doc):
+                    buf = io.BytesIO()
+                    doc[i].render(scale=2.2).to_pil().save(buf, format="PNG")
+                    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+                    ra[key] = f'<img src="data:image/png;base64,{b64}" alt="Hình minh hoạ" style="max-width:100%;max-height:280px;height:auto;border-radius:8px">'
+    return ra
+
+
+def _html_doan(s, hinh_map, truong):
+    import phieu_web
+    if not (s or "").strip():
+        return ""
+    s = _chuan_math(s)
+    s = re.sub(r"\\begin\{tasks\}(?:\[[^\]]*\])?(?:\(\d+\))?", r"\\begin{enumerate}[a)]", s)
+    s = s.replace(r"\end{tasks}", r"\end{enumerate}")
+    s = re.sub(r"\\task(?:\*?)\b", r"\\item ", s)
+    s = s.replace("\\loigiai", "")
+    out = phieu_web.chu(s, hinh_map, truong)
+    return out
+
+
+def dung_trinh_chieu_web(cfg, dl, thu_muc_tex=None):
+    """Tạo trang HTML trình chiếu 16:9 độc lập cho Phiếu học bài trên lớp — mỗi nội dung đúng 1 slide."""
+    import html as _html
     cfg = cfg or {}
     dl = dl or {}
+    tt = {**cau_hinh().get("thong_tin_de", {}), **{k: v for k, v in cfg.items() if v not in (None, "")}}
+    ten_bai = (cfg.get("ten_bai") or dl.get("ten_bai") or "Bài học trên lớp").strip()
+    gv = (tt.get("giao_vien") or "").strip()
+    truong = (tt.get("truong") or "").strip()
+    lop = cfg.get("lop") or ""
+    chuong = (cfg.get("ten_chuong") or "").strip()
+    bc = dl.get("bai_cu") or []
+    kt_raw = (dl.get("kien_thuc") or "").strip()
+    cac_dang = dl.get("cac_dang") or []
+
+    # Thu thập mọi đoạn có thể chứa tikzpicture để render ảnh 1 lần
+    doan_tikz = [("kt", kt_raw)]
+    for i, c in enumerate(bc):
+        doan_tikz.append((f"bc_de_{i}", c.get("de") or ""))
+        doan_tikz.append((f"bc_lg_{i}", c.get("lg") or ""))
+    for i, d in enumerate(cac_dang):
+        doan_tikz.append((f"pp_{i}", d.get("phuong_phap") or ""))
+        if d.get("vi_du"):
+            doan_tikz.append((f"vd_de_{i}", d["vi_du"].get("de") or ""))
+            doan_tikz.append((f"vd_lg_{i}", d["vi_du"].get("lg") or ""))
+        if d.get("tuong_tu"):
+            doan_tikz.append((f"tt_de_{i}", d["tuong_tu"].get("de") or ""))
+            doan_tikz.append((f"tt_lg_{i}", d["tuong_tu"].get("lg") or ""))
+    hinh_map = _render_tikz_png_map(doan_tikz, thu_muc_tex)
+
+    slides = []
+    # 1. Slide bìa
+    slides.append({
+        "kieu": "bia",
+        "tieu": "Bìa bài học",
+        "phu": f"Toán {lop} · {chuong}" if lop else chuong,
+        "html": (
+            f'<div class="bia">'
+            f'<div class="bia-truong">{_html.escape(truong)}</div>'
+            f'<div class="bia-nhan">BÀI HỌC TRÊN LỚP · SGK KẾT NỐI TRI THỨC</div>'
+            f'<h1>{_html.escape(ten_bai)}</h1>'
+            f'<div class="bia-phu">{_html.escape((f"Toán {lop}" if lop else "Toán") + (f" · {chuong}" if chuong else ""))} · Đối tượng: Trung bình – Khá</div>'
+            + (f'<div class="bia-gv">Giáo viên: <b>{_html.escape(gv)}</b></div>' if gv else "")
+            + '<button class="btn-start" onclick="goSlide(1)">▶ Bắt đầu trình chiếu</button></div>'
+        ),
+    })
+
+    # 2. Slide lộ trình (tính index động)
+    muc_lt = []
+    idx_slide = 2
+    if bc:
+        muc_lt.append((idx_slide, "1", f"Khởi động — Ôn tập bài cũ ({len(bc)} câu trắc nghiệm)"))
+        idx_slide += len(bc)
+    if kt_raw:
+        muc_lt.append((idx_slide, "2", "Kiến thức trọng tâm bài mới"))
+        idx_slide += 1
+    for j, d in enumerate(cac_dang, 1):
+        muc_lt.append((idx_slide, str(j + 2), f"Dạng {j}: {d.get('ten') or ''}"))
+        idx_slide += 1 + (1 if d.get("vi_du") else 0) + (1 if d.get("tuong_tu") else 0)
+    slides.append({
+        "kieu": "lotrinh",
+        "tieu": "Nội dung tiết học",
+        "phu": ten_bai,
+        "html": '<div class="lt-list">' + "".join(
+            f'<button class="lt-item" onclick="goSlide({target})"><span class="lt-so">{_html.escape(so)}</span><span>{_html.escape(ten)}</span></button>'
+            for target, so, ten in muc_lt
+        ) + "</div>",
+    })
+
+    # 3. Các slide Bài cũ (mỗi câu TN 1 slide, bấm chọn đáp án chấm ngay hoặc bấm Hiện đáp án)
+    id_map = tai_id_map()
+    for i, c in enumerate(bc):
+        ten_bc = c.get("ten_bai") or (id_map.get(c.get("ma_dang") or "", {}).get("lesson_name") or "Ôn tập bài cũ")
+        de_h = _html_doan(c.get("de") or "", hinh_map, f"bc_de_{i}")
+        lg_h = _html_doan(c.get("lg") or "", hinh_map, f"bc_lg_{i}")
+        da = (c.get("dap_an") or "").strip()
+        pa_btns = "".join(
+            f'<button class="pa-btn" data-da="{_html.escape(da)}" data-ch="{"ABCD"[j]}" onclick="chonPA(this)">'
+            f'<span class="pa-nhan">{"ABCD"[j]}</span><span>{_html_doan(x, hinh_map, f"bc_pa_{i}_{j}")}</span></button>'
+            for j, x in enumerate(c.get("pa") or ["", "", "", ""])
+        )
+        slides.append({
+            "kieu": "baicu",
+            "tieu": f"Khởi động – Câu {i + 1}",
+            "phu": ten_bc,
+            "co_giai": True,
+            "html": (
+                f'<div class="cau-de"><span class="tag tag-bc">BÀI CŨ · CÂU {i + 1}</span> {de_h}</div>'
+                f'<div class="pa-grid">{pa_btns}</div>'
+                f'<div class="giai-box" data-da="{_html.escape(da)}">'
+                f'<div class="giai-tieu">✓ Đáp án đúng: <b>{_html.escape(da)}</b></div>'
+                + (f'<div class="giai-nd">{lg_h}</div>' if lg_h else "")
+                + '</div>'
+            ),
+        })
+
+    # 4. Slide Kiến thức trọng tâm (1 slide)
+    if kt_raw:
+        slides.append({
+            "kieu": "kienthuc",
+            "tieu": "Kiến thức trọng tâm",
+            "phu": ten_bai,
+            "html": f'<div class="kt-box">{_html_doan(kt_raw, hinh_map, "kt")}</div>',
+        })
+
+    # 5. Các dạng toán cơ bản (mỗi phần 1 slide)
+    for i, d in enumerate(cac_dang):
+        ten_d = d.get("ten") or f"Dạng {i + 1}"
+        pp_h = _html_doan(d.get("phuong_phap") or "", hinh_map, f"pp_{i}")
+        slides.append({
+            "kieu": "phuongphap",
+            "tieu": f"Dạng {i + 1} — Phương pháp giải",
+            "phu": ten_d,
+            "html": f'<div class="pp-box"><div class="pp-nhan">DẠNG {i + 1}: {_html.escape(ten_d)}</div>'
+                    + (pp_h or "<p><i>Ghi tóm tắt các bước giải lên bảng.</i></p>") + "</div>",
+        })
+        if d.get("vi_du"):
+            vd = d["vi_du"]
+            de_h = _html_doan(vd.get("de") or "", hinh_map, f"vd_de_{i}")
+            lg_h = _html_doan(vd.get("lg") or "", hinh_map, f"vd_lg_{i}")
+            slides.append({
+                "kieu": "vidu",
+                "tieu": f"Dạng {i + 1} — Ví dụ mẫu",
+                "phu": ten_d,
+                "co_giai": True,
+                "html": (
+                    f'<div class="cau-de"><span class="tag tag-vd">VÍ DỤ MẪU</span> {de_h}</div>'
+                    f'<div class="giai-box"><div class="giai-tieu">Lời giải ngắn gọn</div>'
+                    f'<div class="giai-nd">{lg_h or "<i>(Chưa có lời giải)</i>"}</div></div>'
+                ),
+            })
+        if d.get("tuong_tu"):
+            tt_c = d["tuong_tu"]
+            de_h = _html_doan(tt_c.get("de") or "", hinh_map, f"tt_de_{i}")
+            lg_h = _html_doan(tt_c.get("lg") or "", hinh_map, f"tt_lg_{i}")
+            slides.append({
+                "kieu": "tuongtu",
+                "tieu": f"Dạng {i + 1} — Thực hành tương tự",
+                "phu": ten_d,
+                "co_giai": True,
+                "timer": True,
+                "html": (
+                    f'<div class="cau-de"><span class="tag tag-tt">THỰC HÀNH TƯƠNG TỰ</span> {de_h}</div>'
+                    f'<div class="giai-box giai-cam"><div class="giai-tieu">Hướng dẫn &amp; Đáp số</div>'
+                    f'<div class="giai-nd">{lg_h or "<i>(Chưa có hướng dẫn)</i>"}</div></div>'
+                ),
+            })
+
+    # 6. Slide kết
+    slides.append({
+        "kieu": "ket",
+        "tieu": "Tổng kết tiết học",
+        "phu": ten_bai,
+        "html": (
+            '<div class="bia">'
+            '<div class="bia-nhan">TỔNG KẾT TIẾT HỌC</div>'
+            f'<h1>{_html.escape(ten_bai)}</h1>'
+            '<div class="ket-box">'
+            '<p>• Ghi nhớ kiến thức trọng tâm và phương pháp giải từng dạng cơ bản.</p>'
+            '<p>• Hoàn thành phần bài tập thực hành tương tự trên phiếu học bài.</p>'
+            '<p>• Ôn tập bài vừa học và chuẩn bị bài tiếp theo.</p>'
+            '</div></div>'
+        ),
+    })
+
+    slides_json = json.dumps(slides, ensure_ascii=False)
+    tieu_de_html = _html.escape(f"{ten_bai} — Trình chiếu bài học")
+    return f"""<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{tieu_de_html}</title>
+<script>
+window.MathJax = {{
+  tex: {{
+    inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+    displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']],
+    macros: {{
+      heva: ['\\\\left\\\\{{\\\\begin{{aligned}}#1\\\\end{{aligned}}\\\\right.', 1],
+      hoac: ['\\\\left[\\\\begin{{aligned}}#1\\\\end{{aligned}}\\\\right.', 1],
+      vec: ['\\\\overrightarrow{{#1}}', 1]
+    }}
+  }},
+  options: {{ skipHtmlTags: ['script','noscript','style','textarea','pre'] }}
+}};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"></script>
+<style>
+:root{{--bg:#f0f6ff;--card:#ffffff;--txt:#0f172a;--sub:#475569;--acc:#1d4ed8;--acc2:#0d9488;--vien:#dbeafe;--sz:24px}}
+body.dark{{--bg:#0f172a;--card:#1e293b;--txt:#f8fafc;--sub:#cbd5e1;--acc:#60a5fa;--acc2:#2dd4bf;--vien:#334155}}
+*{{box-sizing:border-box}}
+html,body{{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);overflow:hidden}}
+.app{{display:flex;flex-direction:column;height:100vh}}
+.top{{background:linear-gradient(90deg,#1e40af,#0284c7);color:#fff;padding:10px 22px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}}
+body.dark .top{{background:linear-gradient(90deg,#1e293b,#0f172a);border-bottom:1px solid #334155}}
+.top h2{{margin:0;font-size:20px;font-weight:700}}
+.top .phu{{margin-left:auto;font-size:15px;opacity:.92}}
+.stage{{position:relative;flex:1;padding:18px 28px;display:flex;align-items:stretch;justify-content:center;min-height:0}}
+.slide{{background:var(--card);border:1px solid var(--vien);border-radius:18px;box-shadow:0 12px 34px rgba(15,23,42,.08);width:min(1320px,100%);padding:26px 34px;overflow:auto;font-size:var(--sz);line-height:1.55;display:flex;flex-direction:column;justify-content:center}}
+#draw{{position:absolute;inset:18px 28px;pointer-events:none;z-index:5;border-radius:18px}}
+#draw.on{{pointer-events:auto;cursor:crosshair}}
+.bia{{text-align:center;margin:auto;max-width:960px}}
+.bia-truong{{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:10px}}
+.bia-nhan{{display:inline-block;padding:6px 16px;border-radius:999px;background:#dbeafe;color:#1e40af;font-weight:700;font-size:15px;margin-bottom:14px}}
+.bia h1{{margin:8px 0 14px;font-size:clamp(30px,4vw,48px);color:var(--acc);line-height:1.2}}
+.bia-phu{{font-size:20px;color:var(--sub)}}
+.bia-gv{{margin-top:18px;font-size:18px;color:var(--txt)}}
+.btn-start{{margin-top:26px;padding:12px 28px;font-size:19px;font-weight:700;border:0;border-radius:999px;background:var(--acc);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(29,78,216,.28)}}
+.lt-list{{display:flex;flex-direction:column;gap:12px;max-width:960px;margin:auto;width:100%}}
+.lt-item{{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1px solid var(--vien);border-radius:14px;background:var(--card);color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:.15s}}
+.lt-item:hover{{border-color:var(--acc);transform:translateX(4px)}}
+.lt-so{{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}}
+.tag{{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.7em;font-weight:800;color:#fff;vertical-align:middle;margin-right:8px}}
+.tag-bc{{background:#4f46e5}}.tag-vd{{background:#0284c7}}.tag-tt{{background:#ea580c}}
+.cau-de{{margin-bottom:16px}}
+.pa-grid{{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}}
+@media(max-width:800px){{.pa-grid{{grid-template-columns:1fr}}}}
+.pa-btn{{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--vien);border-radius:13px;background:var(--card);color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:.15s}}
+.pa-btn:hover{{border-color:var(--acc)}}
+.pa-nhan{{width:34px;height:34px;border-radius:50%;border:2px solid var(--acc);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}}
+.pa-btn.dung{{background:#dcfce7;border-color:#16a34a;color:#14532d}}.pa-btn.dung .pa-nhan{{background:#16a34a;border-color:#16a34a;color:#fff}}
+.pa-btn.sai{{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}}.pa-btn.sai .pa-nhan{{background:#dc2626;border-color:#dc2626;color:#fff}}
+.giai-box{{display:none;margin-top:16px;padding:14px 18px;border-radius:13px;border-left:5px solid var(--acc);background:#eff6ff;color:#0f172a}}
+.giai-box.giai-cam{{border-left-color:#ea580c;background:#fff7ed}}
+body.dark .giai-box{{background:#0f172a;color:#f8fafc}}
+.giai-box.hien{{display:block;animation:fadeIn .2s ease}}
+.giai-tieu{{font-weight:800;color:var(--acc);margin-bottom:6px;font-size:.9em}}
+.giai-cam .giai-tieu{{color:#c2410c}}
+.kt-box,.pp-box{{border:2px solid var(--vien);border-left:6px solid var(--acc2);border-radius:14px;padding:18px 24px;background:var(--card)}}
+.pp-nhan{{font-weight:800;color:var(--acc2);margin-bottom:10px;font-size:.95em}}
+.ket-box{{text-align:left;margin:18px auto 0;border:2px solid var(--vien);border-radius:14px;padding:16px 24px;max-width:780px}}
+.hinh{{text-align:center;margin:8px 0}}
+.bar{{background:var(--card);border-top:1px solid var(--vien);padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}}
+.bar button,.bar select{{padding:6px 11px;border:1px solid var(--vien);border-radius:9px;background:var(--card);color:var(--txt);font:600 13.5px system-ui,sans-serif;cursor:pointer}}
+.bar button.chinh{{background:var(--acc);border-color:var(--acc);color:#fff}}
+.bar button.on{{background:#fef08a;border-color:#eab308;color:#713f12}}
+.timer{{font-variant-numeric:tabular-nums;font-weight:800;color:#ea580c;min-width:56px;text-align:center}}
+@keyframes fadeIn{{from{{opacity:0;transform:translateY(6px)}}to{{opacity:1;transform:none}}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h2 id="s-tieu"></h2><span class="phu" id="s-phu"></span></div>
+  <div class="stage">
+    <div class="slide" id="s-noi"></div>
+    <canvas id="draw"></canvas>
+  </div>
+  <div class="bar">
+    <button onclick="prevSlide()" title="Slide trước (←)">◀ Trước</button>
+    <select id="s-sel" onchange="goSlide(+this.value)" title="Nhảy nhanh tới slide"></select>
+    <button onclick="nextSlide()" class="chinh" title="Slide sau (→)">Sau ▶</button>
+    <button id="btn-giai" onclick="toggleGiai()" style="display:none" title="Hiện / ẩn đáp án và lời giải (Space)">👁 Hiện đáp án / lời giải</button>
+    <span id="timer-wrap" style="display:none;align-items:center;gap:4px">
+      <button onclick="startTimer(120)">⏱ 2p</button>
+      <button onclick="startTimer(180)">⏱ 3p</button>
+      <span class="timer" id="timer-txt"></span>
+    </span>
+    <span style="margin-left:auto;display:flex;gap:6px;align-items:center">
+      <button onclick="zoomFont(-2)" title="Giảm cỡ chữ">A-</button>
+      <button onclick="zoomFont(2)" title="Tăng cỡ chữ">A+</button>
+      <button id="btn-pen" onclick="togglePen()" title="Bật bút vẽ chú thích lên slide (B)">✏ Bút vẽ</button>
+      <button id="btn-clear" onclick="clearPen()" style="display:none">🧹 Xoá nét</button>
+      <button onclick="document.body.classList.toggle('dark')" title="Nền sáng / tối (D)">🌙 Nền</button>
+      <button onclick="toggleFull()" title="Toàn màn hình (F)">⛶ Toàn màn hình</button>
+    </span>
+  </div>
+</div>
+<script>
+const SLIDES = {slides_json};
+let cur = 0, fontSz = 24, penOn = false, drawing = false, timerId = null;
+const cv = document.getElementById('draw'), ctx = cv.getContext('2d');
+function resizeCanvas(){{const r=cv.parentElement.getBoundingClientRect();cv.width=Math.max(1,r.width-56);cv.height=Math.max(1,r.height-36)}}
+window.addEventListener('resize', resizeCanvas);
+function clearPen(){{ctx.clearRect(0,0,cv.width,cv.height)}}
+function togglePen(){{penOn=!penOn;cv.classList.toggle('on',penOn);document.getElementById('btn-pen').classList.toggle('on',penOn);document.getElementById('btn-clear').style.display=penOn?'':'none'}}
+cv.addEventListener('pointerdown',e=>{{if(!penOn)return;drawing=true;const b=cv.getBoundingClientRect();ctx.beginPath();ctx.moveTo(e.clientX-b.left,e.clientY-b.top);ctx.strokeStyle='#ef4444';ctx.lineWidth=3.5;ctx.lineCap='round'}});
+cv.addEventListener('pointermove',e=>{{if(!drawing)return;const b=cv.getBoundingClientRect();ctx.lineTo(e.clientX-b.left,e.clientY-b.top);ctx.stroke()}});
+window.addEventListener('pointerup',()=>drawing=false);
+
+function chonPA(btn){{
+  const da=btn.dataset.da, ch=btn.dataset.ch, wrap=btn.closest('.pa-grid');
+  wrap.querySelectorAll('.pa-btn').forEach(b=>{{b.classList.remove('dung','sai');if(b.dataset.ch===da)b.classList.add('dung')}});
+  if(ch!==da) btn.classList.add('sai');
+  const g=document.querySelector('#s-noi .giai-box'); if(g) g.classList.add('hien');
+}}
+function toggleGiai(){{
+  const g=document.querySelector('#s-noi .giai-box'); if(!g)return;
+  const open=g.classList.toggle('hien');
+  if(open && g.dataset.da){{
+    document.querySelectorAll('#s-noi .pa-btn').forEach(b=>{{if(b.dataset.ch===g.dataset.da)b.classList.add('dung')}});
+  }}
+}}
+function startTimer(sec){{
+  clearInterval(timerId); let left=sec;
+  const el=document.getElementById('timer-txt');
+  const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  el.textContent=fmt(left);
+  timerId=setInterval(()=>{{left--;el.textContent=left>0?fmt(left):'Hết giờ!';if(left<=0)clearInterval(timerId)}},1000);
+}}
+function zoomFont(d){{fontSz=Math.max(16,Math.min(40,fontSz+d));document.documentElement.style.setProperty('--sz',fontSz+'px')}}
+function toggleFull(){{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}}
+function renderSlide(){{
+  const s=SLIDES[cur]; clearPen(); clearInterval(timerId); document.getElementById('timer-txt').textContent='';
+  document.getElementById('s-tieu').textContent=s.tieu;
+  document.getElementById('s-phu').textContent=(s.phu?s.phu+' · ':'')+(cur+1)+'/'+SLIDES.length;
+  document.getElementById('s-noi').innerHTML=s.html;
+  document.getElementById('s-sel').value=String(cur);
+  document.getElementById('btn-giai').style.display=s.co_giai?'':'none';
+  document.getElementById('timer-wrap').style.display=s.timer?'inline-flex':'none';
+  resizeCanvas();
+  if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('s-noi')]).catch(()=>{{}});
+}}
+function goSlide(i){{cur=Math.max(0,Math.min(SLIDES.length-1,i));renderSlide()}}
+function prevSlide(){{if(cur>0)goSlide(cur-1)}}
+function nextSlide(){{if(cur<SLIDES.length-1)goSlide(cur+1)}}
+document.addEventListener('keydown',e=>{{
+  if(e.key==='ArrowRight')nextSlide();
+  else if(e.key==='ArrowLeft')prevSlide();
+  else if(e.key===' '||e.key==='Enter'){{
+    e.preventDefault();
+    const g=document.querySelector('#s-noi .giai-box');
+    if(g&&!g.classList.contains('hien')) toggleGiai();
+    else nextSlide();
+  }}
+  else if(e.key.toLowerCase()==='f')toggleFull();
+  else if(e.key.toLowerCase()==='d')document.body.classList.toggle('dark');
+  else if(e.key.toLowerCase()==='b')togglePen();
+}});
+document.getElementById('s-sel').innerHTML=SLIDES.map((s,i)=>`<option value="${{i}}">Slide ${{i+1}}: ${{s.tieu}}</option>`).join('');
+renderSlide();
+</script>
+</body>
+</html>"""
+
+
+# ------------------------------------------------------------------ XUẤT CHUNG 1 LẦN & CÂN 2 TRANG A4
+def tao(cfg, dl, in_ra=print):
+    """Tạo thư mục xuất CHUNG 1 lần cho bài học gồm PhieuHocBai.tex (2 trang A4), PhieuHocBai_LoiGiai.tex, Beamer_HocBai.tex và TrinhChieuWeb.html."""
+    cfg = cfg or {}
+    dl = dict(dl or {})
+    if not (dl.get("kien_thuc") or "").strip() and not (dl.get("cac_dang") or []):
+        # Tự động lấy bài mới từ kho nếu người dùng mới rút câu bài cũ mà chưa lấy bài mới
+        bo_sung = lay_bai_moi_tu_kho(cfg)
+        dl["kien_thuc"] = bo_sung.get("kien_thuc") or ""
+        dl["cac_dang"] = bo_sung.get("cac_dang") or []
+        in_ra("ℹ Tự động lấy Kiến thức trọng tâm & Các dạng toán bài mới từ ngân hàng kho.")
+    if not (dl.get("kien_thuc") or "").strip() and not (dl.get("cac_dang") or []):
+        raise ValueError("Chưa có phần Bài học mới (Kiến thức trọng tâm & Các dạng toán). Hãy nhờ AI soạn hoặc lấy từ kho.")
+
     ten_bai = (cfg.get("ten_bai") or dl.get("ten_bai") or "Phiếu học bài").strip()
     tt = {**cau_hinh().get("thong_tin_de", {}), **{k: v for k, v in cfg.items() if v not in (None, "")}}
 
@@ -649,22 +1104,28 @@ def tao(cfg, dl, in_ra=print):
     tex_phieu = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[0], chen_ngat=False, them_dong=0, loi_giai=False)
     tex_lg = _dung_tex_phieu(mau_goc, tt, cfg, dl, MUC_MAT_DO[0], loi_giai=True)
     tex_bm = _dung_beamer(out, tt, cfg, dl)
+    html_web = dung_trinh_chieu_web(cfg, dl, out)
 
     ghi(os.path.join(out, "PhieuHocBai.tex"), tex_phieu)
     ghi(os.path.join(out, "PhieuHocBai_LoiGiai.tex"), tex_lg)
     ghi(os.path.join(out, "Beamer_HocBai.tex"), tex_bm)
     ten_out = _thu_gon_ten_tep(ten_bai, 65) or "PhieuHocBai"
+    ten_html = f"{ten_out} - Trinh chieu Web.html"
+    ghi(os.path.join(out, "TrinhChieuWeb.html"), html_web)
+    ghi(os.path.join(out_goc, ten_html), html_web)
     ghi(os.path.join(out, "_ten_phieu.txt"), ten_out)
     json.dump({"cfg": cfg, "dl": dl, "tt": tt, "ten_out": ten_out},
               open(os.path.join(out, "cau_hinh_phbl.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     in_ra(f"📗 Đã tạo bộ Phiếu học bài & Trình chiếu chung cho «{ten_bai}»:")
     in_ra(f"   • In 1 lần cho HS (2 trang A4): {ten_out} - Phieu hoc bai.pdf")
-    in_ra(f"   • Trình chiếu chung (16:9): {ten_out} - Beamer trinh chieu.pdf")
+    in_ra(f"   • Trình chiếu trên Web (mở ngay): {ten_html}")
+    in_ra(f"   • Trình chiếu Beamer (16:9): {ten_out} - Beamer trinh chieu.pdf")
     in_ra(f"   • Bài cũ: {len(dl.get('bai_cu') or [])} câu TN · Các dạng cơ bản: {len(dl.get('cac_dang') or [])} dạng")
     return out_goc, {
         "pdf_phieu": f"{ten_out} - Phieu hoc bai.pdf",
         "pdf_beamer": f"{ten_out} - Beamer trinh chieu.pdf",
         "pdf_loigiai": f"{ten_out} - Loi giai.pdf",
+        "html_slide": ten_html,
     }
 
 
@@ -749,6 +1210,7 @@ def bien_dich(thu_muc_de, in_ra=print):
                 them_dong += 4
 
     ok_p, pdf_p = _chay_pdflatex(pdfl, "PhieuHocBai.tex", tex_dir, so_lan=1)
+    ok_phieu = ok_p
     so_trang = _dem_trang_pdf(pdf_p, os.path.join(tex_dir, "PhieuHocBai.log"))
     ten_pdf_hs = f"{ten_out} - Phieu hoc bai.pdf"
     if os.path.exists(pdf_p):
