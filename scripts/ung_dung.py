@@ -990,6 +990,9 @@ class XuLy(BaseHTTPRequestHandler):
         u = urlparse(self.path); lan_ping[0] = time.time()
         try:
             d = self.doc_than()
+            if isinstance(d, dict) and isinstance(d.get("van_ban"), str):   # văn bản dán từ AI: gỡ rác trích dẫn của Gemini/ChatGPT
+                import don_rac_ai
+                d["van_ban"] = don_rac_ai.don(d["van_ban"])
             if u.path == "/api/xuat":
                 mt = d["ma_tran"]; thu = d.get("thu", False)
                 if not any(p["yeu_cau"] for p in mt.get("phan", [])):

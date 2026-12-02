@@ -542,7 +542,8 @@ def _tach_mot_cau(khoi, loai_uu_tien="TL"):
 
 def phan_tich_ket_qua(van_ban, cfg=None):
     """Đọc kết quả AI (hoặc TeX dán vào) → dict sạch gồm bai_cu, kien_thuc, cac_dang, canh_bao."""
-    t = (van_ban or "").strip()
+    import don_rac_ai
+    t = don_rac_ai.don((van_ban or "").strip())
     m = re.search(r"```(?:latex|tex)?\s*\n([\s\S]*?)```", t)
     if m:
         t = m.group(1).strip()
@@ -1535,8 +1536,9 @@ renderSlide();
 # ------------------------------------------------------------------ XUẤT CHUNG 1 LẦN & CÂN 2 TRANG A4
 def tao(cfg, dl, in_ra=print):
     """Tạo thư mục xuất CHUNG 1 lần cho bài học gồm PhieuHocBai.tex (2 trang A4), PhieuHocBai_LoiGiai.tex, Beamer_HocBai.tex và TrinhChieuWeb.html."""
+    import don_rac_ai
     cfg = cfg or {}
-    dl = dict(dl or {})
+    dl = don_rac_ai.don_sau(dict(dl or {}))          # bản đọc cũ còn rác trích dẫn của AI → gỡ luôn khi tạo
     if not (dl.get("kien_thuc") or "").strip() and not (dl.get("cac_dang") or []):
         # Tự động lấy bài mới từ kho nếu người dùng mới rút câu bài cũ mà chưa lấy bài mới
         bo_sung = lay_bai_moi_tu_kho(cfg)
