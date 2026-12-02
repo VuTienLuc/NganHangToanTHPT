@@ -1664,7 +1664,7 @@ class XuLy(BaseHTTPRequestHandler):
                                                             open(os.path.join(out_goc, files["html_slide"]), "rb").read(), True, html_rel,
                                                             cfg.get("ten_chuong") or "", ten_bai, 0, hs=d["dang_web"] == "hs")
                                 url_online = f"{T.goc_url()}/bai-giang/{slug_web}/"
-                                dong.append(f"🌐 Bài học trên web ({'học sinh khối ' + str(lop) + ' xem được' if d['dang_web'] == 'hs' else 'chỉ giáo viên'}): {url_online}")
+                                dong.append(f"🌐 Bài học trên web ({'học sinh khối ' + str(lop) + ' đăng nhập tài khoản HS là xem được — mã QR trên phiếu mở thẳng bài này' if d['dang_web'] == 'hs' else 'chỉ giáo viên xem, phiếu không in mã QR'}): {url_online}")
                             except Exception as e:
                                 dong.append(f"✗ Chưa đưa được bài học lên web: {e}")
                         if dang_bd or slug_web:

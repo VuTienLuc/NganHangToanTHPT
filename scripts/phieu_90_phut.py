@@ -305,7 +305,7 @@ def _hop(mau, tieu, noi, tach=True):
 def _url_online(cfg):
     try:
         import thi_truc_tuyen as T
-        if (cfg.get("dang_web") or "gv") == "khong":
+        if (cfg.get("dang_web") or "") != "hs":      # chỉ in QR khi học sinh khối đó mở được bằng tài khoản HS
             return ""
         lop = int(re.sub(r"\D", "", str(cfg.get("lop") or "")) or 10)
         return f"{T.goc_url()}/bai-giang/bai-hoc-{lop}-{T.lam_slug((cfg.get('ten_bai') or 'Bài học').strip())}/"
@@ -451,9 +451,9 @@ def than_tex(cfg, dl, mat_do, giai, chen_ngat, them_dong):
             r"\item " + cm(b.get("de") or "") + ((r"\par{\small\color{mauTT} Đáp số / gợi ý: " + cm(b.get("lg") or "") + "}") if giai and b.get("lg") else "")
             for b in vn) + r"\end{enumerate}"
         if url and not giai:
-            qr = (r"\ifdefined\qrcode\begin{minipage}[t]{2.1cm}\centering\qrcode[height=1.7cm]{" + url.replace("%", r"\%").replace("#", r"\#")
-                  + r"}\par{\tiny Xem lại bài}\end{minipage}\fi")
-            noi = r"\begin{minipage}[t]{\dimexpr\linewidth-2.4cm}\vspace{0pt}" + ds + r"\end{minipage}\hfill" + qr
+            qr = (r"\ifdefined\qrcode\begin{minipage}[t]{2.5cm}\centering\qrcode[height=1.7cm]{" + url.replace("%", r"\%").replace("#", r"\#")
+                  + r"}\par{\tiny\baselineskip=7pt Quét mã, đăng nhập\\tài khoản HS để xem lại bài\par}\end{minipage}\fi")
+            noi = r"\begin{minipage}[t]{\dimexpr\linewidth-2.8cm}\vspace{0pt}" + ds + r"\end{minipage}\hfill" + qr
         else:
             noi = ds
         L.append(_hop("mauTT", r"\faHome\ Nhiệm vụ về nhà", noi))

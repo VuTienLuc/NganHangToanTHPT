@@ -1014,7 +1014,8 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Nội dung ngắn: phần trống tự thành **dòng kẻ ghi chép**, phiếu thoát luôn nằm sát chân trang 2.
 
 ### 🌐 Bài học trình chiếu lên web cùng lúc với phiếu
-- Ô chọn cạnh nút **🖨 Tạo Phiếu…**: **🌐 Đăng bài học lên web (chỉ GV)** (mặc định) · **🌐 Đăng lên web + HS khối xem** · **Không đăng web**. App nhớ lựa chọn lần trước.
+- Ô chọn cạnh nút **🖨 Tạo Phiếu…**: **🌐 Đăng lên web · HS khối xem (QR trên phiếu)** (mặc định — học sinh quét mã QR trên phiếu 90 phút, đăng nhập **tài khoản học sinh** là mở được bài) · **🌐 Đăng lên web · chỉ GV** (phiếu không in QR, vì học sinh không mở được) · **Không đăng web**. App nhớ lựa chọn lần trước.
+- Bài đã đăng ở chế độ chỉ GV mà muốn học sinh xem: 🌐 Thi trực tuyến → bài đó → **Cho HS xem**.
 - Bấm Tạo phiếu: trình chiếu HTML của bài được đưa lên trang thi trực tuyến, link cố định `…/bai-giang/bai-hoc-<lớp>-<tên-bài>/`, nằm trong Thư viện bài giảng theo Khối → Chương → Bài. Tạo lại cùng bài thì cập nhật đúng link cũ.
 - Hộp kết quả có nút **🔗 Chép link bài học online** và **📱 QR bài học** để chiếu cho cả lớp quét.
 - Đăng lỗi (mất mạng, hết đăng nhập Cloudflare): bài vẫn nằm sẵn trong thư viện, sửa lỗi rồi bấm **🌐 Thi trực tuyến → Đăng lại tất cả**.

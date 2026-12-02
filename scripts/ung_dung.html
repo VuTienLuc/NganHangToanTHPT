@@ -1400,8 +1400,8 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <span id="phbl-tt" class="nho"></span>
     <button id="phbl-nhap-kho" disabled style="margin-left:auto" title="Tuỳ chọn: lưu các câu mới và kiến thức bài này vào ngân hàng">📥 Lưu câu &amp; kiến thức vào kho</button>
     <select id="phbl-online" title="Khi bấm Tạo phiếu: đồng thời đưa bài học (HTML trình chiếu) lên trang thi trực tuyến, nằm trong Thư viện bài giảng theo Khối → Chương → Bài">
-      <option value="gv">🌐 Đăng bài học lên web (chỉ GV)</option>
-      <option value="hs">🌐 Đăng lên web + HS khối xem</option>
+      <option value="hs" selected>🌐 Đăng lên web · HS khối xem (QR trên phiếu)</option>
+      <option value="gv">🌐 Đăng lên web · chỉ GV (phiếu không in QR)</option>
       <option value="khong">Không đăng web</option>
     </select>
     <button id="phbl-web" disabled title="Mở ngay slide trình chiếu tương tác trên trình duyệt web">🌐 Trình chiếu trên Web</button>
@@ -3383,8 +3383,8 @@ async function phblDoc(){
   phblLuu(); phblVeKq();
 }
 $("#phbl-doc").onclick=phblDoc;
-try{const v=localStorage.getItem("phbl_online");if(v)$("#phbl-online").value=v}catch(_){}
-$("#phbl-online").onchange=()=>{try{localStorage.setItem("phbl_online",$("#phbl-online").value)}catch(_){}};
+try{const v=localStorage.getItem("phbl_online_v2");if(v)$("#phbl-online").value=v}catch(_){}   // v2: mặc định HS xem để mã QR trên phiếu mở được bằng tài khoản học sinh
+$("#phbl-online").onchange=()=>{try{localStorage.setItem("phbl_online_v2",$("#phbl-online").value)}catch(_){}};
 $("#phbl-tao").onclick=async()=>{
   if(!await phblBaoDamDuLieu())return;
   const b=$("#phbl-tao");b.disabled=true;b.textContent="Đang tạo phiếu & Web & Beamer…";
