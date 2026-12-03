@@ -262,6 +262,7 @@ def tao_leftnote(thu_muc_de):
         if not m:
             continue
         t = open(os.path.join(tex, f), encoding="utf-8").read()
+        t = re.sub(r"%<<PHIEU_OMR\n[\s\S]*?%PHIEU_OMR>>\n", "", t)      # bản Leftnote không kèm phiếu trả lời
         t = re.sub(r"\\usepackage\[[^\]]*\]\{geometry\}",
                    lambda _: "\\usepackage[a4paper,left=1.5cm,right=7.2cm,top=1.5cm,bottom=1.6cm]{geometry}", t, 1)
         t = t.replace("\\begin{multicols}{2}", "").replace("\\end{multicols}", "")

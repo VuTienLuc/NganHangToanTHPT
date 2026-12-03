@@ -882,7 +882,7 @@ def de_in_song_song(x, log):
                "so_ma_de": len(bo), "ma_de_bat_dau": int(x.get("bat_dau") or 101), "moi_ma_de_cau_khac_nhau": len(bo) > 1,
                "chon_san": bo, "sap_xep": "giu_nguyen", "xao_cau": False, "xao_phuong_an": False, "xao_y_dung_sai": False,
                "loi_giai_rieng": True, "de_cuong": False, "xuat_beamer": False, "xuat_leftnote": False,
-               "xuat_word": False, "xuat_word_k12": False, "xuat_word_de": False})
+               "xuat_word": False, "xuat_word_k12": False, "xuat_word_de": False, "kem_phieu_omr": bool(x.get("kem_phieu_omr"))})
     for k in ("tranh_ma", "thu_muc_ra"):
         mt.pop(k, None)
     if not mt.get("phan"):                     # bộ câu đến từ nơi khác (bài giảng): dựng ma trận tối thiểu theo số câu

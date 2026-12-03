@@ -42,7 +42,7 @@ THONG_TIN_MAC_DINH = {
     "ten_ky_thi": "ĐỀ KIỂM TRA", "nam_hoc": "NĂM HỌC 2026 -- 2027", "mon": "TOÁN -- Lớp 12",
     "thoi_gian": "90 phút", "giao_vien": "Vũ Tiến Lực", "de_cuong": True, "khung": "DeThiChinhThuc", "so_ma_de": 4, "ma_de_bat_dau": 101,
     "xao_cau": True, "xao_phuong_an": True, "xao_y_dung_sai": True,
-    "tiet_kiem": False, "co_chu": 12, "hai_cot": False, "sap_xep": "ngau_nhien",
+    "tiet_kiem": False, "co_chu": 12, "hai_cot": False, "sap_xep": "ngau_nhien", "kem_phieu_omr": False,
     "moi_ma_de_cau_khac_nhau": False, "tranh_cau_da_dung": True, "bu_cung_nhom": True, "mo_rong_dang_khac": True,
 }
 CAC_LOAI = ["TN", "DS", "TLN", "TL"]
@@ -556,6 +556,12 @@ if TIET_KIEM:
                 "\\renewcommand{\\immini}[3][]{{\\tieudehinh #2}\\par\\nopagebreak{\\centering #3\\par}}"]
     mau = mau.replace("\\begin{document}", "\n".join(gon) + "\n\\begin{document}", 1)
 
+KEM_PHIEU = bool(mt.get("kem_phieu_omr"))          # 🧾 in kèm phiếu trả lời chấm camera ở nửa trên trang 1 mỗi mã đề
+if KEM_PHIEU:
+    import phieu_omr
+    mau = mau.replace("\\begin{document}", phieu_omr.preamble() + "\\begin{document}", 1)
+
+
 def tai_lieu(than, loi_giai):
     return mau.replace("<<CHE_DO_LOI_GIAI>>", "\\hienthiloigiai" if loi_giai else "\\anloigiai").replace("<<NOI_DUNG>>", than)
 
@@ -571,7 +577,16 @@ for s in range(so_ma):
             ds_cau_dung[c["ma"]] = c
     than, cuoi, rows = soan_ma_de(bo, ma_de)
     tat_ca_dap_an += rows
-    ghi(os.path.join(out, f"De_{ma_de}.tex"), tai_lieu(than, False))
+    phieu = ""
+    if KEM_PHIEU:
+        n1, n2, n3 = (len(bo.get(l) or []) for l in ("TN", "DS", "TLN"))
+        if phieu_omr.vua_suc_chua(n1, n2, n3):
+            tieu = mt["ten_ky_thi"] + (f" · Lớp {mt['lop_hoc']}" if mt.get("lop_hoc") else "")
+            phieu = phieu_omr.lenh_trang_dau(ma_de, tieu, n1, n2, n3)
+        elif s == 0:
+            print(f"  ⚠ Không in kèm phiếu chấm camera: đề có {n1} TN · {n2} Đ/S · {n3} TLN, phiếu chỉ chứa tối đa "
+                  f"{phieu_omr.SUC_CHUA[0]} · {phieu_omr.SUC_CHUA[1]} · {phieu_omr.SUC_CHUA[2]} câu.")
+    ghi(os.path.join(out, f"De_{ma_de}.tex"), tai_lieu(phieu + than, False))
     if mt.get("loi_giai_rieng", True):     # lời giải từng đề: file riêng De_xxx_LoiGiai
         ghi(os.path.join(out, f"De_{ma_de}_LoiGiai.tex"), tai_lieu(than + "\n\n" + cuoi, True))
     gop_de.append(than); gop_lg.append(than + "\n\n" + cuoi); gop_cuoi.append(cuoi)

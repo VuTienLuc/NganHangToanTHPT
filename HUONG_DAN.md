@@ -985,6 +985,12 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Prompt AI có thêm mục `%%% PHIEU_THOAT` (3 câu chỉ về bài mới, mức N/H, nhiễu là lỗi hay gặp, đáp số ≤ 4 kí tự). Không có mục này (lấy từ kho) → máy rút 3 câu TN của bài mới trong ngân hàng.
 - Lời giải PDF có mục **PHIẾU THOÁT — ĐÁP ÁN** (tô đáp án trên dải trả lời); Beamer có 1 slide phiếu thoát (bấm hiện đáp án); trình chiếu Web có các slide phiếu thoát bấm chọn chấm ngay.
 
+### 🧾 Đề PDF kèm phiếu trả lời chấm camera
+- Ô **🧾 Kèm phiếu trả lời chấm camera** có ở mọi nơi xuất đề PDF (Ma trận, Trộn từ file, Ôn thi HK, Xuất bộ đề, Đề in trên lớp khi đăng thi/bài giảng). Tích ở một nơi là mọi nơi cùng theo; app nhớ lựa chọn.
+- Nửa trên trang 1 mỗi mã đề in **đúng mẫu phiếu ngang 20 · 6 · 6 của app Chấm Phiếu VTL** (4 ô vuông góc + vạch định hướng): tên bài in vào phiếu, **mã đề ghi và tô sẵn**, tiêu đề từng phần ghi đúng số câu của đề. Phần đề bắt đầu ở 16 cm, chừa khoảng trắng dưới phiếu để camera nhận đúng 4 ô vuông.
+- Chỉ áp dụng khi đề có tối đa **20 câu TN · 6 câu Đúng/Sai · 6 câu trả lời ngắn** (vượt thì app báo và in đề như thường). Bản Lời giải và Leftnote không kèm phiếu.
+- Chấm: mở Chấm Phiếu VTL, chụp nửa trên trang 1 (có lẫn phần đề phía dưới cũng được) — máy tự đọc mã đề, SBD, đáp án.
+
 ### 📚 Gộp các mã đề thành 1 file
 - Trộn đề có biên dịch PDF: ngoài `De_101.pdf`, `LoiGiai_101.pdf`… app tạo thêm **`TatCa_De.pdf`** (mọi mã đề nối liền, in 1 lần) và **`TatCa_LoiGiai.pdf`** (cùng cách với bản tiết kiệm / làm bài nếu có).
 - Có mã đề lẻ trang thì có thêm **`TatCa_De_In2Mat.pdf`**: chèn 1 trang trắng sau đề lẻ để **mỗi mã đề bắt đầu tờ mới khi in 2 mặt** (không bị đề sau in lên mặt sau đề trước).
