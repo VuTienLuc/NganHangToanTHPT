@@ -319,6 +319,8 @@ như phần mềm cũ thì ghi `"khung": "DeThi"` trong file JSON.
 ## Ôn thi học kì (ma trận từng câu 12 TN · 4 Đúng/Sai · 6 Trả lời ngắn)
 
 Nút **Ôn thi học kì** trên thanh đầu. Chọn **Lớp 9/10/11/12** và **Kỳ** (giữa/cuối HK I, II); bảng có sẵn ma trận mặc định
+
+**Lớp 9 (cuối HK I)** theo Phụ lục 5 của Sở: 10 câu tự luận, ma trận 1 NB · 6 TH · 2 VD · 1 VDC. Câu 1 căn thức; Câu 2a/b/c phương trình tích, phương trình ẩn ở mẫu, bất phương trình; Câu 3 tỉ số lượng giác thực tiễn; Câu 4a/b diện tích – chu vi (hình quạt, vành khuyên); Câu 5 lập phương trình/hệ; Câu 6a/b đường tròn – tiếp tuyến. Mỗi dòng gộp nhiều bài (`9D3?7+9D3?8+9D3?9`) để đề mỗi lần có dạng khác nhau. Bảng cũ (TN/ĐS/TLN) của lớp 9 tự đổi sang bảng mới khi mở app; muốn trả về mặc định bấm «Ma trận mặc định».
 22 câu (theo KNTT), mỗi câu một dòng — sửa được **Chủ đề**, **Bài trong ngân hàng**, **Mức** (NB/TH/VD/VDC),
 **Ngữ cảnh thực tế**, **Câu mẫu** (+ "Form mẫu": tạo câu mới cùng dạng; "Phân loại 9–10": câu khó). Bảng tự lưu theo lớp.
 - **Ra đề từ ngân hàng**: mỗi dòng lấy đúng 1 câu theo bài + mức (thiếu mức thì bù mức cùng nhóm, rồi dạng khác cùng bài),
