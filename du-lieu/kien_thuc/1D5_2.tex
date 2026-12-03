@@ -1,0 +1,41 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Tần số tích lũy:} Tần số tích lũy của nhóm thứ $i$ là tổng tần số của nhóm $1$ đến nhóm $i$: $\boxed{cf_i = n_1 + n_2 + \dots + n_i}$ (nhóm cuối luôn có $cf_k = n$).
+\item \textbf{Trung vị của mẫu số liệu ghép nhóm ($M_e$):} Gọi $[u_m; u_{m+1})$ là \textbf{nhóm đầu tiên có tần số tích lũy $\ge \dfrac{n}{2}$}. Khi đó $\boxed{M_e = u_m + \dfrac{\dfrac{n}{2} - C}{n_m} \cdot (u_{m+1} - u_m)}$, với $n_m$ là tần số nhóm $m$ và $C = n_1 + \dots + n_{m-1}$ là tần số tích lũy của nhóm đứng ngay trước (nếu $m = 1$ thì $C = 0$).
+\item \textbf{Tứ phân vị thứ hai ($Q_2$):} Luôn bằng đúng trung vị của mẫu số liệu ghép nhóm: $\boxed{Q_2 = M_e}$.
+\item \textbf{Tứ phân vị thứ nhất ($Q_1$) và thứ ba ($Q_3$):} Nhóm chứa $Q_k$ ($k \in \{1; 3\}$) là nhóm $[u_m; u_{m+1})$ \textbf{đầu tiên có tần số tích lũy $\ge \dfrac{kn}{4}$}. Công thức chung: $\boxed{Q_k = u_m + \dfrac{\dfrac{kn}{4} - C}{n_m} \cdot (u_{m+1} - u_m)}$ ($C$: tần số tích lũy trước nhóm chứa $Q_k$; nếu $m = 1$ thì $C = 0$).
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Một công thức duy nhất cho cả $M_e, Q_1, Q_2, Q_3$:} Đều có cấu trúc vàng $\boxed{\text{Mút trái } u_m + \dfrac{\text{Mốc vị trí} - C}{\text{Tần số nhóm } n_m} \cdot \text{Độ dài nhóm}}$, chỉ thay ``Mốc vị trí'' lần lượt là $\dfrac{n}{4}$ (cho $Q_1$), $\dfrac{n}{2}$ (cho $M_e = Q_2$) và $\dfrac{3n}{4}$ (cho $Q_3$)!
+\item \textbf{Bẫy lấy nhầm tần số tích lũy $C$:} Chữ $C$ trong công thức là tần số tích lũy của nhóm \textbf{đứng ngay trước} nhóm được chọn ($C < \text{Mốc vị trí}$), nên tử số $(\text{Mốc vị trí} - C)$ luôn $\ge 0$! Nếu trừ ra số âm nghĩa là bạn đã lấy nhầm $cf_m$ thay vì $cf_{m-1}$.
+\item \textbf{Ý nghĩa đọc nhanh cho bài toán Đúng/Sai thực tế:} Top $25\%$ cao nhất có ngưỡng từ $Q_3$ trở lên; $25\%$ thấp nhất nằm dưới $Q_1$; $50\%$ ở chính giữa mẫu tập trung trong đoạn $[Q_1; Q_3]$!
+\item \textbf{Khi nào nên dùng Trung vị $M_e$ thay cho Số trung bình $\overline{x}$?} Khi mẫu số liệu có độ lệch lớn hoặc chứa giá trị ngoại lai (quá lớn/quá nhỏ), $M_e$ phản ánh xu thế trung tâm chuẩn xác hơn $\overline{x}$.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1D5?2-1
+\textbf{Dạng 1. Câu hỏi lý thuyết}
+\begin{enumerate}
+\item Nắm vững ý nghĩa bộ ba tứ phân vị $Q_1, Q_2, Q_3$ chia mẫu số liệu đã sắp xếp không giảm thành $4$ phần bằng nhau (mỗi phần chiếm khoảng $25\%$ số liệu), trong đó $Q_2 \equiv M_e$ chia đôi mẫu ($50\%$).
+\item Kiểm tra đúng kí hiệu trong công thức chuẩn SGK Kết nối tri thức: $u_m$ là đầu mút trái, $n_m$ là tần số của riêng nhóm chứa phân vị, còn $C = n_1 + \dots + n_{m-1}$ là tổng tần số các nhóm đứng trước.
+\end{enumerate}
+Lưu ý: Các nhóm trong bảng ghép nhóm phải được sắp xếp theo thứ tự tăng dần từ trái sang phải (hoặc từ trên xuống dưới) trước khi cộng dồn tần số tích lũy!
+
+%% DANG 1D5?2-2
+\textbf{Dạng 2. Trung vị}
+\begin{enumerate}
+\item Tính cỡ mẫu $n$ và lập dòng tần số tích lũy $cf_1, cf_2, \ldots$ (nếu bảng rời rạc kiểu số nguyên $[a; b]$ thì hiệu chỉnh sang $[a - 0{,}5; b + 0{,}5)$ trước).
+\item Tính mốc $\dfrac{n}{2}$, dò từ trái sang phải tìm nhóm đầu tiên $[u_m; u_{m+1})$ có $cf_m \ge \dfrac{n}{2}$, xác định $u_m, u_{m+1} - u_m, n_m$ và $C = cf_{m-1}$ ($C = 0$ nếu $m = 1$) rồi thay vào công thức $M_e$.
+\end{enumerate}
+Lưu ý: Kể cả khi $cf_m = \dfrac{n}{2}$ vừa khít, vẫn áp dụng đúng công thức ghép nhóm trên (khi đó kết quả sẽ ra sát hoặc bằng mút phải $u_{m+1}$ của nhóm $m$).
+
+%% DANG 1D5?2-3
+\textbf{Dạng 3. Tứ phân vị}
+\begin{enumerate}
+\item Tính cỡ mẫu $n$, lập dòng tần số tích lũy $cf_i$ và tính ba mốc vị trí $\dfrac{n}{4}$ (cho $Q_1$), $\dfrac{2n}{4} = \dfrac{n}{2}$ (cho $Q_2$), $\dfrac{3n}{4}$ (cho $Q_3$).
+\item Với mỗi mốc $\dfrac{kn}{4}$, chọn riêng nhóm $[u_m; u_{m+1})$ đầu tiên có $cf_m \ge \dfrac{kn}{4}$ (lưu ý $Q_1, Q_2, Q_3$ thường nằm ở các nhóm khác nhau nên phải tra lại $u_m, n_m, C$ riêng cho từng phân vị!).
+\end{enumerate}
+Lưu ý: Sau khi tính xong, luôn kiểm tra bất đẳng thức kép $u_m \le Q_k \le u_{m+1}$ và thứ tự bắt buộc $Q_1 \le Q_2 \le Q_3$ để chắc chắn không bấm máy sai.

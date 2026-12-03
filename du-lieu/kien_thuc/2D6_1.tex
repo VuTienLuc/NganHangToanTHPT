@@ -1,0 +1,51 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Định nghĩa:} Cho hai biến cố $A, B$ với $P(B) > 0$. Xác suất của $A$ với điều kiện $B$ đã xảy ra là $\boxed{P(A|B) = \dfrac{P(AB)}{P(B)}}$. Tương tự với $P(A) > 0$: $\boxed{P(B|A) = \dfrac{P(AB)}{P(A)}}$.
+\item \textbf{Mô hình đồng khả năng:} Khi không gian mẫu $\Omega$ hữu hạn có các kết quả đồng khả năng và $n(B) > 0$: $\boxed{P(A|B) = \dfrac{n(AB)}{n(B)}}$ (thu hẹp không gian mẫu về tập $B$).
+\item \textbf{Tính chất \& biến cố đối:} Với $P(B) > 0$, ta luôn có $0 \le P(A|B) \le 1$ và công thức phần bù cùng điều kiện: $\boxed{P(\overline{A}|B) = 1 - P(A|B)}$.
+\item \textbf{Công thức nhân xác suất:} Với hai biến cố $A, B$ bất kỳ: $\boxed{P(AB) = P(B) \cdot P(A|B) = P(A) \cdot P(B|A)}$.
+\item \textbf{Liên hệ tính độc lập:} Với $0 < P(A), P(B) < 1$: $A, B$ độc lập $\iff P(A|B) = P(A) = P(A|\overline{B}) \iff P(AB) = P(A) \cdot P(B)$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item Khẩu quyết đặt mẫu số: Đề ghi \textbf{``biết rằng \dots'', ``trong số \dots'', ``nếu \dots''} thì biến cố đi sau cụm từ đó chính là \textbf{điều kiện đặt sau dấu $|$ và nằm ở mẫu số}!
+\item \textbf{Bẫy biến cố đối cực hay sai:} Chỉ được lấy $1$ trừ khi \textbf{giữ nguyên điều kiện phía sau}: $P(\overline{A}|B) = 1 - P(A|B)$, tuyệt đối \textbf{KHÔNG có} $P(A|\overline{B}) = 1 - P(A|B)$!
+\item Mẹo đọc \textbf{Bảng thống kê $2 \times 2$}: Tính $P(A|B)$ thì chỉ nhìn riêng hàng (hoặc cột) của $B$, lấy \textbf{ô giao $(A \cap B)$ chia cho tổng hàng/cột $B$} (không chia cho tổng toàn bảng $N$).
+\item Mẹo đọc \textbf{Sơ đồ hình cây}: Số ghi trên nhánh tầng 1 là $P(B), P(\overline{B})$; nhánh tầng 2 là $P(A|B), P(\overline{A}|B)$; xác suất biến cố giao ở mút cuối bằng \textbf{tích các nhánh nối tiếp}.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 2D6?1-1
+\textbf{Dạng 1. Công thức lý thuyết}
+\begin{enumerate}
+\item Nắm vững định nghĩa $P(A|B) = \dfrac{P(AB)}{P(B)}$ với điều kiện $P(B) > 0$ và công thức nhân $P(AB) = P(B)P(A|B)$.
+\item Kiểm tra kỹ vị trí biến cố điều kiện sau dấu gạch đứng $|$: mọi phép lấy phần bù chỉ tác động lên biến cố đứng trước dấu $|$, tức $P(\overline{A}|B) = 1 - P(A|B)$.
+\end{enumerate}
+Lưu ý: Hai biến cố độc lập thì $P(A|B) = P(A)$, còn hai biến cố xung khắc ($AB = \varnothing$) với $P(B) > 0$ thì $P(A|B) = 0$ (không nhầm xung khắc với độc lập).
+
+%% DANG 2D6?1-2
+\textbf{Dạng 2. Tính xác suất có điều kiện bằng công thức}
+\begin{enumerate}
+\item Gọi tên biến cố cần tính xác suất $A$ và biến cố điều kiện đã biết $B$ (đi sau từ ``biết rằng'', ``trong các\dots'').
+\item Tính $P(B), P(AB)$ (hoặc đếm trực tiếp $n(B), n(AB)$ trên bảng dữ liệu $2 \times 2$ / phép đếm tổ hợp), rồi áp dụng $P(A|B) = \dfrac{P(AB)}{P(B)} = \dfrac{n(AB)}{n(B)}$.
+\end{enumerate}
+Lưu ý: Khi có $P(A \cup B)$, dùng công thức cộng $P(AB) = P(A) + P(B) - P(A \cup B)$ và De Morgan $P(\overline{A}\overline{B}) = 1 - P(A \cup B)$ để tìm $P(AB)$.
+
+%% DANG 2D6?1-3
+\textbf{Dạng 3. Tính xác suất có điều kiện bằng sơ đồ cây}
+\begin{enumerate}
+\item Vẽ gốc cây tỏa ra các nhánh giai đoạn 1 tương ứng $B$ và $\overline{B}$, ghi xác suất $P(B)$ và $P(\overline{B}) = 1 - P(B)$ lên từng nhánh.
+\item Từ mỗi nút $B, \overline{B}$ vẽ tiếp nhánh giai đoạn 2 cho $A, \overline{A}$ với xác suất điều kiện tương ứng (tổng các nhánh xuất phát từ cùng một nút luôn bằng $1$).
+\item Nhân các xác suất dọc theo đường đi từ gốc đến ngọn để thu được xác suất biến cố giao $P(AB), P(\overline{A}B), \dots$
+\end{enumerate}
+Lưu ý: Trong bài toán rút thăm / lấy vật liên tiếp không hoàn lại, số phần tử ở nhánh tầng 2 giảm đi $1$ so với tầng 1.
+
+%% DANG 2D6?1-4
+\textbf{Dạng 4. Bài toán tổng hợp}
+\begin{enumerate}
+\item Tóm tắt giả thiết thực tế về dạng bảng tần số $2 \times 2$, biểu đồ Venn hoặc sơ đồ cây hai giai đoạn để biểu diễn trọn vẹn các miền giao $AB, A\overline{B}, \overline{A}B, \overline{A}\overline{B}$.
+\item Phối hợp linh hoạt định nghĩa $P(A|B)$, công thức nhân xác suất và tính chất biến cố đối để kiểm tra từng mệnh đề (đặc biệt trong câu hỏi Đúng/Sai 4 ý).
+\end{enumerate}
+Lưu ý: Đổi thống nhất phần trăm (ví dụ $85\% = 0{,}85$) sang số thập phân hoặc phân số tối giản trước khi bấm máy tính và làm tròn theo đúng yêu cầu đề.

@@ -385,8 +385,8 @@ GV_JS = r"""function veGV(t){
  const q0=new URLSearchParams(location.search);
  const st={q:'',lop:q0.get('lop')||L('lop')||'',kieu:'',xep:L('xep')||'muc_luc',xem:L('xem')||'ds',tab:'dang_mo'};
  let BG=[], DE=t.de||[], ghim=L('ghim')||[], gan=L('gan')||[];
- nd.innerHTML=`<div class="g-top"><h2>Bàn làm việc giáo viên<small>Bài giảng trình chiếu · đề kiểm tra trực tuyến</small></h2>
-  <a class="g-btn" href="/_gv/meo.html" target="_blank" rel="noopener" title="Mẹo dạy học hiệu quả với hệ thống: trước – trong – cuối giờ, hằng tuần, phụ đạo, phím tắt, hỏi đáp">💡 Cẩm nang</a>  <button class="g-btn" id="g-bd">📋 Bảng điểm</button>  <button class="g-btn" id="g-th" style="background:#1e40af;color:#fff;border-color:#1e40af">📊 Tổng hợp quá trình</button><a class="g-btn" href="#" id="thoat">Đăng xuất</a></div>
+ nd.innerHTML=`<div class="g-top"><h2>Bàn làm việc giáo viên<small>Bài giảng trình chiếu · đề kiểm tra trực tuyến · sổ tay kiến thức</small></h2>
+  <a class="g-btn" href="/so-tay/" target="_blank" rel="noopener" style="background:#0d9488;color:#fff;border-color:#0d9488" title="Sổ tay Kiến thức trọng tâm &amp; Mẹo nhớ Toán 10, 11, 12 — tải thẻ ảnh khung điện thoại gửi học sinh">📱 Sổ tay &amp; Mẹo nhớ</a>  <a class="g-btn" href="/_gv/meo.html" target="_blank" rel="noopener" title="Mẹo dạy học hiệu quả với hệ thống: trước – trong – cuối giờ, hằng tuần, phụ đạo, phím tắt, hỏi đáp">💡 Cẩm nang</a>  <button class="g-btn" id="g-bd">📋 Bảng điểm</button>  <button class="g-btn" id="g-th" style="background:#1e40af;color:#fff;border-color:#1e40af">📊 Tổng hợp quá trình</button><a class="g-btn" href="#" id="thoat">Đăng xuất</a></div>
   <div class="g-stat" id="g-stat"></div>
   <div class="g-luoi"><section class="g-khoi" aria-labelledby="h-bg"><h3 id="h-bg">📚 Bài giảng <span class="dem" id="bg-dem"></span></h3>
    <div class="g-tim"><div class="o"><span class="kinh" aria-hidden="true">🔍</span><input id="tim" type="search" placeholder="Tìm bài giảng: tên bài, chương, dạng…" aria-label="Tìm bài giảng" autocomplete="off"><kbd>/</kbd></div>
@@ -499,14 +499,16 @@ TRANG_CHU = """<!DOCTYPE html><html lang="vi"><head>""" + KIEU + GV_CSS + """<ti
 <h1>Trang học Toán</h1><p class="phu dau">Thầy Vũ Tiến Lực – Trường THPT Nguyễn Hữu Cảnh</p><div id="nd">Đang tải…</div></div></div><script>""" + GV_JS + """
 const LOP=__LOP__,nd=document.getElementById('nd'),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 fetch('/api/toi',{credentials:'same-origin'}).then(r=>r.json()).then(t=>{
- if(!t.ok){nd.innerHTML='<p>Học sinh đăng nhập bằng tài khoản thầy cấp để làm bài kiểm tra.</p><a href="/dang-nhap/"><button>Đăng nhập</button></a>';return}
+ if(!t.ok){nd.innerHTML='<p>Học sinh đăng nhập bằng tài khoản thầy cấp để làm bài kiểm tra.</p><a href="/dang-nhap/"><button>Đăng nhập</button></a><a class="de" href="/so-tay/" style="margin-top:14px;background:linear-gradient(135deg,#eff6ff,#f0fdfa);border-color:#93c5fd"><b>📱 Sổ tay Kiến thức trọng tâm &amp; Mẹo nhớ (Toán 10 · 11 · 12)</b><span class="nho" style="color:#0f766e;font-weight:700">Xem &amp; tải ảnh →</span></a>';return}
  if(t.doi_mk){location.href='/dang-nhap/?doi=1';return}
  if(t.vai==='gv'){veGV(t);return}
+ const kLop=parseInt(t.lop||'')||'';
  let h='<p>'+(t.vai==='gv'?'Tài khoản giáo viên':'Xin chào <b>'+e(t.ho_ten||'')+'</b>'+(t.lop?' — lớp '+e(t.lop):''))+' · <a href="#" id="thoat">Đăng xuất</a></p>';
  if(t.vai==='gv'){const TT={dang_mo:'đang mở',da_cong_bo:'đã công bố lời giải',da_dong:'đã đóng'};
   h+='<h3>Đề thi — làm thử (không giới hạn lượt, không lưu điểm)</h3>'+((t.de||[]).length?t.de.map(x=>'<a class="de" href="/'+e(x.slug)+'/"><b>'+e(x.ten)+'</b><span class="nho">'+(x.lop||'mọi lớp')+' · '+(TT[x.trang_thai]||'')+'</span></a>').join(''):'<p class="phu">Chưa đăng đề nào.</p>');
   h+='<h3>Bài giảng</h3>'+(LOP.length?LOP.map(l=>'<a class="de" href="/toan'+l+'/"><b>Toán '+l+'</b><span class="nho">mục lục</span></a>').join(''):'<p class="phu">Chưa có bài giảng.</p>')}
- else{h+='<h3>Bài kiểm tra của em</h3>'+((t.de||[]).length?t.de.map(x=>'<a class="de" href="/'+e(x.slug)+'/"><b>'+e(x.ten)+'</b><span class="nho">'+
+ else{h+='<a class="de" href="/so-tay/'+(kLop?'?lop='+kLop:'')+'" style="background:linear-gradient(135deg,#eff6ff,#f0fdfa);border-color:#93c5fd;margin:10px 0 14px"><b>📱 Sổ tay Kiến thức trọng tâm &amp; Mẹo nhớ'+(kLop?' Toán '+kLop:'')+'</b><span class="nho" style="color:#0f766e;font-weight:700">📥 Tải ảnh theo bài</span></a>';
+  h+='<h3>Bài kiểm tra của em</h3>'+((t.de||[]).length?t.de.map(x=>'<a class="de" href="/'+e(x.slug)+'/"><b>'+e(x.ten)+'</b><span class="nho">'+
   (x.da_lam?'Đã làm '+x.da_lam+' lần'+(x.cao_nhat!=null?' · cao nhất '+Number(x.cao_nhat).toFixed(2).replace('.',','):''):'Chưa làm')+(x.con_lai!=null?' · còn '+x.con_lai+' lượt':'')+(x.cong_bo?' · có lời giải':'')+'</span></a>').join(''):'<p class="phu">Hiện chưa có bài kiểm tra nào cho lớp em.</p>');
   h+='<div id="hs-phieu"></div>';
   if((t.loi_nhan||[]).length)h='<div id="loi-nhan">'+t.loi_nhan.map(m=>'<div class="ln" data-id="'+m.id+'"><div class="ln-dau">💌 Thầy nhắn em <span class="nho">'+new Date(m.tao_luc).toLocaleDateString('vi-VN')+'</span></div><div class="ln-noi">'+e(m.noi_dung).replace(/\\n/g,'<br>')+'</div><button class="ln-ok">Em đã đọc 👍</button></div>').join('')+'</div>'+h;
@@ -552,6 +554,11 @@ def ghi_site():
     _dat_trang("dang-nhap", TRANG_DN)
     try:
         ghi_nang_cap_phieu()
+    except Exception:
+        pass
+    try:
+        import the_kien_thuc
+        the_kien_thuc.ghi_trang_so_tay(lambda *_: None)
     except Exception:
         pass
     os.makedirs(os.path.join(SITE, "choi"), exist_ok=True)
@@ -1346,7 +1353,13 @@ def phieu_tai_khoan(lop=""):
 def dang(in_ra=print):
     if not co_node():
         raise RuntimeError("Máy chưa có Node.js (lệnh npx). Cài bản LTS ở https://nodejs.org rồi bấm Đăng lại.")
-    c = cau_hinh(); ghi_site(); ghi_muc_luc()
+    c = cau_hinh()
+    try:
+        import the_kien_thuc
+        the_kien_thuc.cap_nhat_site(in_ra=in_ra)
+    except Exception as e:
+        in_ra(f"   ⚠ Sổ tay thẻ ảnh: {e}")
+    ghi_site(); ghi_muc_luc()
     in_ra("Kiểm tra đăng nhập Cloudflare…")
     rc, ra = _chay(["whoami"], lambda *_: None, 120)
     if rc != 0 or "not authenticated" in ra.lower() or "You are not" in ra:

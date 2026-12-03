@@ -1,0 +1,81 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Định nghĩa cấp số nhân (CSN):} Là một dãy số (hữu hạn hoặc vô hạn), trong đó kể từ số hạng thứ hai, mỗi số hạng đều bằng số hạng đứng ngay trước nó nhân với một số không đổi $q$: $\boxed{u_{n+1} = u_n \cdot q\; (n \in \mathbb{N}^*)}$. Số $q$ gọi là \textbf{công bội}.
+\item \textbf{Số hạng tổng quát:} Nếu cấp số nhân $(u_n)$ có số hạng đầu $u_1$ và công bội $q$ thì $\boxed{u_n = u_1 \cdot q^{n-1}}$ với mọi $n \ge 2$ (mở rộng hai số hạng bất kì với $q \ne 0$: $\boxed{u_n = u_k \cdot q^{n-k}}$).
+\item \textbf{Tính chất trung bình nhân:} Ba số hạng liên tiếp $u_{k-1}, u_k, u_{k+1}$ ($k \ge 2$) luôn thỏa mãn $\boxed{u_k^2 = u_{k-1} \cdot u_{k+1}}$ hay $|u_k| = \sqrt{u_{k-1} \cdot u_{k+1}}$.
+\item \textbf{Tổng $n$ số hạng đầu $S_n = u_1 + u_2 + \dots + u_n$:} Với $\boxed{q \ne 1}$ thì $\boxed{S_n = \dfrac{u_1(1 - q^n)}{1 - q} = \dfrac{u_1(q^n - 1)}{q - 1}}$; trường hợp đặc biệt với $\boxed{q = 1}$ thì $\boxed{S_n = n \cdot u_1}$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Nhận diện nhanh CSN:} Mọi dãy có dạng hàm mũ $\boxed{u_n = A \cdot B^n}$ ($A, B \ne 0$) đều là CSN có số hạng đầu $u_1 = AB$ và công bội $\boxed{q = B}$ (chú ý nếu $u_n = 3 \cdot 2^{2n+1}$ thì $q = 2^2 = 4$, không phải $2$!).
+\item \textbf{Bẫy hai dấu công bội $q$ khi mũ chẵn:} Nếu biết $u_3 / u_1 = q^2 = 9$ thì có \textbf{hai trường hợp $q = 3$ hoặc $q = -3$}, chỉ loại giá trị âm khi đề cho thêm ``CSN có các số hạng dương'' hoặc ``CSN tăng''!
+\item \textbf{Bẫy tổng $1 + q + q^2 + \dots + q^n$:} Dãy bắt đầu từ $q^0 = 1$ đến $q^n$ có tất cả \textbf{$n + 1$ số hạng}, nên tổng bằng $\dfrac{1 - q^{n+1}}{1 - q}$ ($q \ne 1$), rất dễ nhầm thành mũ $n$!
+\item \textbf{Mẹo giải hệ phương trình CSN:} Biểu diễn mọi số hạng theo $u_1, q$, đặt nhân tử chung tối đa rồi \textbf{chia vế theo vế hai phương trình} để triệt tiêu $u_1$, đưa về phương trình một ẩn $q$.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1D2?3-1
+\textbf{Dạng 1. Câu hỏi lý thuyết}
+\begin{enumerate}
+\item Nắm vững định nghĩa $u_{n+1} = u_n \cdot q$, phân biệt số mũ $(n-1)$ trong công thức số hạng tổng quát $u_n = u_1 q^{n-1}$ và số mũ $n$ trong công thức tổng $S_n = \dfrac{u_1(1-q^n)}{1-q}$ ($q \ne 1$).
+\item Xét các trường hợp đặc biệt: nếu $q = 1 \Rightarrow$ dãy hằng; nếu $q = 0 \Rightarrow u_1, 0, 0, \ldots$; nếu $q < 0 \Rightarrow$ dãy đan dấu (không tăng, không giảm).
+\end{enumerate}
+Lưu ý: Từ $u_k^2 = u_{k-1} \cdot u_{k+1}$ chỉ suy ra $u_k = \pm\sqrt{u_{k-1} u_{k+1}}$, không được viết thiếu dấu $\pm$ khi chưa biết dấu của $u_k$.
+
+%% DANG 1D2?3-2
+\textbf{Dạng 2. Nhận diện cấp số nhân, công bội $q$}
+\begin{enumerate}
+\item Với dãy có $u_n \ne 0\; (\forall n \in \mathbb{N}^*)$, lập tỉ số $\dfrac{u_{n+1}}{u_n}$: nếu tỉ số là hằng số $q$ độc lập với $n$ thì $(u_n)$ là CSN có công bội $q$.
+\item Nếu dãy cho dạng liệt kê hữu hạn: kiểm tra $u_{k+1} = u_k \cdot q$ đúng cho mọi cặp liên tiếp.
+\end{enumerate}
+Lưu ý: Tổng của hai CSN có công bội khác nhau (ví dụ $u_n = 2^n + 3^n$) \textbf{không} phải là CSN!
+
+%% DANG 1D2?3-3
+\textbf{Dạng 3. Số hạng tổng quát của cấp số nhân}
+\begin{enumerate}
+\item Chuyển toàn bộ các phương trình giả thiết về hai ẩn $u_1$ và $q$ nhờ $u_k = u_1 q^{k-1}$, nhóm nhân tử chung ở từng phương trình.
+\item Chia hai phương trình vế theo vế để khử $u_1$, giải tìm $q$, thế ngược tìm $u_1$ rồi viết $u_n = u_1 \cdot q^{n-1}$.
+\end{enumerate}
+Lưu ý: Trước khi chia hai phương trình, kiểm tra nhanh xem $u_1 = 0$ hoặc $q = 1$ (nếu có công thức tổng) có thỏa mãn hệ không.
+
+%% DANG 1D2?3-4
+\textbf{Dạng 4. Tìm số hạng cụ thể trong cấp số nhân}
+\begin{enumerate}
+\item Dùng công thức $u_n = u_1 q^{n-1}$ hoặc liên hệ trực tiếp $u_n = u_k \cdot q^{n-k}$ ($q \ne 0$) để tìm $u_n$ hoặc tìm $q$.
+\item Nếu hỏi số $A$ là số hạng thứ mấy: giải phương trình mũ $u_1 \cdot q^{n-1} = A \iff q^{n-1} = \dfrac{A}{u_1}$ tìm số nguyên dương $n$.
+\end{enumerate}
+Lưu ý: Cặp số hạng cách đều trong CSN có tích bằng nhau: nếu $p + r = m + k$ thì $u_p \cdot u_r = u_m \cdot u_k$.
+
+%% DANG 1D2?3-5
+\textbf{Dạng 5. Điều kiện để dãy số là cấp số nhân}
+\begin{enumerate}
+\item Ba số $a, b, c$ khác $0$ theo thứ tự lập thành CSN khi và chỉ khi $\boxed{b^2 = a \cdot c}$.
+\item Khi biết tổng và tích của $3$ số lập thành CSN, đặt ba số là $\dfrac{x}{q},\; x,\; xq$ thì tích bằng $x^3$ giải ra ngay $x$!
+\end{enumerate}
+Lưu ý: Sau khi giải phương trình $b^2 = ac$ tìm tham số, nên thay lại kiểm tra xem có trường hợp nào làm $a = b = 0, c \ne 0$ (không lập thành CSN theo thứ tự $a, b, c$) để loại bỏ!
+
+%% DANG 1D2?3-6
+\textbf{Dạng 6. Tính tổng của cấp số nhân}
+\begin{enumerate}
+\item Xác định số hạng đầu $u_1$, công bội $q$ và đếm chính xác số lượng số hạng $n$ của tổng.
+\item Nếu $q = 1$, dùng $S_n = n u_1$; nếu $q \ne 1$, dùng $S_n = \dfrac{u_1(q^n - 1)}{q - 1}$ (tiện khi $q > 1$) hoặc $S_n = \dfrac{u_1(1 - q^n)}{1 - q}$ (tiện khi $q < 1$).
+\end{enumerate}
+Lưu ý: Dạng tổng số lặp chữ số $S = 9 + 99 + 999 + \dots + \underbrace{99\ldots 9}_{n\text{ chữ số}}$: tách $99\ldots 9 = 10^k - 1$, đưa về tổng CSN $\sum_{k=1}^n 10^k - n = \dfrac{10(10^n - 1)}{9} - n$ (với chữ số $a$ bất kì thì nhân $\dfrac{a}{9}$ vào kết quả trên).
+
+%% DANG 1D2?3-7
+\textbf{Dạng 7. Kết hợp cấp số nhân và cấp số cộng}
+\begin{enumerate}
+\item Viết hệ phương trình kết hợp tính chất trung bình cộng ($x + z = 2y$ khi lập thành CSC) và trung bình nhân ($b^2 = ac$ khi lập thành CSN).
+\item Ưu tiên biểu diễn cả ba số theo một đại lượng gốc: hoặc theo công sai $d$ ($u_1, u_1+d, u_1+2d$), hoặc theo công bội $q$ ($u_1, u_1 q, u_1 q^2$) rồi thế vào điều kiện còn lại để giải phương trình bậc hai theo $q$ hoặc $d$.
+\end{enumerate}
+Lưu ý: Chú ý điều kiện đề bài như ``các số phân biệt'' ($d \ne 0, q \ne 1$) hoặc ``các số tăng dần'' để chọn đúng nghiệm.
+
+%% DANG 1D2?3-8
+\textbf{Dạng 8. Toán thực tế áp dụng cấp số nhân}
+\begin{enumerate}
+\item Nhận diện dấu hiệu CSN thực tế: đại lượng tăng/giảm theo \textbf{tỉ lệ phần trăm cố định} $r\%$ mỗi kì ($q = 1 + r\%$ nếu tăng, $q = 1 - r\%$ nếu khấu hao/giảm) hoặc gấp lên $k$ lần (phân đôi tế bào, bàn cờ hạt thóc, lãi kép, chu kì bán rã).
+\item Lãi kép vốn gốc $A$ gửi một lần với lãi suất $r$/kì sau $n$ kì thu được $\boxed{T_n = A(1 + r)^n}$; nếu đầu mỗi kì gửi đều đặn số tiền $a$ thì sau $n$ kì thu được tổng CSN $\boxed{S_n = \dfrac{a(1+r)[(1+r)^n - 1]}{r}}$.
+\end{enumerate}
+Lưu ý: Phân biệt rõ ``số lượng sinh ra ở lần phân chia thứ $n$'' ($u_n$) với ``tổng cộng sau $n$ giai đoạn'' ($S_n$).

@@ -1,0 +1,34 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Đồ thị có trọng số:} Đồ thị mà mỗi cạnh $e = uv$ được gán một số $w(e)$ gọi là \textbf{trọng số} (biểu thị quãng đường, thời gian, chi phí...). \textbf{Độ dài của một đường đi} là \textbf{tổng trọng số} của các cạnh trên đường đi đó.
+\item \textbf{Bài toán tìm đường đi ngắn nhất:} Trong đồ thị có trọng số không âm ($w(e) \ge 0$), tìm đường đi từ đỉnh xuất phát $A$ đến đỉnh đích $B$ có độ dài (tổng trọng số) nhỏ nhất.
+\item \textbf{Thuật toán Dijkstra (tìm đường đi ngắn nhất từ đỉnh nguồn $A$):}
+  $\bullet$ \textit{Khởi tạo:} Đặt nhãn $L(A) = 0$ (chưa cố định các đỉnh, riêng $A$ nhỏ nhất được chọn cố định đầu tiên), các đỉnh còn lại $L(v) = +\infty$.\\
+  $\bullet$ \textit{Bước lặp:} Từ đỉnh $u$ vừa được cố định nhãn, xét mọi đỉnh $v$ chưa cố định kề với $u$ và cập nhật nhãn theo công thức $\boxed{L(v) := \min\big\{L(v),\; L(u) + w(uv)\big\}}$ (ghi nhớ đỉnh liền trước $u$ nếu nhãn được cải thiện); sau đó chọn đỉnh chưa cố định có nhãn $L$ nhỏ nhất để \textbf{cố định nhãn}, lặp lại tới khi cố định được đỉnh đích $B$.
+\item \textbf{Truy vết đường đi:} Khi $B$ đã cố định với độ dài ngắn nhất $L(B)$, lần ngược theo chuỗi ``đỉnh liền trước'' từ $B$ lùi về $A$ rồi viết xuôi lại lộ trình $A \to \dots \to B$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Bẫy ``đi tắt ít cạnh tưởng là ngắn nhất'':} Cạnh nối trực tiếp $AB$ có trọng số $20$ vẫn dài hơn đường vòng qua 3 cạnh $A \to C \to D \to B$ có trọng số $4 + 5 + 6 = 15$! Độ dài đường đi trong đồ thị trọng số là \textbf{tổng trọng số}, không phải số cạnh.
+\item \textbf{Mẹo kẻ bảng Dijkstra chuẩn chỉnh không sót bước:} Ghi nhãn mỗi ô dạng $\big(d;\, u\big)$ = (khoảng cách tốt nhất hiện tại; đi từ đỉnh $u$ sang). Mỗi dòng khoanh dấu `*` vào ô nhỏ nhất chưa khoanh, gạch `-` cho các cột đã khoanh ở những dòng dưới!
+\item \textbf{Bẫy điều kiện trọng số:} Thuật toán Dijkstra chỉ đảm bảo đúng khi mọi cạnh có \textbf{trọng số không âm ($w(e) \ge 0$)}. Với bài toán ``tìm phương án nhiều chặng nhất'' hay có chu trình Hamilton tối ưu (TSP ít đỉnh), không nhầm lẫn với Dijkstra!
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1C2?3-1
+\textbf{Dạng 1. Bài toán tìm đường đi ngắn nhất}
+\begin{enumerate}
+\item Lập bảng các cột tương ứng các đỉnh của đồ thị (đặt đỉnh xuất phát $A$ ở cột đầu tiên với nhãn $(0, A)^*$ và các cột khác là $\infty$).
+\item Ở mỗi bước, từ đỉnh $u^*$ vừa cố định có nhãn $L(u)$, cộng $L(u) + w(uv)$ cho các đỉnh $v$ kề với $u$ chưa cố định; nếu nhỏ hơn nhãn cũ của $v$ thì ghi nhãn mới $\big(L(u)+w(uv),\, u\big)$, rồi cố định đỉnh có nhãn nhỏ nhất trong toàn dòng cho tới khi khoanh được đỉnh đích $B$.
+\end{enumerate}
+Lưu ý: Nếu ở một bước có hai đỉnh chưa cố định cùng đạt nhãn nhỏ nhất bằng nhau, ta được phép chọn cố định bất kì một trong hai đỉnh đó trước, kết quả độ dài ngắn nhất cuối cùng không đổi.
+
+%% DANG 1C2?3-2
+\textbf{Dạng 2. Tổng hợp}
+\begin{enumerate}
+\item Nếu bài toán yêu cầu đi từ $A$ đến $B$ \textbf{bắt buộc ghé qua đỉnh trung gian $C$}: tách thành hai bài toán tìm đường đi ngắn nhất từ $A \to C$ và từ $C \to B$, tổng độ dài ngắn nhất bằng $L_{\min}(A,C) + L_{\min}(C,B)$.
+\item Với bài toán người giao hàng (đi qua tất cả các đỉnh trên đồ thị nhỏ 4--5 đỉnh rồi quay về đỉnh xuất phát với tổng chi phí nhỏ nhất): liệt kê $\dfrac{(n-1)!}{2}$ chu trình Hamilton phân biệt và so sánh tổng trọng số.
+\end{enumerate}
+Lưu ý: Phân biệt rõ ``đường đi ngắn nhất từ $A$ đến $B$'' (dùng Dijkstra, không cần qua hết các đỉnh) với ``chu trình Hamilton có tổng trọng số nhỏ nhất'' (phải qua tất cả các đỉnh).

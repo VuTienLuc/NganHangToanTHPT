@@ -1,0 +1,58 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Biến cố hợp:} Cho hai biến cố $A$ và $B$ (cùng phép thử). Biến cố ``Ít nhất một trong hai biến cố $A$ hoặc $B$ xảy ra'' gọi là \textbf{biến cố hợp} của $A$ và $B$, kí hiệu $\boxed{A \cup B}$. Số phần tử: $\boxed{n(A \cup B) = n(A) + n(B) - n(A \cap B)}$.
+\item \textbf{Hai biến cố xung khắc:} $A$ và $B$ được gọi là \textbf{xung khắc} nếu chúng không đồng thời xảy ra trong một lần thực hiện phép thử, tức là $\boxed{A \cap B = \varnothing}$ (suy ra $P(AB) = 0$).
+\item \textbf{Quy tắc cộng cho hai biến cố xung khắc:} Nếu $A$ và $B$ xung khắc ($A \cap B = \varnothing$) thì $\boxed{P(A \cup B) = P(A) + P(B)}$. Mở rộng cho $k$ biến cố đôi một xung khắc: $P(A_1 \cup \dots \cup A_k) = P(A_1) + \dots + P(A_k)$.
+\item \textbf{Quy tắc cộng cho hai biến cố bất kì:} Với hai biến cố $A, B$ bất kì, luôn có $\boxed{P(A \cup B) = P(A) + P(B) - P(AB)}$.
+\item \textbf{Liên hệ với biến cố đối:} Hai biến cố đối $A$ và $\overline{A}$ xung khắc và $A \cup \overline{A} = \Omega$ nên $\boxed{P(\overline{A}) = 1 - P(A)}$; luật De Morgan: $\overline{A \cup B} = \overline{A}\,\overline{B}$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Từ khóa bắt sóng Biến cố hợp:} Đề hỏi ``\textbf{hoặc} $A$ \textbf{hoặc} $B$'', ``\textbf{ít nhất một} trong hai'', ``chia trường hợp loại trừ nhau'' $\to$ lập biến cố hợp $A \cup B$ và dùng Quy tắc Cộng!
+\item \textbf{Bẫy kinh điển -- Quên trừ phần giao $P(AB)$:} Khi $A, B$ CÓ THỂ cùng xảy ra (như hai xạ thủ cùng bắn trúng bia, hoặc số chia hết cho $2$ hay $3$), cộng thẳng $P(A) + P(B)$ sẽ tính trùng $P(AB)$!
+\item \textbf{Combo Cộng + Nhân khi $A, B$ độc lập:} Nếu $A, B$ độc lập thì $P(AB) = P(A)P(B)$, khi đó $\boxed{P(A \cup B) = P(A) + P(B) - P(A)P(B)} = 1 - P(\overline{A})P(\overline{B})$.
+\item \textbf{Phân biệt Xung khắc vs Đối nhau:} ``Đối nhau $\Rightarrow$ Xung khắc'', nhưng ``Xung khắc $\not\Rightarrow$ Đối nhau'' (hai biến cố đối vừa phải có $A \cap B = \varnothing$, vừa phải có $A \cup B = \Omega$ nên $P(A) + P(B) = 1$).
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1D9?2-1
+\textbf{Dạng 1. Câu hỏi lý thuyết}
+\begin{enumerate}
+\item Kiểm tra điều kiện $A \cap B = \varnothing$ để nhận biết hai biến cố có xung khắc hay không (ví dụ ``lấy được 2 bi đỏ'' và ``lấy được ít nhất 1 bi xanh'' khi chọn 2 bi là xung khắc, thậm chí đối nhau).
+\item Đối chiếu công thức cộng tổng quát $P(A \cup B) = P(A) + P(B) - P(AB)$ và trường hợp riêng $P(AB) = 0$ khi xung khắc.
+\end{enumerate}
+Lưu ý: Nếu đề cho $P(A), P(B)$ và $P(A \cup B)$, ta tính ngược được $P(AB) = P(A) + P(B) - P(A \cup B)$ để kiểm tra xem chúng xung khắc ($=0$) hay độc lập ($= P(A)P(B)$).
+
+%% DANG 1D9?2-2
+\textbf{Dạng 2. Xác định và đếm số phần tử biến cố hợp}
+\begin{enumerate}
+\item Đếm riêng số phần tử của tập $A$, tập $B$ và tập giao $A \cap B$ (các kết quả thỏa mãn đồng thời cả hai điều kiện).
+\item Áp dụng công thức bao hàm -- loại trừ $n(A \cup B) = n(A) + n(B) - n(A \cap B)$, rồi chia cho $n(\Omega)$ để được xác suất $P(A \cup B)$.
+\end{enumerate}
+Lưu ý: Ví dụ chọn số từ $1$ đến $100$ chia hết cho $3$ hoặc $5$: phải lấy số bội của $3$ ($33$) cộng số bội của $5$ ($20$) trừ đi số bội của $15$ ($6$), được $47$ số.
+
+%% DANG 1D9?2-3
+\textbf{Dạng 3. Quy tắc cộng cho hai biến cố xung khắc}
+\begin{enumerate}
+\item Chia biến cố cần tính xác suất $E$ thành các trường hợp tách rời, không giao nhau: $E = A_1 \cup A_2 \cup \dots \cup A_k$ với $A_i \cap A_j = \varnothing\ (i \ne j)$.
+\item Tính xác suất từng trường hợp $P(A_i)$ rồi cộng lại: $P(E) = P(A_1) + P(A_2) + \dots + P(A_k)$.
+\end{enumerate}
+Lưu ý: Ví dụ ``chọn 4 học sinh có ít nhất 3 nam'' tách thành 2 biến cố xung khắc: $A_1$ (3 nam, 1 nữ) và $A_2$ (4 nam); hoặc ``đúng 1 trong 2 người độc lập bắn trúng'' tách thành $A\overline{B} \cup \overline{A}B$ xung khắc nên $P = P(A)P(\overline{B}) + P(\overline{A})P(B)$.
+
+%% DANG 1D9?2-4
+\textbf{Dạng 4. Quy tắc cộng cho hai biến cố bất kì}
+\begin{enumerate}
+\item Xác định $P(A)$, $P(B)$ và tính xác suất phần giao $P(AB)$ (bằng đếm phần tử $n(A \cap B)/n(\Omega)$, từ giả thiết đề cho, hoặc từ $P(A)P(B)$ nếu $A, B$ độc lập).
+\item Thay vào công thức $P(A \cup B) = P(A) + P(B) - P(AB)$ để tìm đại lượng cần hỏi.
+\end{enumerate}
+Lưu ý: Khi đề hỏi xác suất ``cả $A$ và $B$ đều KHÔNG xảy ra'' ($\overline{A}\,\overline{B}$), ta tính $P(A \cup B)$ trước rồi lấy $P(\overline{A}\,\overline{B}) = 1 - P(A \cup B)$.
+
+%% DANG 1D9?2-5
+\textbf{Dạng 5. Tính xác suất biến cố hợp bằng sơ đồ hình cây}
+\begin{enumerate}
+\item Dựng sơ đồ hình cây biểu diễn đầy đủ các giai đoạn của phép thử và tính xác suất từng nhánh lá bằng quy tắc nhân dọc nhánh.
+\item Đánh dấu tất cả các nút lá thỏa mãn biến cố hợp (các nhánh lá khác nhau luôn đôi một xung khắc!), rồi CỘNG xác suất của các nhánh lá đó lại.
+\end{enumerate}
+Lưu ý: Khẩu quyết vàng của sơ đồ cây: ``Đi DỌC theo một nhánh thì NHÂN -- Gom NGANG nhiều nhánh lá thỏa mãn thì CỘNG''!

@@ -20,7 +20,7 @@ export async function onRequest({ request: req, env, next: tiep }) {
     if (/^\/choi\/\d{6}\/?$/.test(p) && env.ASSETS) return env.ASSETS.fetch(new Request(new URL('/choi/', u), req));
     return next();
   }
-  if (!seg || seg === 'index.html' || seg === 'api' || seg === 'dang-nhap' || seg === '404.html' || seg.startsWith('_') || seg === 'favicon.ico')
+  if (!seg || seg === 'index.html' || seg === 'api' || seg === 'dang-nhap' || seg === 'so-tay' || seg === '404.html' || seg.startsWith('_') || seg === 'favicon.ico')
     return next();
   const ph = await docPhien(env, req);
   const veDangNhap = () => Response.redirect(`${u.origin}/dang-nhap/?ve=${encodeURIComponent(p + u.search)}`, 302);

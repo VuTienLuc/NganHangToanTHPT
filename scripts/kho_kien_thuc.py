@@ -144,10 +144,17 @@ Hãy soạn phần **KIẾN THỨC TRỌNG TÂM** cho {'TỪNG bài' if nhieu el
 {"- Mỗi bài mở đầu bằng MỘT dòng riêng: %%% BAI <mã bài> (đúng mã ghi ở tiêu đề ### mỗi bài)." if nhieu else ""}
 - Cấu trúc mỗi bài:
 {"  %%% BAI " + vi_du if nhieu else ""}
-  \\textbf{{1. Kiến thức cần nhớ}}
+  \\textbf{{1. Kiến thức trọng tâm}}
   \\begin{{itemize}}
-  \\item …
+  \\item … (4–6 ý cốt lõi, công thức đóng khung $\\boxed{{…}}$)
   \\end{{itemize}}
+
+  %% MEO_NHO
+  \\textbf{{Mẹo nhớ nhanh \\& Bẫy hay sai}}
+  \\begin{{itemize}}
+  \\item … (3–4 khẩu quyết dễ nhớ, mẹo bấm Casio, lưu ý tránh bẫy hay sai)
+  \\end{{itemize}}
+
   \\textbf{{2. Phương pháp giải các dạng}}
   %% DANG {d0}
   \\textbf{{Dạng 1. <tên dạng>}}

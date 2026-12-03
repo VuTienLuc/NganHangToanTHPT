@@ -903,6 +903,17 @@ def de_in_song_song(x, log):
     cong_viec["de_in"] = os.path.relpath(thu, GOC)
 
 
+def cap_nhat_so_tay_nen(cac_bai=None, dang_web=True):
+    """Tự động kết xuất lại thẻ ảnh điện thoại cho bài vừa lưu/nhập và đẩy lên Cloudflare Pages nếu đã dựng dự án."""
+    try:
+        import the_kien_thuc, thi_truc_tuyen as T
+        the_kien_thuc.cap_nhat_site(cac_bai=cac_bai, in_ra=lambda *_: None)
+        if dang_web and T.cau_hinh().get("da_tao_du_an") and not cong_viec.get("dang_chay"):
+            dang_thi_nen()
+    except Exception:
+        pass
+
+
 def dang_thi_nen(viec=None, sau=None):
     """Đổi đề (nếu có) rồi đăng thư mục thi-truc-tuyen/site lên Cloudflare Pages; `sau` chạy tiếp (vd tạo bộ đề in)."""
     import thi_truc_tuyen as T
@@ -958,6 +969,32 @@ class XuLy(BaseHTTPRequestHandler):
             if u.path == "/trinh-chieu-app":
                 return self.gui(200, open(os.path.join(GOC, "khung", "TrinhChieu", "ung_dung_trinh_chieu.html"), "rb").read(),
                                 "text/html; charset=utf-8")
+            if u.path == "/so-tay":
+                self.send_response(302); self.send_header("Location", "/so-tay/"); self.end_headers(); return
+            if u.path.startswith("/so-tay/"):
+                import the_kien_thuc
+                goc_st = os.path.realpath(the_kien_thuc.THU_SITE_SOTAY)
+                sub = u.path[len("/so-tay/"):] or "index.html"
+                if sub in ("index.html", "du-lieu.json") and not os.path.exists(os.path.join(goc_st, sub)):
+                    the_kien_thuc.ghi_trang_so_tay(lambda *_: None)
+                fp = os.path.realpath(os.path.join(goc_st, sub))
+                if (fp == goc_st or fp.startswith(goc_st + os.sep)) and os.path.isfile(fp):
+                    ext = os.path.splitext(fp)[1].lower()
+                    loai = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
+                            ".png": "image/png"}.get(ext, "application/octet-stream")
+                    return self.gui(200, open(fp, "rb").read(), loai)
+                return self.gui(404, {"loi": "Chưa có thẻ ảnh cho bài này."})
+            if u.path == "/so-tay-zip":
+                from urllib.parse import quote
+                import the_kien_thuc
+                lop_q = (q.get("lop") or [""])[0]
+                ch_q = (q.get("chuong") or [""])[0]
+                du_lieu_zip = the_kien_thuc.dong_goi_zip(lop=int(lop_q) if lop_q.isdigit() else None, chuong=ch_q or None)
+                ten_z = f"TheKienThuc_Toan{lop_q or 'THPT'}{('_' + ch_q) if ch_q else ''}.zip"
+                self.send_response(200); self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(len(du_lieu_zip)))
+                self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(ten_z))
+                self.end_headers(); self.wfile.write(du_lieu_zip); return
             if u.path == "/phbl-slide":
                 rel_p = (q.get("p") or [""])[0]
                 if rel_p:
@@ -1468,19 +1505,36 @@ class XuLy(BaseHTTPRequestHandler):
                 except Exception as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
             if u.path.startswith("/api/kho-kt/"):
-                import kho_kien_thuc as K
+                import kho_kien_thuc as K, the_kien_thuc as TK
                 viec = u.path.rsplit("/", 1)[1]
                 try:
                     if viec == "ds":
                         return self.gui(200, {"ok": True, "bai": K.danh_sach(d.get("lop") or 12)})
                     if viec == "doc":
-                        return self.gui(200, {"ok": True, "noi_dung": K.doc(d["bai"])})
+                        b = d["bai"]
+                        mf = TK.ma_tep(b)
+                        co_anh = os.path.exists(os.path.join(TK.THU_ANH, mf + ".png"))
+                        return self.gui(200, {"ok": True, "noi_dung": K.doc(b), "ma_tep": mf, "co_anh": co_anh})
                     if viec == "luu":
-                        return self.gui(200, {"ok": True, "so_pp": K.luu(d["bai"], d.get("noi_dung") or "")})
+                        so_pp = K.luu(d["bai"], d.get("noi_dung") or "")
+                        if (d.get("noi_dung") or "").strip():
+                            threading.Thread(target=cap_nhat_so_tay_nen,
+                                             args=([d["bai"]], bool(d.get("tu_dang_web", True))), daemon=True).start()
+                        return self.gui(200, {"ok": True, "so_pp": so_pp, "ma_tep": TK.ma_tep(d["bai"])})
                     if viec == "nhap":
-                        return self.gui(200, {"ok": True, "ket_qua": K.nhap(d.get("van_ban") or "", d.get("bai"))})
+                        kq = K.nhap(d.get("van_ban") or "", d.get("bai"))
+                        cac_ok = [x[0] for x in kq if x[1] >= 0]
+                        if cac_ok:
+                            threading.Thread(target=cap_nhat_so_tay_nen,
+                                             args=(cac_ok, bool(d.get("tu_dang_web", True))), daemon=True).start()
+                        return self.gui(200, {"ok": True, "ket_qua": kq})
                     if viec == "prompt":
                         return self.gui(200, {"ok": True, "noi_dung": K.prompt(d.get("bai") or [])})
+                    if viec == "dong-bo-web":
+                        if cong_viec.get("dang_chay"):
+                            return self.gui(200, {"ok": False, "loi": "Đang có tác vụ nền khác chạy, đợi xong rồi bấm lại."})
+                        threading.Thread(target=dang_thi_nen, daemon=True).start()
+                        return self.gui(200, {"ok": True})
                 except Exception as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
             if u.path == "/api/kien-thuc":

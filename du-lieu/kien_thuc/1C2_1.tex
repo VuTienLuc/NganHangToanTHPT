@@ -1,0 +1,41 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Đồ thị $G = (V, E)$:} Gồm tập hợp hữu hạn khác rỗng các \textbf{đỉnh} $V$ và tập hợp các \textbf{cạnh} $E$ nối các cặp đỉnh. Hai đầu mút của một cạnh là hai đỉnh \textbf{kề nhau}. Cạnh có hai đầu mút trùng nhau gọi là \textbf{khuyên}; hai cạnh cùng nối một cặp đỉnh gọi là \textbf{cạnh bội}. \textbf{Đơn đồ thị} là đồ thị không có khuyên và không có cạnh bội.
+\item \textbf{Bậc của đỉnh:} Bậc của đỉnh $A$, kí hiệu $d(A)$, là số cạnh nhận $A$ làm đầu mút, trong đó \textbf{mỗi khuyên tại $A$ được tính 2 lần}. Đỉnh bậc $0$ là \textbf{đỉnh cô lập}; đỉnh bậc $1$ là \textbf{đỉnh treo}.
+\item \textbf{Định lí bắt tay (Bổ đề bắt tay):} Trong mọi đồ thị $G = (V, E)$ có $m = |E|$ cạnh, tổng bậc của tất cả các đỉnh bằng hai lần số cạnh: $\boxed{\sum_{v \in V} d(v) = 2m}$. \textbf{Hệ quả:} Số đỉnh có bậc lẻ trong mọi đồ thị luôn là một \textbf{số chẵn}.
+\item \textbf{Đường đi, chu trình, liên thông:} \textbf{Đường đi} độ dài $k$ từ $A$ đến $B$ là dãy $k$ cạnh nối tiếp mà không có cạnh nào lặp lại; đường đi khép kín ($A \equiv B$, độ dài $\ge 1$) là \textbf{chu trình}. Đồ thị \textbf{liên thông} nếu luôn có đường đi giữa hai đỉnh phân biệt bất kì.
+\item \textbf{Đồ thị đầy đủ $K_n$:} Đơn đồ thị gồm $n$ đỉnh mà mọi cặp đỉnh phân biệt đều kề nhau; mỗi đỉnh có bậc $n-1$ và số cạnh là $\boxed{m = C_n^2 = \dfrac{n(n-1)}{2}}$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Bẫy đếm thiếu tại KHUYÊN:} Một khuyên tại đỉnh $A$ có hai đầu dây cùng cắm vào $A$ nên làm bậc $d(A)$ tăng thêm \textbf{$+2$} (nếu cộng $+1$ sẽ làm tổng bậc bị lẻ, sai ngay Định lí bắt tay!).
+\item \textbf{Mẹo bác bỏ đồ thị không tồn tại trong 3 giây:} Hễ tổng bậc các đỉnh là \textbf{số lẻ} (tương đương có một số lẻ các đỉnh bậc lẻ, ví dụ ``$9$ người mỗi người bắt tay đúng $3$ người'') $\to$ kết luận ngay \textbf{KHÔNG TỒN TẠI}!
+\item \textbf{Tính chất Dirichlet cho đơn đồ thị $n$ đỉnh ($n \ge 2$):} Bậc mỗi đỉnh tối đa là $n-1$, và không thể cùng lúc có đỉnh bậc $0$ (cô lập) lẫn đỉnh bậc $n-1$ (nối với mọi đỉnh khác) $\implies$ luôn có \textbf{ít nhất 2 đỉnh cùng bậc}!
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1C2?1-1
+\textbf{Dạng 1. Câu hỏi về đỉnh, cạnh của đồ thị}
+\begin{enumerate}
+\item Liệt kê chính xác tập đỉnh $V$, tập cạnh $E$; kiểm tra sự xuất hiện của khuyên (nối $A$ với $A$) và cạnh bội (nhiều cạnh nối cùng cặp $AB$) để phân loại đơn đồ thị hay đa đồ thị.
+\item Với bài toán đếm số trận đấu vòng tròn / bắt tay đôi một giữa $n$ đối tượng: mô hình hóa thành đồ thị đầy đủ $K_n$ có số cạnh $m = \dfrac{n(n-1)}{2}$.
+\end{enumerate}
+Lưu ý: Trong đơn đồ thị $n$ đỉnh, số cạnh $m$ luôn thỏa mãn $0 \le m \le \dfrac{n(n-1)}{2}$; nếu đồ thị liên thông có $n$ đỉnh thì ít nhất có $m \ge n - 1$ cạnh.
+
+%% DANG 1C2?1-2
+\textbf{Dạng 2. Câu hỏi về bậc của đồ thị}
+\begin{enumerate}
+\item Để tính bậc $d(v)$ trên hình vẽ: khoanh một vòng tròn nhỏ quanh đỉnh $v$ và đếm số giao điểm của vòng tròn đó với các nét cạnh (khuyên cắt vòng tròn tại 2 điểm nên tự động được tính bằng $2$!).
+\item Áp dụng phương trình $\sum_{v \in V} d(v) = 2m$ để tìm số cạnh $m$ khi biết bậc các đỉnh, hoặc tìm bậc còn thiếu / số đỉnh của đồ thị đều bậc $k$ ($n\cdot k = 2m$).
+\end{enumerate}
+Lưu ý: Kiểm tra thêm điều kiện $d(v) \le n - 1$ nếu đề bài cho trước đồ thị là \textbf{đơn đồ thị}.
+
+%% DANG 1C2?1-3
+\textbf{Dạng 3. Câu hỏi tổng hợp}
+\begin{enumerate}
+\item Chuyển bài toán thực tế (mạng giao thông, giải đấu thể thao, mạng xã hội, sơ đồ phòng ban) thành đồ thị bằng cách xác định rõ ``đối tượng nào là đỉnh, quan hệ nào là cạnh''.
+\item Kết hợp xét tính liên thông, tìm đường đi / chu trình và nguyên lí Dirichlet hoặc hệ quả chẵn -- lẻ của Định lí bắt tay để suy luận.
+\end{enumerate}
+Lưu ý: Một đường đi có thể đi qua một \textbf{đỉnh} nhiều lần miễn là không đi lặp lại \textbf{cạnh} nào; nếu không đỉnh nào lặp lại thì gọi là đường đi sơ cấp.

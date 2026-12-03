@@ -1,0 +1,92 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Giai thừa:} $n! = 1 \cdot 2 \cdots n$ ($n \in \mathbb{N}^*$); quy ước $\boxed{0! = 1}$ và công thức hạ bậc $n! = n \cdot (n-1)!$.
+\item \textbf{Hoán vị} (sắp thứ tự \textbf{đủ $n$} phần tử khác nhau, $n \ge 1$): $\boxed{P_n = n!}$. Mở rộng: \textbf{Hoán vị bàn tròn} $n$ người có $(n-1)!$ cách; \textbf{Hoán vị lặp} $n$ phần tử gồm các nhóm giống nhau $n_1, \dots, n_r$ có $\dfrac{n!}{n_1!\dots n_r!}$ cách.
+\item \textbf{Chỉnh hợp} (chọn $k$ phần tử từ $n$ phần tử rồi \textbf{sắp thứ tự}, $1 \le k \le n$): $\boxed{A_n^k = \dfrac{n!}{(n-k)!} = n(n-1)\dots(n-k+1)}$ (đặc biệt $A_n^n = P_n = n!$).
+\item \textbf{Tổ hợp} (chọn $k$ phần tử từ $n$ phần tử \textbf{không phân biệt thứ tự}, $0 \le k \le n$): $\boxed{C_n^k = \dfrac{n!}{k!(n-k)!}}$; liên hệ $\boxed{A_n^k = k! \cdot C_n^k}$.
+\item \textbf{Tính chất tổ hợp:} $C_n^0 = C_n^n = 1$, $C_n^1 = n$; đối xứng $\boxed{C_n^k = C_n^{n-k}}$; công thức Pascal $\boxed{C_n^{k-1} + C_n^k = C_{n+1}^k}$ ($1 \le k \le n$).
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item Khẩu quyết chọn công thức trong 3 giây: \textbf{Xếp hết $n$ phần tử $\to P_n$}; \textbf{Chọn $k$ trong $n$ có gắn vị trí/chức vụ khác nhau (có thứ tự) $\to A_n^k$}; \textbf{Chọn $k$ trong $n$ lập nhóm bình đẳng (không thứ tự) $\to C_n^k$}.
+\item Hai kỹ thuật xếp chỗ kinh điển: \textbf{``Đứng cạnh nhau''} $\to$ buộc thành \textbf{1 khối}, xếp khối rồi nhân hoán vị nội bộ khối; \textbf{``Không đứng cạnh nhau''} $\to$ xếp nhóm còn lại trước tạo \textbf{vách ngăn (khe trống)} rồi chèn vào.
+\item \textbf{Bẫy hình học:} Từ $n$ điểm phân biệt (không 3 điểm nào thẳng hàng) tạo được $C_n^2$ đoạn thẳng, $C_n^3$ tam giác, nhưng tạo được $\boxed{A_n^2}$ véctơ khác $\overrightarrow{0}$ (vì $\overrightarrow{AB} \ne \overrightarrow{BA}$)!
+\item \textbf{Bẫy điều kiện $n, k$:} Giải phương trình chứa $P_n, A_n^k, C_n^k$ bắt buộc đặt điều kiện $n, k \in \mathbb{N}$ và $k \le n$ ($1 \le k \le n$ với $A_n^k$) trước khi rút gọn giai thừa.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 0D8?2-1
+\textbf{Dạng 1. Lý thuyết tổng hợp về hoán vị, chỉnh hợp, tổ hợp}
+\begin{enumerate}
+\item Đọc kỹ đề xem lấy hết $n$ phần tử hay chỉ chọn $k$ phần tử ($k < n$).
+\item Thử đổi chỗ hai phần tử vừa chọn: nếu tạo ra kết quả mới thì dùng chỉnh hợp $A_n^k$ (có thứ tự), nếu kết quả không đổi thì dùng tổ hợp $C_n^k$ (không thứ tự).
+\end{enumerate}
+Lưu ý: Phân công $3$ người làm lớp trưởng, lớp phó, bí thư dùng $A_n^3$; chọn $3$ người đi trực nhật chung dùng $C_n^3$.
+
+%% DANG 0D8?2-2
+\textbf{Dạng 2. Bài toán có biểu thức hoán vị, chỉnh hợp, tổ hợp}
+\begin{enumerate}
+\item Đặt điều kiện xác định cho ẩn số tự nhiên ($n, k \in \mathbb{N}, k \le n$).
+\item Thay công thức giai thừa $P_n = n!$, $A_n^k = \dfrac{n!}{(n-k)!}$, $C_n^k = \dfrac{n!}{k!(n-k)!}$, rút gọn nhân tử giai thừa chung để đưa về phương trình đại số.
+\item Giải tìm ẩn và đối chiếu điều kiện nguyên không âm.
+\end{enumerate}
+Lưu ý: Với trắc nghiệm, có thể thử trực tiếp các giá trị nguyên nhỏ bằng phím \texttt{nPr}, \texttt{nCr} trên máy tính cầm tay.
+
+%% DANG 0D8?2-3
+\textbf{Dạng 3. Bài toán đếm số tự nhiên}
+\begin{enumerate}
+\item Nếu tập nguồn không có chữ số $0$ và lập số $k$ chữ số đôi một khác nhau từ $n$ chữ số: áp dụng ngay $A_n^k$.
+\item Nếu tập nguồn có chữ số $0$ hoặc yêu cầu có mặt chữ số nhất định: chọn chữ số hàng đầu khác $0$ trước, sau đó chọn và xếp các vị trí còn lại bằng $A$ hoặc chọn bộ chữ số bằng $C$ rồi hoán vị.
+\end{enumerate}
+Lưu ý: Nếu đề yêu cầu các chữ số tăng dần hoặc giảm dần (ngặt), mỗi tập con $k$ chữ số khác $0$ chỉ xếp được đúng $1$ số duy nhất nên dùng $C_n^k$.
+
+%% DANG 0D8?2-4
+\textbf{Dạng 4. Bài toán chọn người}
+\begin{enumerate}
+\item Phân loại đối tượng theo nhóm (nam/nữ, khối 10/11/12\dots) và chia trường hợp theo yêu cầu đề bài (hoặc dùng phần bù nếu có ``ít nhất'').
+\item Trong mỗi trường hợp, dùng tổ hợp $C$ chọn đủ số người từ từng nhóm rồi nhân các kết quả với nhau.
+\end{enumerate}
+Lưu ý: Nếu chọn người xong còn phân công nhiệm vụ cụ thể khác nhau thì nhân thêm giai thừa tương ứng.
+
+%% DANG 0D8?2-5
+\textbf{Dạng 5. Bài toán chọn đối tượng khác}
+\begin{enumerate}
+\item Xác định tổng số đồ vật (quả cầu, thẻ số, bông hoa, câu hỏi\dots) theo từng loại màu sắc hoặc tính chất.
+\item Dùng tổ hợp $C_n^k$ kết hợp quy tắc cộng, quy tắc nhân hoặc đếm phần bù để tính số cách chọn bộ phần tử thỏa mãn.
+\end{enumerate}
+Lưu ý: Trong toán đếm, các vật cùng màu/cùng loại nếu dùng để tính xác suất cổ điển vẫn được xem là phân biệt để đảm bảo đồng khả năng.
+
+%% DANG 0D8?2-6
+\textbf{Dạng 6. Bài toán có yếu tố hình học}
+\begin{enumerate}
+\item Xác định số điểm cần chọn để tạo thành một hình: đoạn thẳng/đường thẳng cần $2$ điểm ($C_n^2$), véctơ khác $\overrightarrow{0}$ cần $2$ điểm có thứ tự ($A_n^2$), tam giác cần $3$ điểm không thẳng hàng ($C_n^3$).
+\item Nếu có các điểm thẳng hàng hoặc song song, lấy tổng số cách chọn trừ đi các bộ điểm suy biến (thẳng hàng) và cộng bù nếu nhiều bộ điểm cùng tạo ra 1 đường thẳng.
+\end{enumerate}
+Lưu ý: Số đường chéo của đa giác lồi $n$ đỉnh ($n \ge 4$) bằng tổng số đoạn thẳng nối $2$ đỉnh trừ đi $n$ cạnh: $C_n^2 - n = \dfrac{n(n-3)}{2}$.
+
+%% DANG 0D8?2-7
+\textbf{Dạng 7. Bài toán xếp chỗ (không tròn, không lặp)}
+\begin{enumerate}
+\item Xếp tự do $n$ người vào $n$ ghế hàng ngang dùng $P_n = n!$; xếp $k$ người vào $n$ ghế ($k \le n$) dùng $A_n^k$.
+\item Nếu có nhóm phải ngồi cạnh nhau: buộc nhóm đó thành 1 phần tử lớn, xếp các phần tử rồi nhân hoán vị nội bộ nhóm buộc.
+\item Nếu có nhóm không ngồi cạnh nhau: xếp nhóm còn lại trước (có $m!$ cách), tạo ra $m+1$ khoảng trống (kể cả 2 đầu) rồi xếp nhóm kia vào các khoảng trống bằng $A_{m+1}^k$.
+\end{enumerate}
+Lưu ý: Vẽ sơ đồ các vách ngăn để đếm chính xác số khoảng trống là $m+1$ (không phải $m-1$).
+
+%% DANG 0D8?2-8
+\textbf{Dạng 8. Hoán vị bàn tròn}
+\begin{enumerate}
+\item Cố định $1$ người làm mốc trên bàn tròn để khử tính xoay vòng.
+\item Xếp $n-1$ người còn lại vào $n-1$ vị trí quanh mốc theo hàng ngang, thu được $(n-1)!$ cách.
+\end{enumerate}
+Lưu ý: Nếu trên bàn tròn các ghế đã được đánh số cố định (hoặc có điểm mốc phân biệt sẵn) thì đưa về hoán vị thẳng $n!$.
+
+%% DANG 0D8?2-9
+\textbf{Dạng 9. Hoán vị lặp}
+\begin{enumerate}
+\item Đếm tổng số phần tử cần xếp là $n$ và số lượng phần tử giống hệt nhau trong từng loại là $n_1, n_2, \dots, n_r$ ($n_1 + \dots + n_r = n$).
+\item Áp dụng công thức $\dfrac{n!}{n_1! n_2! \dots n_r!}$ (tương đương chọn vị trí cho từng loại bằng $C_n^{n_1} \cdot C_{n-n_1}^{n_2}\dots$).
+\end{enumerate}
+Lưu ý: Nếu lập số tự nhiên từ các chữ số lặp mà có mặt chữ số $0$, nhớ trừ đi các trường hợp chữ số $0$ đứng đầu.

@@ -1,0 +1,44 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Đường đi Euler \& Chu trình Euler:} \textbf{Đường đi Euler} trong đồ thị $G$ là đường đi qua \textbf{tất cả các cạnh} của $G$, mỗi cạnh \textbf{đúng một lần}. Đường đi Euler khép kín (đỉnh đầu trùng đỉnh cuối) gọi là \textbf{chu trình Euler}.
+\item \textbf{Định lí Euler (cho đồ thị liên thông $G$):}
+  $\bullet$ $G$ có \textbf{chu trình Euler} $\iff$ \textbf{mọi đỉnh của $G$ đều có bậc chẵn} ($0$ đỉnh bậc lẻ).\\
+  $\bullet$ $G$ có \textbf{đường đi Euler} (không khép kín) $\iff$ $G$ có \textbf{đúng 2 đỉnh bậc lẻ} (đường đi bắt buộc xuất phát ở một đỉnh lẻ và kết thúc ở đỉnh lẻ còn lại).
+\item \textbf{Đường đi Hamilton \& Chu trình Hamilton:} \textbf{Đường đi Hamilton} là đường đi qua \textbf{tất cả các đỉnh} của $G$, mỗi đỉnh \textbf{đúng một lần}. \textbf{Chu trình Hamilton} là chu trình bắt đầu từ đỉnh $v$, đi qua tất cả các đỉnh còn lại mỗi đỉnh đúng một lần rồi quay về $v$.
+\item \textbf{Định lí Ore \& Định lí Dirac (điều kiện đủ có chu trình Hamilton cho đơn đồ thị $n \ge 3$ đỉnh):}
+  \textbf{Ore:} Mọi cặp đỉnh \textbf{không kề nhau} $u, v$ đều có $\boxed{d(u) + d(v) \ge n}$. \textbf{Dirac:} Mọi đỉnh $v$ đều có $\boxed{d(v) \ge \dfrac{n}{2}}$.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item \textbf{Khẩu quyết vàng phân biệt ngay tức khắc:} \textbf{``Euler đi hết CẠNH (vẽ một nét liền không nhấc bút) -- Hamilton đi hết ĐỈNH (người giao hàng thăm mỗi thành phố đúng 1 lần)''}!
+\item \textbf{Bảng tra nhanh Euler bằng cách đếm số đỉnh bậc lẻ $k$ (đồ thị liên thông):} $k = 0 \to$ có chu trình Euler (và cũng là đường đi Euler); $k = 2 \to$ chỉ có đường đi Euler (nối 2 đỉnh lẻ); $k \ge 4 \to$ \textbf{KHÔNG có cả hai} (như bài toán 7 cây cầu Königsberg có $4$ đỉnh bậc lẻ $3,3,3,5$)!
+\item \textbf{Bẫy quên điều kiện LIÊN THÔNG:} Tất cả các đỉnh đều có bậc chẵn nhưng đồ thị tách rời thành 2 chu trình riêng biệt thì \textbf{KHÔNG} có chu trình Euler!
+\item \textbf{Bẫy đảo ngược Định lí Dirac / Ore:} Dirac ($d(v) \ge \frac{n}{2}$) chỉ là \textbf{điều kiện ĐỦ}, không phải điều kiện cần! Đa giác vòng $C_5, C_6$ đều có bậc $2 < \frac{n}{2}$ nhưng \textbf{vẫn có chu trình Hamilton}.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 1C2?2-1
+\textbf{Dạng 1. Đường đi Euler}
+\begin{enumerate}
+\item Kiểm tra đồ thị (bỏ qua đỉnh cô lập nếu có) có \textbf{liên thông} hay không, sau đó tính bậc của tất cả các đỉnh và đếm số đỉnh bậc lẻ $k$.
+\item Kết luận theo $k \in \{0, 2, \ge 4\}$. Để chỉ ra đường đi/chu trình cụ thể (thuật toán Fleury): xuất phát từ đỉnh bất kì (nếu $k=0$) hoặc từ 1 trong 2 đỉnh bậc lẻ (nếu $k=2$), xóa dần cạnh đã đi và \textbf{tránh đi qua cầu} (cạnh mà xóa đi làm đồ thị mất liên thông) trừ khi không còn lựa chọn khác.
+\end{enumerate}
+Lưu ý: Bài toán ``vẽ hình bằng một nét liền không nhấc bút và không tô trùng nét'' chính là bài toán kiểm tra tồn tại đường đi hoặc chu trình Euler.
+
+%% DANG 1C2?2-2
+\textbf{Dạng 2. Đường đi Hamilton}
+\begin{enumerate}
+\item Kiểm tra nhanh điều kiện đủ Dirac ($d(v) \ge \frac{n}{2}$) hoặc Ore ($d(u)+d(v) \ge n$ với $u, v$ không kề nhau) để khẳng định có chu trình Hamilton.
+\item Để tìm trực tiếp hoặc chứng minh \textbf{không tồn tại} chu trình Hamilton: dùng quy tắc (a) đồ thị có \textbf{đỉnh treo} (bậc $1$) thì không có chu trình Hamilton; (b) tại đỉnh bậc $2$, cả hai cạnh kề nó bắt buộc phải nằm trong chu trình Hamilton; (c) xóa 1 đỉnh (khớp) mà đồ thị tách thành $\ge 2$ thành phần liên thông thì không có chu trình Hamilton.
+\end{enumerate}
+Lưu ý: Nếu đồ thị có hơn $2$ đỉnh treo thì không thể có cả đường đi Hamilton (vì các đỉnh treo chỉ có thể làm đỉnh đầu hoặc đỉnh cuối!).
+
+%% DANG 1C2?2-3
+\textbf{Dạng 3. Câu hỏi tổng hợp}
+\begin{enumerate}
+\item Đọc kĩ yêu cầu bài toán thực tế: ``xe phun nước rửa sạch mọi con phố, nhân viên kiểm tra mọi đường ống'' $\to$ đi hết cạnh (\textbf{Euler}); ``shipper giao hàng tới mọi địa điểm, tua du lịch qua mọi thành phố'' $\to$ đi hết đỉnh (\textbf{Hamilton}).
+\item Vận dụng đồng thời Định lí Euler và các quy tắc Hamilton trên cùng một đồ thị để chọn các mệnh đề đúng/sai (một đồ thị có thể có Euler mà không có Hamilton, hoặc ngược lại, hoặc có cả hai như $K_5$).
+\end{enumerate}
+Lưu ý: Đồ thị đầy đủ $K_n$ ($n \ge 3$) luôn có chu trình Hamilton với mọi $n \ge 3$, nhưng chỉ có chu trình Euler khi $n$ là \textbf{số lẻ} (vì mỗi đỉnh có bậc $n-1$ chẵn)!

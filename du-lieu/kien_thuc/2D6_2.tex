@@ -1,0 +1,52 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Công thức xác suất toàn phần (2 nhánh):} Với hai biến cố $A, B$ thỏa $0 < P(B) < 1$: $\boxed{P(A) = P(B) \cdot P(A|B) + P(\overline{B}) \cdot P(A|\overline{B})}$.
+\item \textbf{Mở rộng hệ đầy đủ:} Nếu $B_1, B_2, \dots, B_n$ đôi một xung khắc, $B_1 \cup \dots \cup B_n = \Omega$ và $P(B_i) > 0$ thì $\boxed{P(A) = \sum_{i=1}^{n} P(B_i) \cdot P(A|B_i)}$.
+\item \textbf{Công thức Bayes (2 nhánh):} Với $P(A) > 0, 0 < P(B) < 1$: $\boxed{P(B|A) = \dfrac{P(B) \cdot P(A|B)}{P(A)}}$, tức là $\boxed{P(B|A) = \dfrac{P(B)P(A|B)}{P(B)P(A|B) + P(\overline{B})P(A|\overline{B})}}$.
+\item \textbf{Công thức Bayes tổng quát:} Xác suất ngược cho nguyên nhân $B_k$ ($1 \le k \le n$) khi đã biết kết quả $A$: $\boxed{P(B_k|A) = \dfrac{P(B_k) \cdot P(A|B_k)}{\sum_{i=1}^{n} P(B_i) \cdot P(A|B_i)}}$.
+\item \textbf{Ý nghĩa thực tiễn:} Xác suất toàn phần tính xác suất \textbf{kết quả $A$} ở giai đoạn sau; công thức Bayes cập nhật ngược xác suất \textbf{nguyên nhân $B_k$} khi kết quả $A$ đã xảy ra.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item Khẩu quyết vàng trên sơ đồ cây: \textbf{``Nhánh nối tiếp thì NHÂN -- Nhiều nhánh cùng tới đích $A$ thì CỘNG (Toàn phần); Bayes = Nhánh cần tìm chia Tổng các nhánh tới $A$''}.
+\item Nhận diện nhanh chiều thời gian: Hỏi biến cố ở \textbf{bước 2 / kết quả cuối} $\to$ dùng \textbf{Xác suất toàn phần}; biết kết quả ở bước 2, hỏi ngược về \textbf{nguồn gốc / lô hàng / bệnh ở bước 1} $\to$ dùng \textbf{Bayes}!
+\item \textbf{Bẫy bài toán xét nghiệm y học:} ``Độ nhạy / dương tính thật'' là $P(+|\text{Bệnh})$; ``dương tính giả'' là $P(+|\text{Không bệnh}) = 1 - P(-|\text{Không bệnh})$. Tuyệt đối không nhầm $P(+|\text{Bệnh})$ với $P(\text{Bệnh}|+)$!
+\item Kiểm tra nhanh: Tổng xác suất các nguyên nhân ban đầu luôn bằng $1$: $P(B) + P(\overline{B}) = 1$ (hoặc $\sum P(B_i) = 1$).
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 2D6?2-1
+\textbf{Dạng 1. Công thức lý thuyết}
+\begin{enumerate}
+\item Phân biệt rõ vai trò biến cố nguyên nhân giai đoạn 1 ($B, \overline{B}$ hoặc hệ đầy đủ $B_1, \dots, B_n$) và biến cố kết quả giai đoạn 2 ($A$).
+\item Đối chiếu đúng cấu trúc $P(A) = P(B)P(A|B) + P(\overline{B})P(A|\overline{B})$ và công thức đảo chiều điều kiện Bayes $P(B|A) = \dfrac{P(B)P(A|B)}{P(A)}$.
+\end{enumerate}
+Lưu ý: Tử số của công thức Bayes cho $P(B_k|A)$ luôn là đúng một số hạng $P(B_k)P(A|B_k)$ nằm trong tổng xác suất toàn phần ở mẫu số.
+
+%% DANG 2D6?2-2
+\textbf{Dạng 2. Tính xác suất bằng công thức xác suất toàn phần}
+\begin{enumerate}
+\item Chia quá trình ngẫu nhiên thành 2 giai đoạn; gọi $B, \overline{B}$ (hoặc $B_1, \dots, B_n$) là hệ đầy đủ các trường hợp ở giai đoạn 1 và tính $P(B_i)$.
+\item Xác định biến cố đích $A$ ở giai đoạn 2 cùng các xác suất có điều kiện $P(A|B_i)$ ứng với từng nhánh.
+\item Thay vào công thức $P(A) = \sum P(B_i) \cdot P(A|B_i)$ để thu được xác suất của $A$.
+\end{enumerate}
+Lưu ý: Nếu đề hỏi biến cố đối $\overline{A}$ (ví dụ lấy được chính phẩm khi đề cho tỉ lệ phế phẩm), có thể tính $P(A)$ trước rồi lấy $P(\overline{A}) = 1 - P(A)$.
+
+%% DANG 2D6?2-3
+\textbf{Dạng 3. Tính xác suất bằng công thức xác suất Bayes}
+\begin{enumerate}
+\item Gọi $A$ là biến cố kết quả đã quan sát được (sau từ ``biết rằng'', ``nếu kết quả là\dots'') và $B_k$ là biến cố nguyên nhân ở giai đoạn trước cần tính xác suất.
+\item Lập sơ đồ cây hoặc liệt kê cặp tích $T_i = P(B_i) \cdot P(A|B_i)$ cho mọi nhánh dẫn tới $A$, tính tổng $P(A) = \sum T_i$.
+\item Tính xác suất Bayes bằng tỉ số $P(B_k|A) = \dfrac{T_k}{\sum T_i}$.
+\end{enumerate}
+Lưu ý: Để tránh sai số làm tròn trung gian trên Casio, hãy lưu các tích $T_i$ vào biến nhớ \texttt{A, B, C} hoặc bấm trực tiếp một phân thức duy nhất rồi mới làm tròn ở bước cuối.
+
+%% DANG 2D6?2-4
+\textbf{Dạng 4. Bài toán tổng hợp}
+\begin{enumerate}
+\item Vẽ một sơ đồ hình cây duy nhất ghi đủ xác suất trên mọi nhánh cho bài toán nhiều nguồn (nhà máy phân xưởng, hộp bi chuyển tiếp, chẩn đoán y khoa, lọc tin nhắn rác).
+\item Giải quyết tuần tự: ý hỏi xác suất xảy ra hiện tượng dùng công thức toàn phần; ý hỏi tỉ lệ đóng góp của một nguồn cụ thể dùng công thức Bayes.
+\end{enumerate}
+Lưu ý: Trong bài toán chuyển vật từ hộp I sang hộp II rồi lấy tiếp từ hộp II, biến cố giai đoạn 1 là loại vật đã chuyển từ hộp I sang hộp II.

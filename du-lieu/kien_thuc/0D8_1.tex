@@ -1,0 +1,69 @@
+\textbf{1. Kiến thức trọng tâm}
+\begin{itemize}
+\item \textbf{Quy tắc cộng:} Một công việc được hoàn thành bởi \textbf{một trong hai} phương án $A$ hoặc $B$ (không trùng nhau). Nếu phương án $A$ có $m$ cách và phương án $B$ có $n$ cách thì có $\boxed{m + n}$ cách hoàn thành công việc (mở rộng $k$ phương án rời nhau: $n_1 + n_2 + \dots + n_k$).
+\item \textbf{Quy tắc nhân:} Một công việc gồm \textbf{hai công đoạn liên tiếp} $A$ và $B$. Nếu công đoạn $A$ có $m$ cách và ứng với mỗi cách đó công đoạn $B$ có $n$ cách thì có $\boxed{m \cdot n}$ cách hoàn thành công việc (mở rộng $k$ công đoạn: $n_1 \cdot n_2 \cdots n_k$).
+\item \textbf{Sơ đồ hình cây:} Biểu diễn trực quan các phương án/công đoạn theo từng nhánh nối tiếp; tổng số cách thực hiện bằng tổng số nhánh cuối cùng (đỉnh lá) của cây.
+\item \textbf{Quy tắc bù trừ (đếm phần bù):} Khi đếm trực tiếp phức tạp, lấy tổng số cách không ràng buộc trừ đi số cách vi phạm điều kiện: $\boxed{|A| = |\Omega| - |\overline{A}|}$. Với hai tập hợp hữu hạn bất kỳ: $\boxed{|A \cup B| = |A| + |B| - |A \cap B|}$.
+\item \textbf{Nguyên tắc lập số tự nhiên $\overline{a_1a_2\dots a_k}$:} Chữ số hàng cao nhất phải khác $0$ ($a_1 \ne 0$); luôn ưu tiên chọn vị trí có điều kiện đặc biệt (chẵn, lẻ, chia hết cho $5$\dots) trước.
+\end{itemize}
+
+%% MEO_NHO
+\textbf{Mẹo nhớ nhanh \& Bẫy hay sai}
+\begin{itemize}
+\item Khẩu quyết phân biệt: \textbf{``Hoặc $\to$ Cộng, Và $\to$ Nhân''} -- chọn \textbf{1 phương án là xong việc} thì cộng; phải đi \textbf{qua đủ mọi công đoạn} mới xong việc thì nhân.
+\item Gặp từ khóa \textbf{``ít nhất một''} hoặc điều kiện phủ định rắc rối $\to$ dùng ngay \textbf{đếm phần bù} (Tổng số cách trừ đi trường hợp ``không có phần tử nào'').
+\item \textbf{Bẫy chữ số $0$ khi đếm số chẵn khác nhau:} Lập số chẵn $\overline{abc}$ từ tập có chứa $0$, nếu chọn $c$ trước sẽ ảnh hưởng đến $a \ne 0$, bắt buộc \textbf{chia 2 trường hợp rời nhau}: $c = 0$ và $c \ne 0$, rồi cộng kết quả!
+\item \textbf{Bẫy đếm trùng:} Quy tắc cộng chỉ đúng khi các trường hợp \textbf{đôi một rời nhau}; nếu hai trường hợp có phần chung thì phải trừ đi phần giao $|A \cap B|$.
+\end{itemize}
+
+\textbf{2. Phương pháp giải các dạng}
+%% DANG 0D8?1-1
+\textbf{Dạng 1. Bài toán chỉ sử dụng quy tắc cộng}
+\begin{enumerate}
+\item Chia công việc thành các phương án độc lập, đôi một không trùng nhau sao cho thực hiện 1 phương án là hoàn thành công việc.
+\item Đếm số cách thực hiện riêng từng phương án, sau đó cộng tất cả kết quả lại.
+\end{enumerate}
+Lưu ý: Kiểm tra kỹ xem có kết quả nào xuất hiện ở cả hai phương án hay không để tránh đếm lặp.
+
+%% DANG 0D8?1-2
+\textbf{Dạng 2. Bài toán chỉ sử dụng quy tắc nhân}
+\begin{enumerate}
+\item Phân tích công việc thành các công đoạn liên tiếp bắt buộc phải thực hiện đủ theo thứ tự.
+\item Đếm số cách chọn ở từng công đoạn (chú ý sự phụ thuộc nếu không được lặp lại) rồi nhân các số cách với nhau.
+\end{enumerate}
+Lưu ý: Công đoạn nào bị ràng buộc chặt hơn thì xếp lên chọn trước để số cách ở công đoạn sau không bị thay đổi.
+
+%% DANG 0D8?1-3
+\textbf{Dạng 3. Bài toán kết hợp quy tắc cộng và quy tắc nhân}
+\begin{enumerate}
+\item Chia bài toán lớn thành các trường hợp (phương án) rời nhau.
+\item Trong mỗi trường hợp, chia nhỏ thành các bước liên tiếp và dùng quy tắc nhân để tính số cách.
+\item Dùng quy tắc cộng tổng hợp kết quả của tất cả các trường hợp.
+\end{enumerate}
+Lưu ý: Trình bày rõ ``Trường hợp 1, Trường hợp 2\dots''; trong cùng 1 trường hợp thì nhân, xong các trường hợp mới cộng.
+
+%% DANG 0D8?1-4
+\textbf{Dạng 4. Bài toán dùng quy tắc bù trừ}
+\begin{enumerate}
+\item Đếm tổng số cách thực hiện khi bỏ qua điều kiện ràng buộc ($|\Omega|$) và phát biểu mệnh đề đối lập $\overline{A}$.
+\item Đếm số cách của trường hợp đối lập $|\overline{A}|$, suy ra kết quả $|A| = |\Omega| - |\overline{A}|$ (hoặc dùng $|A \cup B| = |A| + |B| - |A \cap B|$).
+\end{enumerate}
+Lưu ý: Phủ định của ``có ít nhất 1 nam'' là ``toàn nữ''; phủ định của ``đôi một khác nhau'' là ``có ít nhất 2 phần tử trùng nhau''.
+
+%% DANG 0D8?1-5
+\textbf{Dạng 5. Bài toán đếm số tự nhiên}
+\begin{enumerate}
+\item Gọi dạng số cần lập $\overline{a_1a_2\dots a_k}$ ($a_1 \ne 0$) và xác định các chữ số có được phép lặp lại hay phải đôi một khác nhau.
+\item Chọn chữ số cho hàng có điều kiện đặc biệt trước (hàng đơn vị nếu số chẵn/lẻ/chia hết cho $5$; hàng đầu nếu so sánh lớn/nhỏ), chia trường hợp nếu vướng chữ số $0$.
+\item Chọn lần lượt các hàng còn lại và áp dụng quy tắc nhân, quy tắc cộng.
+\end{enumerate}
+Lưu ý: Đọc kỹ đề hỏi ``các chữ số khác nhau'' hay ``số tự nhiên bất kỳ'' (được lặp chữ số).
+
+%% DANG 0D8?1-6
+\textbf{Dạng 6. Sơ đồ hình cây}
+\begin{enumerate}
+\item Từ gốc xuất phát, vẽ các nhánh cấp 1 ứng với các khả năng của bước thứ nhất.
+\item Từ mỗi đầu nhánh cấp 1, vẽ tiếp các nhánh cấp 2 thỏa mãn điều kiện của bước tiếp theo cho đến khi hoàn thành công việc.
+\item Đếm tổng số nhánh tận cùng (lá) để kết luận số cách.
+\end{enumerate}
+Lưu ý: Sơ đồ hình cây đặc biệt hiệu quả khi số trường hợp ít hoặc các bước sau phụ thuộc không đều vào bước trước.
