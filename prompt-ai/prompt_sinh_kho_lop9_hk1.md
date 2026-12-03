@@ -6,6 +6,40 @@ Dán nguyên khối dưới đây vào Antigravity (mở đúng thư mục NganH
 
 Em đọc `AGENTS.md`, `mau_cau_moi.tex` và `.agents/workflows/nhap-kho.md` trước. Nhiệm vụ: soạn câu hỏi **TỰ LUẬN lớp 9** để ngân hàng đủ ra đề ôn thi cuối HK I theo ma trận mới (Phụ lục 5): 10 câu tự luận, 1 NB · 6 TH · 2 VD · 1 VDC, chương trình Toán 9 KNTT (Chương III căn thức, IV hệ thức lượng, V đường tròn, và Chương I, II phần đã học).
 
+## Mô tả cấu trúc đề (nguyên văn Phụ lục 5, hướng dẫn kiểm tra cuối HK I Toán 9, năm học 2026 – 2027)
+
+**I. Cấu trúc đề**
+- Câu 1. Rút gọn biểu thức chứa căn bậc 2.
+- Câu 2. Giải phương trình và bất phương trình: a) Phương trình tích. b) Giải phương trình chứa ẩn ở mẫu. c) Bất phương trình bậc nhất một ẩn.
+- Câu 3. Tỉ số lượng giác của góc nhọn.
+- Câu 4. a) Viết biểu thức thu gọn liên quan đến diện tích, chu vi: hình chữ nhật và hình tròn/hình quạt tròn; hình vuông và hình tròn/hình quạt tròn. b) Tìm x thỏa điều kiện cho trước, hoặc tính giá trị biểu thức khi cho x, y.
+- Câu 5. Giải bài toán bằng cách lập phương trình chứa ẩn ở mẫu hoặc hệ phương trình.
+- Câu 6. Hình học: các vấn đề liên quan đến vuông góc, song song, bằng nhau, tiếp tuyến đường tròn; tính độ dài, chu vi, diện tích.
+
+**II. Ma trận** (10 câu tự luận; NB 1 · TH 6 · VD 2 · VDC 1; tỉ lệ 10% · 60% · 20% · 10%)
+| Chủ đề | Đơn vị kiến thức | NB | TH | VD | VDC | Tỉ lệ |
+|---|---|---|---|---|---|---|
+| Căn thức | Căn bậc hai của số thực không âm | | 1 | | | 10% |
+| Phương trình, hệ phương trình | Phương trình quy về phương trình bậc nhất một ẩn | 1 | 1 | | | 20% |
+| | Phương trình và hệ phương trình bậc nhất hai ẩn | | | 1 | | 10% |
+| Bất phương trình | Bất phương trình bậc nhất một ẩn | | 1 | | | 10% |
+| Hệ thức lượng trong tam giác vuông | Tỉ số lượng giác của góc nhọn; một số hệ thức về cạnh và góc trong tam giác vuông | | 1 | | | 10% |
+| Đường tròn | Đường tròn. Tiếp tuyến của đường tròn | | 1 | | | 10% |
+| | Tiếp tuyến của đường tròn | | | 1 | | 10% |
+| | Độ dài của cung tròn. Diện tích hình quạt tròn và hình vành khuyên | | 1 | | 1 | 20% |
+
+**III. Bản đặc tả** (mức độ kiến thức, kĩ năng cần kiểm tra, đánh giá)
+- Căn bậc hai của số thực không âm. *Thông hiểu:* thực hiện được một số phép tính đơn giản về căn bậc hai của số thực không âm.
+- Phương trình quy về phương trình bậc nhất một ẩn. *Nhận biết:* nhận biết được phương trình tích dạng (ax + b)(cx + d) = 0. *Thông hiểu:* giải được phương trình chứa ẩn ở mẫu quy về bậc nhất.
+- Phương trình và hệ phương trình bậc nhất hai ẩn. *Vận dụng:* giải quyết được một số vấn đề thực tiễn gắn với hệ hai phương trình bậc nhất hai ẩn.
+- Bất phương trình bậc nhất một ẩn. *Thông hiểu:* giải được bất phương trình bậc nhất một ẩn.
+- Tỉ số lượng giác của góc nhọn, một số hệ thức về cạnh và góc trong tam giác vuông. *Thông hiểu:* giải quyết được một số bài toán thực tiễn đơn giản gắn với tỉ số lượng giác của góc nhọn (ví dụ: tính độ dài đoạn thẳng).
+- Đường tròn. Tiếp tuyến của đường tròn. *Thông hiểu:* dùng kiến thức về đường tròn hoặc tính chất của hai tiếp tuyến cắt nhau để chứng minh vuông góc.
+- Tiếp tuyến của đường tròn. *Vận dụng:* vận dụng tiếp tuyến để giải quyết các bài toán không quen thuộc.
+- Độ dài của cung tròn, diện tích hình quạt tròn và hình vành khuyên. *Thông hiểu:* giải quyết được một số vấn đề thực tiễn gắn với đường tròn. *Vận dụng cao:* tính được độ dài cung tròn, diện tích hình quạt tròn, diện tích hình vành khuyên (hình giới hạn bởi hai đường tròn đồng tâm).
+
+**Yêu cầu bám đặc tả:** mỗi câu soạn ra phải đúng mức độ và đúng cách hỏi ghi trong đặc tả của dòng đó (câu NB chỉ nhận biết dạng phương trình tích; câu TH chỉ cần một đến hai bước; câu VD là tình huống thực tiễn hoặc bài chưa quen; câu VDC là bài tìm x hoặc tính toán tổng hợp về cung, quạt, vành khuyên). Trước mỗi câu ghi thêm một dòng chú thích `% dac ta: <dòng đặc tả tương ứng>` để thầy đối chiếu.
+
 ## Quy tắc chung
 - Mỗi câu một khối `\begin{bt}%[<mã dạng>] … \loigiai{…} \end{bt}` (môi trường `bt`, không `\choice`, không `\shortans`). Ý nhỏ dùng `\begin{enumerate}[a)] \item … \end{enumerate}`.
 - Mã dạng: thay dấu `?` bằng chữ mức N/H/V/C, ví dụ `9D3?9-1` mức TH viết `%[9D3H9-1]`. Mã nằm đúng bảng dưới; cần tra thêm: `python3 scripts/tra_dang.py "<từ khoá>"`.
