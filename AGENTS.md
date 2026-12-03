@@ -27,6 +27,7 @@ Thầy dạy Toán THPT (Trường THPT Nguyễn Hữu Cảnh, TP.HCM), sách K�
 7. KHÔNG sửa/xoá: `cau-hoi/` bằng tay hàng loạt, `khung/`, `scripts/` có sẵn, `du-lieu/lich_su_dung.json`, `de-da-ra/`. Không xoá file (dời vào `_cu/`).
 8. Mỗi lần gọi NotebookLM: tối đa ~10 câu hoặc 1 dạng; yêu cầu trả **JSON trong khối ```json**; lưu nguyên văn vào `ai-nhap/tho/` trước khi xử lý.
 9. NotebookLM lỗi đăng nhập → bảo thầy chạy `nlm login` trong Terminal; MCP hỏng hẳn → chuyển chế độ thủ công (xem `notebooklm/HUONG_DAN_NOTEBOOKLM.md`).
+10. **Sau MỖI lần sửa `scripts/ung_dung.html`** (kể cả khi chỉ thêm nút): chạy `python3 scripts/kiem_tra_giao_dien.py` tới khi in «✓ ung_dung.html ổn» rồi mới commit. Không dán/ghi lại file từ bản xem trước bị rút gọn (`... [truncated`); chỉ sửa đúng đoạn cần (Edit/sed), không viết lại cả file, không định dạng lại toàn file. Gặp dấu xung đột Git trong file này thì dừng và báo thầy.
 
 ## Bản đồ
 | Cần gì | Ở đâu |
@@ -36,4 +37,5 @@ Thầy dạy Toán THPT (Trường THPT Nguyễn Hữu Cảnh, TP.HCM), sách K�
 | Mẫu câu hỏi tin cậy cho NotebookLM | `notebooklm/mau_hoi_notebooklm.md` |
 | Danh mục dạng + số câu trong kho | `du-lieu/danh_muc_ma_dang.csv` (sinh bởi `lap_chi_muc.py`) |
 | Mẫu JSON 13 trường | `mau_cau_moi.json` |
+| Kiểm tra giao diện không hỏng | `scripts/kiem_tra_giao_dien.py` |
 | Prompt gõ đề theo lớp (có danh mục dạng) | `prompt-ai/prompt_go_de_lop1x.md` |
