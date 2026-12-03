@@ -987,7 +987,8 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 
 ### 🧾 Đề PDF kèm phiếu trả lời chấm camera
 - Ô **🧾 Kèm phiếu trả lời chấm camera** có ở mọi nơi xuất đề PDF (Ma trận, Trộn từ file, Ôn thi HK, Xuất bộ đề, Đề in trên lớp khi đăng thi/bài giảng). Tích ở một nơi là mọi nơi cùng theo; app nhớ lựa chọn.
-- Nửa trên trang 1 mỗi mã đề in **đúng mẫu phiếu ngang 20 · 6 · 6 của app Chấm Phiếu VTL** (4 ô vuông góc + vạch định hướng): tên bài in vào phiếu, **mã đề ghi và tô sẵn**, tiêu đề từng phần ghi đúng số câu của đề. Phần đề bắt đầu ở 16 cm, chừa khoảng trắng dưới phiếu để camera nhận đúng 4 ô vuông.
+- Nửa trên trang 1 mỗi mã đề in **đúng mẫu phiếu ngang 20 · 6 · 6 của app Chấm Phiếu VTL** (4 ô vuông góc + vạch định hướng): phiếu ghi **tên kỳ thi · môn – lớp** đúng của đề (vd «Kiểm tra giữa kì I · TOÁN – Lớp 12»), **mã đề ghi và tô sẵn**, tiêu đề từng phần ghi đúng số câu của đề.
+- Dưới phiếu **bỏ khối đầu đề** (Sở, Trường, họ tên, SBD, ô mã đề — đã có trên phiếu), chỉ còn các phần câu hỏi; chân trang vẫn ghi «Trang x/y – Mã đề …». Phần đề bắt đầu ở 16 cm, chừa khoảng trắng dưới phiếu để camera nhận đúng 4 ô vuông.
 - Chỉ áp dụng khi đề có tối đa **20 câu TN · 6 câu Đúng/Sai · 6 câu trả lời ngắn** (vượt thì app báo và in đề như thường). Bản Lời giải và Leftnote không kèm phiếu.
 - Chấm: mở Chấm Phiếu VTL, chụp nửa trên trang 1 (có lẫn phần đề phía dưới cũng được) — máy tự đọc mã đề, SBD, đáp án.
 

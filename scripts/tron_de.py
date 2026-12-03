@@ -581,12 +581,15 @@ for s in range(so_ma):
     if KEM_PHIEU:
         n1, n2, n3 = (len(bo.get(l) or []) for l in ("TN", "DS", "TLN"))
         if phieu_omr.vua_suc_chua(n1, n2, n3):
-            tieu = mt["ten_ky_thi"] + (f" · Lớp {mt['lop_hoc']}" if mt.get("lop_hoc") else "")
+            # thông tin đúng của bài: tên kỳ thi · môn – lớp (vd "Kiểm tra giữa kì I · TOÁN – Lớp 12")
+            mon = re.sub(r"\s*-{2,3}\s*", " – ", mt.get("mon") or "").strip()
+            tieu = " · ".join(x for x in (mt["ten_ky_thi"].strip(), mon) if x)
             phieu = phieu_omr.lenh_trang_dau(ma_de, tieu, n1, n2, n3)
         elif s == 0:
             print(f"  ⚠ Không in kèm phiếu chấm camera: đề có {n1} TN · {n2} Đ/S · {n3} TLN, phiếu chỉ chứa tối đa "
                   f"{phieu_omr.SUC_CHUA[0]} · {phieu_omr.SUC_CHUA[1]} · {phieu_omr.SUC_CHUA[2]} câu.")
-    ghi(os.path.join(out, f"De_{ma_de}.tex"), tai_lieu(phieu + than, False))
+    than_de = than if (not phieu or CHINH_THUC) else re.sub(r"\\section\{[^\n]*\}\n?", "", than, count=1)   # khung ôn tập: bỏ tiêu đề mục
+    ghi(os.path.join(out, f"De_{ma_de}.tex"), tai_lieu(phieu + than_de, False))
     if mt.get("loi_giai_rieng", True):     # lời giải từng đề: file riêng De_xxx_LoiGiai
         ghi(os.path.join(out, f"De_{ma_de}_LoiGiai.tex"), tai_lieu(than + "\n\n" + cuoi, True))
     gop_de.append(than); gop_lg.append(than + "\n\n" + cuoi); gop_cuoi.append(cuoi)

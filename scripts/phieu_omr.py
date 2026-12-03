@@ -130,7 +130,13 @@ def tikz_phieu(ma_de, tieu_de, n1, n2, n3):
 def lenh_trang_dau(ma_de, tieu_de, n1, n2, n3):
     """Chèn ở đầu thân đề (trước \\dauDe): vẽ phiếu ở nửa trên trang 1 và đẩy phần đề xuống dưới."""
     return ("%<<PHIEU_OMR\n\\AddToShipoutPictureFG*{\\AtPageUpperLeft{%\n" + tikz_phieu(ma_de, tieu_de, n1, n2, n3) + "\n}}%\n"
-            "\\omrChoTrong\n%PHIEU_OMR>>\n")
+            "\\omrChoTrong\n" + DAU_DE_GON + "%PHIEU_OMR>>\n")
+
+
+# Đề kèm phiếu: thông tin thí sinh / mã đề đã nằm trên phiếu → bỏ khối đầu đề (Sở, Trường, họ tên, SBD, ô mã đề),
+# chỉ giữ đánh số trang + chân trang "Trang x/y – Mã đề …"; phần dưới phiếu chỉ còn các phần câu hỏi.
+DAU_DE_GON = ("\\makeatletter\\@ifundefined{dauDe}{}{\\renewcommand{\\dauDe}[1]{\\setcounter{page}{1}\\gdef\\madehientai{#1}%\n"
+              "  \\fancyfoot[C]{\\small Trang \\thepage/\\pageref{cuoide\\madehientai} -- Mã đề \\madehientai}}}\\makeatother\n")
 
 
 def bo_phieu(tex):
