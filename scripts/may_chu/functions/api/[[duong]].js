@@ -322,6 +322,18 @@ async function phongThiDau(duong, d, env, req) {
   const ph = await docPhien(env, req), stub = ma => env.PHONG.get(env.PHONG.idFromName('p' + ma));
   if (duong === 'tao') {
     if (!ph || ph.vai !== 'gv') return json({ ok: false, loi: 'Chỉ giáo viên mở phòng.' }, 403);
+    if (d.kieu === 'lop') {                    // lớp học trực tiếp: gắn với một bài giảng đã đăng, không cần đề/đáp án trong D1
+      const slug = String(d.slug || '').replace(/[^a-z0-9-]/gi, '').slice(0, 80);
+      if (!slug) return json({ ok: false, loi: 'Thiếu mã bài giảng.' });
+      let ma;
+      for (let lan = 0; lan < 8; lan++) {
+        ma = String(100000 + Math.floor(Math.random() * 900000));
+        const t = await (await stub(ma).fetch('https://phong/thong-tin')).json();
+        if (!t.ok) break;
+      }
+      await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ kieu: 'lop', ma, slug, ten: String(d.ten || slug).slice(0, 160), so_slide: d.so_slide | 0, gv: ph.tk }) });
+      return json({ ok: true, ma, slug });
+    }
     let de = await env.DB.prepare('SELECT slug, ten, con, khoa FROM de WHERE slug = ?').bind(String(d.slug || '')).first();
     if (!de) return json({ ok: false, loi: 'Không thấy đề này trên máy chủ.' });
     if (!de.khoa && de.con) {                  // link chung nhiều mã đề → dùng mã đầu

@@ -546,6 +546,10 @@ def ghi_nang_cap_phieu():
     d = os.path.join(SITE, "_phieu"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "tc.css"), "w", encoding="utf-8").write(css)
     open(os.path.join(d, "tc.js"), "w", encoding="utf-8").write(dau + js)
+    try:   # lớp học trực tiếp: chèn vào mọi bài giảng slide (middleware)
+        shutil.copyfile(os.path.join(MAY_CHU, "lop", "live.js"), os.path.join(d, "live.js"))
+    except Exception:
+        pass
 
 
 def ghi_site():

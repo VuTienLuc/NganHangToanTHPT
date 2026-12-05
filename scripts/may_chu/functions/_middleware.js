@@ -4,13 +4,19 @@ import { docPhien, trang, soBam, lopKhop, cacLop, lopKhopDs } from './_lib.js';
 // Phiếu HTML đăng từ bản cũ (chưa có ▶ Trình chiếu, nền sáng/tối): chèn phần nâng cấp dùng chung /_phieu/tc.*
 async function nangCapPhieu(r) {
   if (!r || r.status !== 200 || !(r.headers.get('content-type') || '').includes('text/html')) return r;
-  const t = await r.text();
-  if (t.includes('id="nut-tc"') || !t.includes('<header class="dau">') || !t.includes('nav class="muc"'))
-    return new Response(t, r);
-  const moi = t.replace('</head>', '<link rel="stylesheet" href="/_phieu/tc.css"></head>')
-               .replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/_phieu/tc.js"></script></body>');
+  let t = await r.text(), doi = false;
+  if (!(t.includes('id="nut-tc"') || !t.includes('<header class="dau">') || !t.includes('nav class="muc"'))) {
+    t = t.replace('</head>', '<link rel="stylesheet" href="/_phieu/tc.css"></head>')
+         .replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/_phieu/tc.js"></script></body>');
+    doi = true;
+  }
+  if (t.includes('const SLIDES') && !t.includes('/_phieu/live.js')) {      // bài giảng slide: chèn lớp học trực tiếp (thầy dạy, học sinh xem + chọn đáp án)
+    t = t.replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/_phieu/live.js"></script></body>');
+    doi = true;
+  }
+  if (!doi) return new Response(t, r);
   const h = new Headers(r.headers); h.delete('content-length'); h.delete('etag');
-  return new Response(moi, { status: 200, headers: h });
+  return new Response(t, { status: 200, headers: h });
 }
 
 export async function onRequest({ request: req, env, next: tiep }) {

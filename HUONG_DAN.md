@@ -1029,3 +1029,12 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Bấm Tạo phiếu: trình chiếu HTML của bài được đưa lên trang thi trực tuyến, link cố định `…/bai-giang/bai-hoc-<lớp>-<tên-bài>/`, nằm trong Thư viện bài giảng theo Khối → Chương → Bài. Tạo lại cùng bài thì cập nhật đúng link cũ.
 - Hộp kết quả có nút **🔗 Chép link bài học online** và **📱 QR bài học** để chiếu cho cả lớp quét.
 - Đăng lỗi (mất mạng, hết đăng nhập Cloudflare): bài vẫn nằm sẵn trong thư viện, sửa lỗi rồi bấm **🌐 Thi trực tuyến → Đăng lại tất cả**.
+
+
+## Lớp học trực tiếp (bài giảng slide trên web)
+- Mở bài giảng đã đăng (/bai-giang/...) bằng tài khoản giáo viên → nút «🎓 Dạy trực tiếp» → có mã lớp 6 số, liên kết và QR.
+- Học sinh đăng nhập, mở liên kết `...?live=<mã>`: chỉ xem đúng slide thầy chiếu và chọn đáp án A–D.
+- Thầy: «Mở câu hỏi» (đặt giờ, đáp án đúng) → thống kê cột trực tiếp → hết giờ «Công bố đáp án» → gõ «Sửa bài trực tiếp» (ghi chú học sinh thấy ngay).
+- «📊 Tổng kết»: thống kê từng câu, câu sai nhiều, học sinh làm tốt/cần hỗ trợ; «Chữa lại các câu sai nhiều» chiếu lần lượt; In/PDF, CSV, Lưu vào hệ thống, Kết thúc buổi học.
+- Sau khi cập nhật mã: bấm «Đăng lại tất cả» để đưa worker, functions và live.js lên Cloudflare.
+- Lưu ý: đáp án nằm sẵn trong mã trang bài giảng nên em rành kỹ thuật có thể xem trước; phù hợp dạy trên lớp, không dùng thi.

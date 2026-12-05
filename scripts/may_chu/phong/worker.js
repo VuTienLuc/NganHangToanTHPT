@@ -72,6 +72,11 @@ export class Phong {
     const u = new URL(req.url), duong = u.pathname.replace(/^\/+/, '');
     if (duong === 'tao') {                       // Pages gửi: {ma, slug, ten, khoa, vao, nhip, doi, giay, giay_loai, gv}
       const d = await req.json();
+      if (d.kieu === 'lop') {                     // lớp học trực tiếp: thầy chiếu bài giảng, học sinh xem và chọn đáp án
+        this.lopTao(d); await this.luu();
+        await this.ctx.storage.setAlarm(Date.now() + 8 * 3600e3);
+        return Response.json({ ok: true });
+      }
       const gMac = Math.max(5, Math.min(600, d.giay | 0 || 30));
       const gl = d.giay_loai && typeof d.giay_loai === 'object'
         ? { mcq: Math.max(5, Math.min(600, d.giay_loai.mcq | 0 || gMac)), tf: Math.max(5, Math.min(600, d.giay_loai.tf | 0 || gMac)), short: Math.max(5, Math.min(600, d.giay_loai.short | 0 || gMac)) }
@@ -89,6 +94,7 @@ export class Phong {
     }
     if (duong === 'ket-qua') {
       if (!s) return Response.json({ ok: false });
+      if (s.kieu === 'lop') return Response.json({ ok: true, ...this.bangLop() });
       return Response.json({ ok: true, ...this.bangKetQua(true) });
     }
     if (duong === 'ws') {
@@ -220,6 +226,7 @@ export class Phong {
     const s = await this.nap(); if (!s) return;
     let m; try { m = JSON.parse(raw); } catch (_) { return; }
     const a = ws.deserializeAttachment();
+    if (s.kieu === 'lop') return a.vai === 'gv' ? this.lopGV(ws, m) : this.lopHS(ws, a, m);
     if (a.vai === 'gv') return this.lenhGV(ws, m);
     return this.lenhHS(ws, a, m);
   }
@@ -285,6 +292,7 @@ export class Phong {
   }
   async alarm() {
     const s = await this.nap(); if (!s) return;
+    if (s.kieu === 'lop') return this.lopHenGio();
     if (Date.now() - s.tao_luc > 6 * 3600e3 - 60e3) { await this.ctx.storage.deleteAll(); this.s = null; return; }
     if (s.nhip === 'gv' && s.giai_doan === 'cau' && Date.now() >= s.het_luc) return this.dapAn();
   }
@@ -362,9 +370,148 @@ export class Phong {
       this.guiGV(this.trangThaiGV());
     }
   }
+
+  // ======================= LỚP HỌC TRỰC TIẾP (kieu 'lop') =======================
+  // Thầy chiếu bài giảng (slide), học sinh đăng nhập chỉ xem đúng slide thầy đang chiếu và chọn đáp án.
+  // Câu hỏi gắn với slide: mở câu → đếm giờ → hết giờ xem thống kê → công bố đáp án + ghi chú của thầy → tổng kết.
+  lopTao(d) {
+    this.s = { ma: d.ma, slug: d.slug, ten: d.ten, kieu: 'lop', vao: 'tk', nhip: 'gv', gv: d.gv, so_slide: Math.max(1, d.so_slide | 0),
+      tao_luc: Date.now(), giai_doan: 'day', slide: 0, giai: false, cau: {}, thu_tu: [], cur_q: null, nguoi: {}, dinh: 0, so_doi: 0, khoa: [] };
+  }
+  lopDem(q) {
+    const c = Array(q.n).fill(0);
+    for (const p of Object.values(this.s.nguoi)) { const x = p.tl[q.id]; if (x && Number.isInteger(x.v) && x.v >= 0 && x.v < q.n) c[x.v]++; }
+    return c;
+  }
+  lopCauThongTin(q, day) {          // day = thầy / báo cáo: kèm đáp án; học sinh chỉ thấy sau khi công bố
+    const o = { id: q.id, slide: q.slide, tieu: q.tieu, n: q.n, giay: q.giay, tt: q.tt, het_luc: q.het_luc, lan: q.lan };
+    if (day || q.tt === 'dap_an') { o.dap_an = q.dap_an; o.ghi_chu = q.ghi_chu || ''; o.dem = this.lopDem(q); }
+    return o;
+  }
+  lopTrangGV() {
+    const s = this.s, dsN = Object.values(s.nguoi), cau = {};
+    for (const id of s.thu_tu) {
+      const q = s.cau[id], da = dsN.filter(p => p.tl[id]).length;
+      cau[id] = { ...this.lopCauThongTin(q, true), da, dung: q.dap_an == null ? null : dsN.filter(p => p.tl[id] && p.tl[id].v === q.dap_an).length };
+    }
+    const nguoi = dsN.map(p => ({ id: p.id, ten: p.ten, lop: p.lop, stt: p.stt, onl: !!this.wsCua(p.id),
+      da: Object.keys(p.tl).length, dung: s.thu_tu.filter(id => s.cau[id].dap_an != null && p.tl[id] && p.tl[id].v === s.cau[id].dap_an).length,
+      v: s.cur_q && p.tl[s.cur_q] ? p.tl[s.cur_q].v : null }));
+    return { t: 'lop', ma: s.ma, ten: s.ten, slug: s.slug, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q,
+      cau, thu_tu: s.thu_tu, nguoi, onl: nguoi.filter(p => p.onl).length, dinh: s.dinh, bay_gio: Date.now() };
+  }
+  lopTrangHS(p) {
+    const s = this.s, cau = {};
+    for (const id of s.thu_tu) {
+      const q = s.cau[id], x = p ? p.tl[id] : null, o = this.lopCauThongTin(q, false);
+      o.toi = x ? x.v : null;
+      if (q.tt === 'dap_an') o.dung = x != null && x.v === q.dap_an;
+      cau[id] = o;
+    }
+    const m = { t: 'lop', ma: s.ma, ten: s.ten, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q, cau, thu_tu: s.thu_tu,
+      bay_gio: Date.now(), toi: p ? { id: p.id, ten: p.ten } : null };
+    if (s.giai_doan === 'ket_thuc' && p) m.ket_qua = this.lopKetQuaHS(p);
+    return m;
+  }
+  lopKetQuaHS(p) {
+    const s = this.s, ds = s.thu_tu.filter(id => s.cau[id].dap_an != null);
+    const sai = ds.filter(id => !(p.tl[id] && p.tl[id].v === s.cau[id].dap_an));
+    return { tong: ds.length, dung: ds.length - sai.length,
+      sai: sai.map(id => ({ id, tieu: s.cau[id].tieu, slide: s.cau[id].slide, chon: p.tl[id] ? p.tl[id].v : null, dap_an: s.cau[id].dap_an, ghi_chu: s.cau[id].ghi_chu || '' })) };
+  }
+  lopPhat(chiGV) {
+    this.guiGV(this.lopTrangGV());
+    if (chiGV) return;
+    for (const w of this.cacWs('hs')) { const a = w.deserializeAttachment(); this.gui(w, this.lopTrangHS(this.s.nguoi[a.id])); }
+  }
+  lopDongCau() { const q = this.s.cur_q && this.s.cau[this.s.cur_q]; if (q && q.tt === 'mo') q.tt = 'dong'; }
+  async lopHenGio() {
+    const s = this.s, q = s.cur_q && s.cau[s.cur_q];
+    if (Date.now() - s.tao_luc > 8 * 3600e3 - 60e3) { await this.ctx.storage.deleteAll(); this.s = null; return; }
+    if (q && q.tt === 'mo' && Date.now() >= q.het_luc) { q.tt = 'dong'; await this.luu(); this.lopPhat(); }
+    await this.ctx.storage.setAlarm(s.tao_luc + 8 * 3600e3);
+  }
+  async lopGV(ws, m) {
+    const s = this.s, hang = (x, a, b) => Math.max(a, Math.min(b, x | 0));
+    if (m.t === 'chao') return this.gui(ws, this.lopTrangGV());
+    if (m.t === 'slide' && Number.isInteger(m.i)) {
+      const i = hang(m.i, 0, s.so_slide - 1);
+      if (i !== s.slide) { const q = s.cur_q && s.cau[s.cur_q]; if (q && q.tt === 'mo' && q.slide !== i) q.tt = 'dong'; s.slide = i; s.giai = false; }
+    } else if (m.t === 'giai') s.giai = !!m.mo;
+    else if (m.t === 'mo_cau' && Number.isInteger(m.slide)) {
+      this.lopDongCau();
+      const slide = hang(m.slide, 0, s.so_slide - 1), lan = s.thu_tu.filter(id => s.cau[id].slide === slide).length + 1, id = 's' + slide + '_' + lan;
+      const n = hang(m.n || 4, 2, 6), giay = hang(m.giay || 30, 5, 600), now = Date.now();
+      s.cau[id] = { id, slide, lan, tieu: String(m.tieu || ('Slide ' + (slide + 1))).slice(0, 90), n, giay, tt: 'mo', bat_dau: now, het_luc: now + giay * 1000,
+        dap_an: Number.isInteger(m.dap_an) && m.dap_an >= 0 && m.dap_an < n ? m.dap_an : null, ghi_chu: '' };
+      s.thu_tu.push(id); s.cur_q = id; s.slide = slide; s.giai = false;
+      await this.ctx.storage.setAlarm(now + giay * 1000 + 300);
+    } else if (m.t === 'them_gio') { const q = s.cur_q && s.cau[s.cur_q]; if (q && q.tt === 'mo') { q.het_luc += 10000; await this.ctx.storage.setAlarm(q.het_luc + 300); } }
+    else if (m.t === 'dong_cau') this.lopDongCau();
+    else if (m.t === 'cong_bo') {                // công bố (hoặc đính chính) đáp án đúng của câu đang mở / câu thầy chỉ định
+      const q = s.cau[m.q || s.cur_q];
+      if (!q) return;
+      if (Number.isInteger(m.dap_an) && m.dap_an >= 0 && m.dap_an < q.n) q.dap_an = m.dap_an;
+      if (q.dap_an == null) return this.gui(ws, { t: 'loi', loi: 'Chọn đáp án đúng trước khi công bố.' });
+      q.tt = 'dap_an'; s.cur_q = q.id; s.slide = q.slide;
+    } else if (m.t === 'ghi_chu') { const q = s.cau[m.q]; if (q) q.ghi_chu = String(m.text || '').slice(0, 3000); }
+    else if (m.t === 'tong_ket') { this.lopDongCau(); s.giai_doan = 'tong_ket'; }
+    else if (m.t === 'day_tiep') s.giai_doan = 'day';
+    else if (m.t === 'ket_thuc') { this.lopDongCau(); s.giai_doan = 'ket_thuc'; }
+    else if (m.t === 'moi_ra' && m.id && s.nguoi[m.id]) {
+      delete s.nguoi[m.id]; const w = this.wsCua(m.id); if (w) { this.gui(w, { t: 'bi_moi_ra' }); try { w.close(4000, 'out'); } catch (_) {} }
+    } else return;
+    await this.luu(); this.lopPhat();
+  }
+  async lopHS(ws, a, m) {
+    const s = this.s;
+    if (m.t === 'vao' || m.t === 'chao') {
+      let p = s.nguoi[a.id];
+      if (!p) {
+        if (!a.tk) return this.gui(ws, { t: 'loi', loi: 'Cần đăng nhập tài khoản để vào lớp.' });
+        if (s.giai_doan === 'ket_thuc') return this.gui(ws, { t: 'loi', loi: 'Buổi học đã kết thúc.' });
+        if (Object.keys(s.nguoi).length >= 200) return this.gui(ws, { t: 'loi', loi: 'Lớp đã đủ 200 người.' });
+        p = s.nguoi[a.id] = { id: a.id, tk: a.tk, ho_ten: a.ho_ten, ten: a.ho_ten || a.tk, lop: a.lop, stt: a.stt, vao_luc: Date.now(), tl: {} };
+        await this.luu();
+      }
+      s.dinh = Math.max(s.dinh || 0, this.cacWs('hs').length);
+      this.gui(ws, this.lopTrangHS(p)); return this.lopPhat(true);
+    }
+    const p = s.nguoi[a.id]; if (!p) return this.gui(ws, { t: 'can_vao' });
+    if (m.t === 'tl') {
+      const q = s.cau[m.q];
+      if (!q || q.tt !== 'mo' || Date.now() > q.het_luc + 1500 || !Number.isInteger(m.v) || m.v < 0 || m.v >= q.n) return;
+      p.tl[q.id] = { v: m.v, ms: Math.max(0, Date.now() - q.bat_dau) };
+      await this.luu();
+      this.gui(ws, { t: 'da_nhan', q: q.id, v: m.v });
+      if (Object.values(s.nguoi).every(x => x.tl[q.id] || !this.wsCua(x.id))) { q.tt = 'dong'; await this.luu(); return this.lopPhat(); }
+      return this.lopPhat(true);
+    }
+  }
+  bangLop() {
+    const s = this.s, ds = s.thu_tu.filter(id => s.cau[id].dap_an != null), tong = ds.length;
+    const nguoi = Object.values(s.nguoi).map(p => {
+      const dung = ds.filter(id => p.tl[id] && p.tl[id].v === s.cau[id].dap_an).length;
+      const ms = ds.reduce((t, id) => t + (p.tl[id] ? p.tl[id].ms : 0), 0);
+      return { id: p.id, tk: p.tk, ho_ten: p.ho_ten, ten: p.ten, lop: p.lop, stt: p.stt, doi: null, diem: dung * 1000, dung, da_lam: Object.keys(p.tl).length,
+        diem10: tong ? Math.round(dung / tong * 1000) / 100 : 0, danh_gia: null, ms,
+        chi_tiet: s.thu_tu.map((id, i) => ({ i, dang: '', ten_dang: s.cau[id].tieu, bai: s.slug, ti_le: p.tl[id] && s.cau[id].dap_an != null && p.tl[id].v === s.cau[id].dap_an ? 1 : 0, v: p.tl[id] ? p.tl[id].v : null })),
+        tl: Object.fromEntries(s.thu_tu.map(id => [id, p.tl[id] ? p.tl[id].v : null])) };
+    }).sort((a, b) => b.dung - a.dung || a.ms - b.ms).map((p, i) => ({ ...p, hang: i + 1 }));
+    const cau = s.thu_tu.map(id => {
+      const q = s.cau[id], dem = this.lopDem(q), n = dem.reduce((a, b) => a + b, 0);
+      let sai = null; dem.forEach((c, j) => { if (j !== q.dap_an && c > 0 && (!sai || c > sai.so)) sai = { v: j, so: c }; });
+      return { id, slide: q.slide, tieu: q.tieu, n: q.n, dap_an: q.dap_an, dem, tl: n, dung: q.dap_an == null ? null : dem[q.dap_an], ghi_chu: q.ghi_chu || '', tt: q.tt, sai_nhieu: sai, giay: q.giay };
+    });
+    return { ten: s.ten, slug: s.slug, ma: s.ma, so_cau: tong, so_doi: 0, nhip: 'gv', vao: 'tk', kieu: 'lop', nguoi, doi: [], cau, dinh: s.dinh || 0, giai_doan: s.giai_doan,
+      tao_luc: s.tao_luc, so_slide: s.so_slide };
+  }
+
   async webSocketClose(ws) {
     const s = await this.nap(); if (!s) return;
-    const a = ws.deserializeAttachment(); if (a && a.vai === 'hs') this.guiGV(this.trangThaiGV());
+    const a = ws.deserializeAttachment();
+    if (s.kieu === 'lop') return this.lopPhat(true);
+    if (a && a.vai === 'hs') this.guiGV(this.trangThaiGV());
   }
 }
 
