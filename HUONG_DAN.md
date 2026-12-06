@@ -1041,6 +1041,15 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Điểm danh: khi bấm «Dạy trực tiếp» thầy chọn lớp (có thể nhiều lớp hoặc bỏ qua); mục «Điểm danh» trong bảng bên phải cho biết có mặt/vắng, đổi lớp giữa buổi được. Em nào chuyển tab/tắt màn hình hiện 👀 và đếm số lần rời màn hình.
 - Tổng kết có: sĩ số, có mặt, vắng, thời gian buổi học, mỗi em vào lúc nào/ra lúc nào/học bao nhiêu phút, số lần rời màn hình; CSV có cả em vắng. Em xem kết quả cuối buổi thấy số phút mình đã học.
 
+### Nâng cấp lớp học trực tiếp (đếm giờ, xếp hạng, nhắc, hỏi đáp, vẽ, báo cáo)
+
+- **Đúng lớp, đúng buổi:** khi bấm «Dạy trực tiếp» thầy chọn lớp; chỉ học sinh của lớp đó vào được (tắt bằng ô «Chỉ học sinh lớp … được vào»). Học sinh mở bài giảng đúng lớp đang học sẽ được tự đưa vào buổi (bấm «Ở lại ôn tập» nếu muốn tự học, hoặc thêm `?ontap=1`).
+- **Đếm giờ + xếp hạng nhẹ:** thanh thời gian và tiếng bíp 3 giây cuối; đúng được 100 điểm + tối đa 50 điểm tốc độ. Học sinh thấy hạng của mình và top 5; thầy bấm «Chiếu lên màn hình» để hiện top 5 cho cả lớp.
+- **Phát hiện lơ là:** mục «Cần nhắc» liệt kê em rời màn hình quá 20 giây hoặc bỏ 3 câu liền; bấm tên để nhắc riêng hoặc «Nhắc tất cả» (rung + bíp).
+- **Đăng ký trả lời:** học sinh bấm ✋ hoặc 💬 hỏi thầy; thầy thấy «Hộp câu hỏi», bấm Chọn (em được mời), Hiện (chiếu câu hỏi cho cả lớp), Xong.
+- **Vẽ lên bài giảng:** phím P hoặc nút ✏️ Vẽ (bút, dạ quang, con trỏ đỏ, xoá); nét vẽ hiện ngay trên máy học sinh, học sinh vào muộn vẫn thấy; đổi slide thì tự xoá.
+- **Báo cáo nhiều buổi:** nút «📈 Báo cáo nhiều buổi» (chuyên cần, phút học, % đúng, rời màn hình, điểm xếp hạng theo từng em). Buổi được lưu khi thầy «Kết thúc buổi học»; em vắng cũng được ghi. Cần «Đăng lại tất cả» để tạo bảng mới trên máy chủ.
+
 ## Giải bài tập SGK — trình chiếu trên lớp (câu hình và nâng cao)
 - Soạn: dùng câu lệnh `prompt-ai/prompt_giai_sgk_trinh_chieu.md` (hoặc nút «📋 Câu lệnh AI» trong hộp Đăng bài giảng → «📐 Giải bài SGK») cho AI kèm ảnh bài tập SGK → nhận JSON.
 - Đăng: dán JSON (hoặc chọn file .json) → «👁 Xem thử» → «Đăng bài giảng». Máy báo rõ nếu JSON thiếu điểm/bước; file mẫu: `prompt-ai/mau_giai_sgk.json`.

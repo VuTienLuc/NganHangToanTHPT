@@ -33,6 +33,25 @@ function demLop(hs) {
   const m = new Map(); for (const h of hs) for (const l of h.cac) if (l) m.set(l, (m.get(l) || 0) + 1);
   return [...m].map(([lop, n]) => ({ lop, n, phu_dao: LA_PD(lop) })).sort((a, b) => a.phu_dao - b.phu_dao || a.lop.localeCompare(b.lop, 'vi', { numeric: true }));
 }
+async function lopBaoCao(DB, d) {              // báo cáo theo học sinh qua nhiều buổi học trực tiếp
+  const lop = String(d.lop || '').trim(), b = [];
+  let sql = 'SELECT ma, slug, ten_bai, tk, ho_ten, lop, stt, co_mat, phut, roi_so, dung, tong, da_lam, diem_xh, hoi, thoi_luong, tao_luc FROM lop_buoi WHERE 1=1';
+  if (lop) { sql += ' AND UPPER(lop) = UPPER(?)'; b.push(lop); }
+  if (d.slug) { sql += ' AND slug = ?'; b.push(String(d.slug)); }
+  sql += ' ORDER BY tao_luc DESC LIMIT 8000';
+  const rows = (await DB.prepare(sql).bind(...b).all()).results, hs = new Map(), buoi = new Map();
+  for (const r of rows) {
+    const h = hs.get(r.tk) || { tk: r.tk, ho_ten: r.ho_ten, lop: r.lop, stt: r.stt, so_buoi: 0, co_mat: 0, phut: 0, roi: 0, dung: 0, tong: 0, diem: 0, hoi: 0, gan_nhat: '', ds: [] };
+    h.so_buoi++; h.co_mat += r.co_mat ? 1 : 0; h.phut += r.phut || 0; h.roi += r.roi_so || 0; if (r.co_mat) { h.dung += r.dung || 0; h.tong += r.tong || 0; } h.diem += r.diem_xh || 0; h.hoi += r.hoi || 0;
+    if (r.co_mat && r.tao_luc > h.gan_nhat) h.gan_nhat = r.tao_luc;
+    h.ds.push({ ma: r.ma, co_mat: r.co_mat, phut: r.phut, dung: r.dung, tong: r.tong }); hs.set(r.tk, h);
+    const bu = buoi.get(r.ma) || { ma: r.ma, slug: r.slug, ten_bai: r.ten_bai, tao_luc: r.tao_luc, si_so: 0, co_mat: 0, thoi_luong: r.thoi_luong };
+    bu.si_so++; bu.co_mat += r.co_mat ? 1 : 0; buoi.set(r.ma, bu);
+  }
+  const ra = [...hs.values()].map(h => ({ ...h, chuyen_can: h.so_buoi ? Math.round(h.co_mat / h.so_buoi * 100) : 0, phut_tb: h.co_mat ? Math.round(h.phut / h.co_mat * 10) / 10 : 0, ti_le_dung: h.tong ? Math.round(h.dung / h.tong * 100) : null }))
+    .sort((a, b) => (a.lop || '').localeCompare(b.lop || '', 'vi', { numeric: true }) || a.stt - b.stt);
+  return { ok: true, hs: ra, buoi: [...buoi.values()].sort((a, b) => b.tao_luc.localeCompare(a.tao_luc)), cac_lop: demLop(await dsHocSinh(DB)).filter(x => !x.phu_dao) };
+}
 async function dsLopHoc(DB, cac) {            // danh sách học sinh (điểm danh) của các lớp thầy chọn
   const cac_ = [...new Set((Array.isArray(cac) ? cac : []).map(x => String(x || '').trim()).filter(Boolean))].slice(0, 12);
   if (!cac_.length) return { ds: [], cac: [] };
@@ -187,6 +206,7 @@ async function hocSinh(duong, d, env, req, url) {
     if (duong === 'gv/theo-doi') return json(await theoDoi(env.DB));
     if (duong === 'gv/de-giao') return json(await datGiao(env.DB, d));
     if (duong === 'gv/bang-diem') return json(await bangDiem(env.DB, d));
+    if (duong === 'gv/lop-bao-cao') return json(await lopBaoCao(env.DB, d));
     if (duong === 'gv/lo-hong') return json(await loHong(env.DB, d));
     if (duong === 'gv/theo-doi-dat') return json(await datTheoDoi(env.DB, d));
     return json({ ok: false, loi: 'Không có chức năng này.' }, 404);
@@ -339,7 +359,8 @@ async function phongThiDau(duong, d, env, req) {
         if (!t.ok) break;
       }
       const r = await dsLopHoc(env.DB, d.cac_lop);
-      await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ kieu: 'lop', ma, slug, ten: String(d.ten || slug).slice(0, 160), so_slide: d.so_slide | 0, gv: ph.tk, ds: r.ds, cac_lop: r.cac }) });
+      await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ kieu: 'lop', ma, slug, ten: String(d.ten || slug).slice(0, 160), so_slide: d.so_slide | 0, gv: ph.tk, ds: r.ds, cac_lop: r.cac, khoa_lop: d.khoa_lop !== false }) });
+      try { await env.DB.prepare('INSERT OR REPLACE INTO lop_dang_day (ma, slug, ten, cac_lop, tao_luc, ket_luc) VALUES (?,?,?,?,?,NULL)').bind(ma, slug, String(d.ten || slug).slice(0, 160), r.cac.join(','), new Date().toISOString()).run(); } catch (_) {}
       return json({ ok: true, ma, slug, si_so: r.ds.length });
     }
     let de = await env.DB.prepare('SELECT slug, ten, con, khoa FROM de WHERE slug = ?').bind(String(d.slug || '')).first();
@@ -370,8 +391,22 @@ async function phongThiDau(duong, d, env, req) {
     if (!ph || ph.vai !== 'gv') return json({ ok: false, loi: 'Chỉ giáo viên.' }, 403);
     const ma = String(d.ma || ''); if (!/^\d{6}$/.test(ma)) return json({ ok: false, loi: 'Sai mã lớp.' });
     const r = await dsLopHoc(env.DB, d.cac_lop);
-    await stub(ma).fetch('https://phong/dat-ds', { method: 'POST', body: JSON.stringify({ ds: r.ds, cac_lop: r.cac }) });
+    await stub(ma).fetch('https://phong/dat-ds', { method: 'POST', body: JSON.stringify({ ds: r.ds, cac_lop: r.cac, khoa_lop: d.khoa_lop !== false }) });
+    try { await env.DB.prepare('UPDATE lop_dang_day SET cac_lop = ? WHERE ma = ?').bind(r.cac.join(','), ma).run(); } catch (_) {}
     return json({ ok: true, si_so: r.ds.length });
+  }
+  if (duong === 'dang-day') {                  // học sinh mở bài giảng: tìm buổi học trực tiếp đang diễn ra của đúng lớp mình
+    if (!ph) return json({ ok: true, ma: null });
+    const rows = (await env.DB.prepare('SELECT ma, slug, ten, cac_lop FROM lop_dang_day WHERE ket_luc IS NULL AND tao_luc > ? ORDER BY tao_luc DESC LIMIT 20').bind(new Date(Date.now() - 8 * 36e5).toISOString()).all()).results;
+    const tkr = ph.vai === 'gv' ? null : await env.DB.prepare('SELECT lop FROM tk WHERE ten = ?').bind(ph.tk).first(), lop = String((tkr && tkr.lop) || '').toUpperCase();
+    for (const r of rows) {
+      if (d.slug && r.slug !== d.slug) continue;
+      if (ph.vai !== 'gv' && !String(r.cac_lop || '').toUpperCase().split(',').includes(lop)) continue;
+      const t = await (await env.PHONG.get(env.PHONG.idFromName('p' + r.ma)).fetch('https://phong/thong-tin')).json();
+      if (!t.ok || t.giai_doan === 'ket_thuc') { try { await env.DB.prepare('UPDATE lop_dang_day SET ket_luc = ? WHERE ma = ?').bind(new Date().toISOString(), r.ma).run(); } catch (_) {} continue; }
+      return json({ ok: true, ma: r.ma, slug: r.slug, ten: r.ten });
+    }
+    return json({ ok: true, ma: null });
   }
   const m = duong.match(/^(\d{6})\/(thong-tin|ws|luu|ket-qua)$/);
   if (!m) return json({ ok: false, loi: 'Không có chức năng này.' }, 404);
@@ -397,6 +432,16 @@ async function phongThiDau(duong, d, env, req) {
   const kq = await (await stub(ma).fetch('https://phong/ket-qua')).json();
   if (!kq.ok) return json({ ok: false, loi: 'Phòng không còn.' });
   if (viec === 'ket-qua') return json(kq);
+  if (kq.kieu === 'lop') {                      // lớp học trực tiếp: lưu từng học sinh (kể cả em vắng) để báo cáo nhiều buổi
+    const iso = new Date(kq.tao_luc).toISOString(), tl = Math.round(((kq.ket_luc || kq.bay_gio) - kq.tao_luc) / 6000) / 10, co = new Set(kq.nguoi.map(p => p.tk));
+    await env.DB.prepare('DELETE FROM lop_buoi WHERE ma = ?').bind(ma).run();
+    const cs = (a) => env.DB.prepare('INSERT INTO lop_buoi (ma, slug, ten_bai, lop_chon, tk, ho_ten, lop, stt, co_mat, phut, roi_so, roi_phut, dung, tong, da_lam, diem_xh, hoi, thoi_luong, tao_luc) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(...a);
+    const hang = kq.nguoi.filter(p => p.tk).map(p => cs([ma, kq.slug, kq.ten, (kq.cac_lop || []).join(','), p.tk, p.ho_ten || p.ten, p.lop || '', p.stt | 0, 1, p.phut || 0, p.roi_so || 0, p.roi_phut || 0, p.dung | 0, kq.so_cau | 0, p.da_lam | 0, p.diem | 0, p.hoi | 0, tl, iso]))
+      .concat((kq.ds || []).filter(h => !co.has(h.tk)).map(h => cs([ma, kq.slug, kq.ten, (kq.cac_lop || []).join(','), h.tk, h.ho_ten, h.lop, h.stt | 0, 0, 0, 0, 0, 0, kq.so_cau | 0, 0, 0, 0, tl, iso])));
+    for (let i = 0; i < hang.length; i += 50) await env.DB.batch(hang.slice(i, i + 50));
+    if (kq.giai_doan === 'ket_thuc') { try { await env.DB.prepare('UPDATE lop_dang_day SET ket_luc = ? WHERE ma = ?').bind(new Date().toISOString(), ma).run(); } catch (_) {} }
+    return json({ ok: true, so: hang.length });
+  }
   // luu: ghi kết quả vào D1 (bảng thi_dau) — ghi đè lần lưu trước của cùng phòng
   const now = BAY_GIO();
   await env.DB.prepare('DELETE FROM thi_dau WHERE ma = ? AND tao_luc > ?').bind(ma, new Date(Date.now() - 864e5).toISOString()).run();
