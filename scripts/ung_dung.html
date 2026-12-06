@@ -759,6 +759,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <button id="nut-so-tay" title="In công thức – kiến thức trọng tâm các dạng toán: chọn dạng cần in, 3 mẫu PDF đẹp, khổ tiết kiệm hoặc bình thường, có tên giáo viên">📐 In công thức – kiến thức trọng tâm</button>
     <button id="nut-pnc" title="Phiếu nghiên cứu bài học: kiến thức trọng tâm + thực hành theo mẫu 3 loại câu (ví dụ có lời giải → câu tương tự), nhiều mã đề, lời giải từng mã, đáp án Excel UNT, chữ 14 đọc trên điện thoại">🔬 Phiếu nghiên cứu bài học</button>
     <button id="nut-hdp" title="Phiếu hoạt động: 🔐 Mật mã (giải mã thông điệp, tự kiểm tra) · 🔍 Tìm lỗi sai · 🔄 Ôn tập ngắt quãng · ⭐ Thử thách 3 mức (Leo núi) · 🧩 Mảnh ghép (Jigsaw) — kèm prompt AI sinh nội dung">🎲 Phiếu hoạt động (Mật mã · Lỗi sai · Ôn tập · Leo núi · Mảnh ghép)</button>
+    <button id="nut-sgk" title="Soạn trình chiếu giải bài tập SGK (câu hình, nâng cao): AI đọc ảnh/PDF, hình vẽ từng bước, giả thiết – kết luận, đáp số — rồi đăng lên mạng">📐 Giải bài SGK trình chiếu</button>
     <button id="nut-thi" title="Đề thi trực tuyến đã đăng: link, mã QR, mở lời giải, đóng đề">🌐 Thi trực tuyến</button>
   </div></div>
   <div class="nm" data-nm="ai"><button class="nm-nut">AI</button><div class="nm-ds">
@@ -5723,6 +5724,7 @@ async function theoDoiBg(url,ml,ten){
   else $("#thi-kq").innerHTML+=`<p style="color:#b91c1c"><b>Chưa đăng xong.</b> Xem nhật ký rồi bấm "Đăng lại tất cả".</p>`;
 }
 $("#nut-thi").onclick=moThi;
+$("#nut-sgk").onclick=async()=>{await moBg(null,null);document.querySelector('input[name="bg-nguon"][value="sgk"]').checked=true;nguonBg()};
 $("#thi-dong").onclick=()=>$("#hop-thi").style.display="none";
 $("#thi-luu").onclick=async()=>{const r=await api("/api/thi/cau-hinh",{du_an:$("#thi-du-an").value.trim(),ten_mien:$("#thi-mien").value.trim(),script_url:$("#thi-sheet").value.trim()});veThi(await api("/api/thi/ds",{}));};
 $("#thi-dang-lai").onclick=async()=>{const k=await api("/api/thi/dang-lai",{});if(!k.ok){alert(k.loi);return}theoDoiThi(null,"")};
@@ -6044,7 +6046,7 @@ document.addEventListener("click",()=>document.querySelectorAll("header .nm.mo")
 $("#nut-luu").dataset.mo="Lưu ma trận đang điền để lần sau mở lại";
 $("#nut-cap-nhat").dataset.mo="Đọc lại ngân hàng sau khi thêm / sửa câu";
 // --- nhớ chức năng dùng gần đây
-const NUT_LENH=["nut-nhanh","nut-phieu","nut-phbl","nut-pnc","nut-ot-lt","nut-kt15","nut-so-tay","nut-hdp","nut-on-thi","nut-hd","nut-kt","nut-thi","nut-prompt","nut-ts10","nut-sao-luu","nut-ngoai","nut-tron-file","nut-thu-muc","nut-lich-su",
+const NUT_LENH=["nut-sgk","nut-nhanh","nut-phieu","nut-phbl","nut-pnc","nut-ot-lt","nut-kt15","nut-so-tay","nut-hdp","nut-on-thi","nut-hd","nut-kt","nut-thi","nut-prompt","nut-ts10","nut-sao-luu","nut-ngoai","nut-tron-file","nut-thu-muc","nut-lich-su",
   "nut-luu","nut-nhap","nut-cap-nhat","nut-bang-ma","nut-lac","nut-trung","nut-xem","nut-xuat","nut-bo","nut-tu-dong","nut-gop"];
 NUT_LENH.forEach(i=>{const b=$("#"+i);if(b)b.addEventListener("click",()=>{const g=docLS("nh_gan_day",[]).filter(x=>x!==i);g.unshift(i);luuLS("nh_gan_day",g.slice(0,8))})});
 const tenNut=i=>{const b=$("#"+i);return b?(b.textContent.trim()||i):i};
