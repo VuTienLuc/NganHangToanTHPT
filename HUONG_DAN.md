@@ -1038,3 +1038,5 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - «📊 Tổng kết»: thống kê từng câu, câu sai nhiều, học sinh làm tốt/cần hỗ trợ; «Chữa lại các câu sai nhiều» chiếu lần lượt; In/PDF, CSV, Lưu vào hệ thống, Kết thúc buổi học.
 - Sau khi cập nhật mã: bấm «Đăng lại tất cả» để đưa worker, functions và live.js lên Cloudflare.
 - Lưu ý: đáp án nằm sẵn trong mã trang bài giảng nên em rành kỹ thuật có thể xem trước; phù hợp dạy trên lớp, không dùng thi.
+- Điểm danh: khi bấm «Dạy trực tiếp» thầy chọn lớp (có thể nhiều lớp hoặc bỏ qua); mục «Điểm danh» trong bảng bên phải cho biết có mặt/vắng, đổi lớp giữa buổi được. Em nào chuyển tab/tắt màn hình hiện 👀 và đếm số lần rời màn hình.
+- Tổng kết có: sĩ số, có mặt, vắng, thời gian buổi học, mỗi em vào lúc nào/ra lúc nào/học bao nhiêu phút, số lần rời màn hình; CSV có cả em vắng. Em xem kết quả cuối buổi thấy số phút mình đã học.

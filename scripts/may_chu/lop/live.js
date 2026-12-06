@@ -66,6 +66,11 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
 #lv-rv.mo{display:flex}#lv-rv button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 12px;cursor:pointer;background:#334155;color:#fff}
 #lv-kq .vo{max-width:640px;margin:0 auto;padding:40px 20px;text-align:center}#lv-kq .so{font:900 64px/1 system-ui;color:#1d4ed8}#lv-kq .the{background:#fff;border-radius:14px;padding:12px 16px;margin:10px 0;text-align:left;box-shadow:0 2px 10px rgba(15,23,42,.08)}
 #lv-kq button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;background:#7c3aed;color:#fff;margin-top:14px}
+#lv-cl{position:fixed;z-index:99998;inset:0;background:rgba(15,23,42,.6);display:grid;place-items:center;font:16px system-ui,sans-serif}
+#lv-cl .hop{background:#fff;color:#0f172a;border-radius:16px;padding:20px 22px;width:min(420px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#lv-cl h3{margin:0 0 4px}#lv-cl label{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;border-radius:999px;padding:6px 14px;margin:4px;font-weight:700;cursor:pointer}
+#lv-cl button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#7c3aed;color:#fff;margin:10px 6px 0 0}#lv-cl button.pha{background:#e2e8f0;color:#0f172a}
+#lv-gv .chip.roi{background:#78350f}#lv-gv .chip.vang{background:#7f1d1d}
 @media print{body>*:not(#lv-tk){display:none!important}#lv-tk{position:static!important;background:#fff!important;overflow:visible!important}#lv-tk .tro,#lv-tk .khong-in{display:none!important}}`;
   document.head.appendChild(css);
   const dom = (id, html) => { const d = document.createElement('div'); d.id = id; if (html) d.innerHTML = html; document.body.appendChild(d); return d; };
@@ -74,7 +79,7 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
   function noi() {
     if (BI_MOI) return;
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/phong/' + MA + '/ws' + (GV ? '?vai=gv' : ''));
-    ws.onopen = () => { retry = 0; MO_TK = true; gui({ t: GV ? 'chao' : 'vao' }); trangThai(true); };
+    ws.onopen = () => { retry = 0; MO_TK = true; gui({ t: GV ? 'chao' : 'vao' }); if (!GV && document.hidden) gui({ t: 'an', an: true }); trangThai(true); };
     ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } xuLy(m); };
     ws.onclose = ev => { trangThai(false); if (ev.code === 4000) { BI_MOI = true; thongBao('Thầy đã mời em ra khỏi lớp.'); return; } setTimeout(noi, Math.min(8000, 700 * (++retry))); };
   }
@@ -121,6 +126,8 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
     dom('lv-hs'); dom('lv-kq');
     document.addEventListener('keydown', e => { if (document.body.classList.contains('lv-hs')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     $('#s-noi').addEventListener('click', e => { if (document.body.classList.contains('lv-hs') && !e.target.closest('.pa-btn')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('visibilitychange', () => gui({ t: 'an', an: document.hidden }));
+    window.addEventListener('pagehide', () => gui({ t: 'an', an: true }));
     noi(); setInterval(() => { if (ST) veHS(true); }, 500);
   }
   function traLoi(q, v) { if (v < 0 || v >= q.n || q.tt !== 'mo') return; q.toi = v; gui({ t: 'tl', q: q.id, v }); veHS(); apGiai(); }
@@ -156,7 +163,7 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
   function ketThucHS() {
     const k = $('#lv-kq'); if (!k || k.classList.contains('mo')) return;
     const r = ST.ket_qua || { tong: 0, dung: 0, sai: [] };
-    k.innerHTML = `<div class="vo"><div style="font-size:48px">🎓</div><h2>Buổi học đã kết thúc</h2><div>Kết quả của em: </div><div class="so">${r.dung}/${r.tong}</div><div style="color:#64748b">câu đúng trong các câu thầy mở</div>`
+    k.innerHTML = `<div class="vo"><div style="font-size:48px">🎓</div><h2>Buổi học đã kết thúc</h2><div>Kết quả của em: </div><div class="so">${r.dung}/${r.tong}</div><div style="color:#64748b">câu đúng trong các câu thầy mở</div><div style="margin-top:8px">⏱ Em học <b>${r.phut != null ? r.phut : 0} phút</b>${r.roi ? ' · rời màn hình ' + r.roi + ' lần' : ''}</div>`
       + (r.sai.length ? '<h3 style="margin-top:24px">Những câu em cần xem lại</h3>' + r.sai.map(x => `<div class="the"><b>${esc(x.tieu)}</b><br>Em chọn: ${x.chon == null ? 'không trả lời' : LET[x.chon]} · Đáp án đúng: <b>${LET[x.dap_an]}</b>${x.ghi_chu ? '<br>📝 ' + esc(x.ghi_chu) : ''}</div>`).join('') : '<p>Em làm đúng tất cả. Giỏi lắm! 🎉</p>')
       + '<button id="lv-xem-lai">Xem lại bài giảng</button></div>';
     k.classList.add('mo'); $('#lv-xem-lai').onclick = () => { k.classList.remove('mo'); document.body.classList.remove('lv-hs'); ALLOW = true; window.goSlide = goOrig; window.chonPA = chonOrig; ws && ws.close(); BI_MOI = true; };
@@ -166,7 +173,7 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
   function khoiGV() {
     dom('lv-chip', '<span class="cham"></span><span id="lv-chip-t"></span>').onclick = () => $('#lv-gv').classList.toggle('mo');
     const g = dom('lv-gv'); dom('lv-chart'); dom('lv-tk'); dom('lv-rv');
-    g.innerHTML = `<div class="kh" id="g-top"></div><div class="kh" id="g-q"></div><div class="kh" id="g-ghi" style="display:none"></div><div class="kh" id="g-ls"></div><div class="kh" id="g-lop"></div>`;
+    g.innerHTML = `<div class="kh" id="g-top"></div><div class="kh" id="g-dd"></div><div class="kh" id="g-q"></div><div class="kh" id="g-ghi" style="display:none"></div><div class="kh" id="g-ls"></div><div class="kh" id="g-lop"></div>`;
     g.classList.add('mo');
     document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'l' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) g.classList.toggle('mo'); });
     new MutationObserver(() => theoDoiGiai(false)).observe($('#s-noi'), { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
@@ -183,12 +190,38 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
     $('#g-qr').onclick = () => { const h = $('#g-qr-h'); h.innerHTML = h.innerHTML ? '' : `<img alt="QR" style="width:100%;border-radius:10px;background:#fff;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=6&data=${encodeURIComponent(linkVao())}">`; };
     $('#g-an').onclick = () => $('#lv-gv').classList.remove('mo');
     $('#g-tk').onclick = tongKet; const gt = $('#g-tiep'); if (gt) gt.onclick = () => gui({ t: 'day_tiep' });
-    veCauGV(); veLop(); veLichSu();
+    veDiemDanh(); veCauGV(); veLop(); veLichSu();
+  }
+  function veDiemDanh() {
+    const d = ST.dd || { si_so: 0, vang: [], co_mat: 0 }, cl = (ST.cac_lop || []).join(', ');
+    $('#g-dd').innerHTML = `<h3>Điểm danh${cl ? ' · lớp ' + esc(cl) : ''}</h3>`
+      + (d.si_so ? `<div class="hang"><b style="font-size:20px;color:#86efac">${d.co_mat}/${d.si_so}</b><span>có mặt</span><b style="font-size:20px;color:#fca5a5;margin-left:8px">${d.vang.length}</b><span>vắng</span></div>`
+        + (d.vang.length ? '<div>' + d.vang.slice().sort((a, b) => a.lop.localeCompare(b.lop, 'vi', { numeric: true }) || a.stt - b.stt).map(h => `<span class="chip vang" title="${esc(h.lop)}">${esc(h.ho_ten)}</span>`).join('') + '</div>' : '<small>Cả lớp đã có mặt 🎉</small>')
+        : '<small>Chưa chọn lớp nên chưa biết ai vắng.</small>')
+      + '<div class="hang"><button id="g-chon-lop">Chọn / đổi lớp</button></div>';
+    $('#g-chon-lop').onclick = () => hopChonLop(false);
+  }
+  async function hopChonLop(truocKhiMo) {         // hộp chọn lớp điểm danh
+    let ds; try { ds = (await (await fetch('/api/phong/lop-ds', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' })).json()); } catch (_) { ds = null; }
+    if (!ds || !ds.ok) { thongBao((ds && ds.loi) || 'Không lấy được danh sách lớp.'); return truocKhiMo ? [] : null; }
+    let truoc = []; try { truoc = ST && ST.cac_lop && ST.cac_lop.length ? ST.cac_lop : JSON.parse(localStorage.getItem('lv:lop') || '[]'); } catch (_) {}
+    return new Promise(xong => {
+      const h = dom('lv-cl');
+      h.innerHTML = `<div class="hop"><h3>Chọn lớp để điểm danh</h3><small style="color:#64748b">Thầy chọn lớp đang học để biết em nào vắng. Có thể chọn nhiều lớp hoặc bỏ qua.</small><div style="margin-top:8px">`
+        + ds.cac_lop.map(x => `<label><input type="checkbox" value="${esc(x.lop)}"${truoc.includes(x.lop) ? ' checked' : ''}>${esc(x.lop)} <small>(${x.n})</small></label>`).join('') + (ds.cac_lop.length ? '' : '<p>Chưa có lớp nào trên máy chủ.</p>')
+        + `</div><button id="cl-ok">${truocKhiMo ? 'Bắt đầu dạy' : 'Lưu'}</button><button class="pha" id="cl-bo">${truocKhiMo ? 'Bỏ qua, không điểm danh' : 'Đóng'}</button></div>`;
+      const dong = v => { h.remove(); xong(v); };
+      $('#cl-ok').onclick = () => { const v = [...h.querySelectorAll('input:checked')].map(i => i.value); try { localStorage.setItem('lv:lop', JSON.stringify(v)); } catch (_) {} dong(v); };
+      $('#cl-bo').onclick = () => dong(truocKhiMo ? [] : null);
+    }).then(async v => {
+      if (!truocKhiMo && v) { try { const r = await (await fetch('/api/phong/lop-dat', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ma: MA, cac_lop: v }) })).json(); thongBao(r.ok ? '✓ Đã cập nhật sĩ số ' + r.si_so + ' học sinh.' : (r.loi || 'Không lưu được.')); } catch (_) { thongBao('Không lưu được.'); } }
+      return v;
+    });
   }
   function veLop() {
     const ql = ST.cur_q && ST.cau[ST.cur_q];
     $('#g-lop').innerHTML = `<h3>Học sinh (${ST.onl} đang kết nối / ${ST.nguoi.length} đã vào${ST.dinh ? ' · đỉnh ' + ST.dinh : ''})</h3>`
-      + (ST.nguoi.length ? ST.nguoi.slice().sort((a, b) => (b.onl - a.onl) || (a.stt - b.stt)).map(p => `<span class="chip${p.onl ? '' : ' off'}${ql && ql.tt === 'mo' && p.v != null ? ' on' : ''}" title="${esc(p.lop)}">${esc(p.ten)}${p.da ? ' · ' + p.dung + '/' + p.da : ''}</span>`).join('') : '<small>Chưa có học sinh nào vào. Gửi liên kết hoặc QR phía trên.</small>');
+      + (ST.nguoi.length ? ST.nguoi.slice().sort((a, b) => (b.onl - a.onl) || (a.stt - b.stt)).map(p => `<span class="chip${p.onl ? '' : ' off'}${p.an ? ' roi' : ''}${ql && ql.tt === 'mo' && p.v != null ? ' on' : ''}" title="${esc(p.lop)} · ${p.phut} phút${p.roi ? ' · rời màn hình ' + p.roi + ' lần' : ''}">${p.an ? '👀 ' : ''}${esc(p.ten)}${p.da ? ' · ' + p.dung + '/' + p.da : ''}${p.roi ? ' · ⚠' + p.roi : ''}</span>`).join('') : '<small>Chưa có học sinh nào vào. Gửi liên kết hoặc QR phía trên.</small>');
   }
   function veLichSu() {
     const ds = ST.thu_tu; if (!ds.length) { $('#g-ls').innerHTML = ''; return; }
@@ -275,31 +308,38 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
     const pcQ = q => q.tl ? Math.round(q.dung / q.tl * 100) : 0;
     const tb = ds.length ? Math.round(ds.reduce((a, q) => a + pcQ(q), 0) / ds.length) : 0;
     const tham = ds.length && ns.length ? Math.round(ds.reduce((a, q) => a + q.tl / ns.length, 0) / ds.length * 100) : 0;
-    const phut = Math.max(1, Math.round((Date.now() - k.tao_luc) / 60000)), ngay = new Date(k.tao_luc);
+    const d2 = n => String(n).padStart(2, '0');
+    const ketLuc = k.ket_luc || k.bay_gio || Date.now(), phut = Math.max(1, Math.round((ketLuc - k.tao_luc) / 60000)), ngay = new Date(k.tao_luc);
+    const dd = k.dd || { si_so: 0, vang: [], co_mat: 0 }, coRoster = dd.si_so > 0, siSo = coRoster ? dd.si_so : ns.length, coMat = coRoster ? dd.co_mat : ns.length;
+    const tbPhut = ns.length ? Math.round(ns.reduce((a, p) => a + (p.phut || 0), 0) / ns.length * 10) / 10 : 0, tlTg = Math.min(100, Math.round(tbPhut / phut * 100));
+    const gio = ms => ms ? (d2(new Date(ms).getHours()) + ':' + d2(new Date(ms).getMinutes())) : '—';
+    const tongRoi = ns.reduce((a, p) => a + (p.roi_so || 0), 0), nRoi = ns.filter(p => p.roi_so).length;
     const yeu = ds.filter(q => pcQ(q) < 60).sort((a, b) => pcQ(a) - pcQ(b));
     const nhan = p => p < 60 ? '<span class="th can">Cần chữa</span>' : p < 80 ? '<span class="th on">Tạm ổn</span>' : '<span class="th tot">Tốt</span>';
     const pb = q => { const t = q.dem.reduce((a, b) => a + b, 0) || 1; return '<div class="pb">' + q.dem.map((c, j) => c ? `<i title="${LET[j]}: ${c}" style="width:${c / t * 100}%;background:${j === q.dap_an ? '#16a34a' : COL[j]};opacity:${j === q.dap_an ? 1 : .55}"></i>` : '').join('') + '</div>'; };
     const yeuHS = ns.filter(p => ds.length && p.dung / ds.length < .5), gioi = ns.slice(0, 5);
-    const d2 = n => String(n).padStart(2, '0');
     const t = $('#lv-tk');
     t.innerHTML = `<div class="vo"><div class="tro khong-in" style="margin:0 0 12px"><button class="xanh" id="tk-luu">💾 Lưu vào hệ thống</button><button id="tk-in">🖨 In / Lưu PDF</button><button id="tk-csv">⬇ Bảng điểm CSV</button><span style="flex:1"></span><button id="tk-dong">← Quay lại bài</button><button class="do" id="tk-kt">Kết thúc buổi học</button></div>`
       + `<h1>Tổng kết buổi học</h1><div style="color:#475569;margin-top:2px">${esc(k.ten)} · ${d2(ngay.getDate())}/${d2(ngay.getMonth() + 1)}/${ngay.getFullYear()} ${d2(ngay.getHours())}:${d2(ngay.getMinutes())} · ${phut} phút · mã lớp ${esc(k.ma)}</div>`
-      + `<div class="kpi"><div><b>${ns.length}</b><span>học sinh tham gia (đỉnh ${k.dinh} em cùng lúc)</span></div><div><b>${ds.length}</b><span>câu hỏi đã mở và công bố</span></div><div><b>${tb}%</b><span>tỉ lệ đúng trung bình</span></div><div><b>${tham}%</b><span>tỉ lệ em trả lời mỗi câu</span></div></div>`
+      + `<div class="kpi"><div><b>${coMat}${coRoster ? '/' + siSo : ''}</b><span>học sinh có mặt${coRoster ? ' · sĩ số ' + siSo + ' (lớp ' + esc((k.cac_lop || []).join(', ')) + ')' : ' (đỉnh ' + k.dinh + ' em cùng lúc)'}</span></div>`
+      + (coRoster ? `<div><b style="color:#b91c1c">${dd.vang.length}</b><span>học sinh vắng</span></div>` : '')
+      + `<div><b>${phut} phút</b><span>thời gian buổi học (${gio(k.tao_luc)}–${gio(ketLuc)})</span></div><div><b>${tbPhut} phút</b><span>trung bình mỗi em học (${tlTg}% thời lượng)</span></div><div><b>${ds.length}</b><span>câu hỏi đã mở và công bố</span></div><div><b>${tb}%</b><span>tỉ lệ đúng trung bình · ${tham}% em trả lời</span></div><div><b>${nRoi}</b><span>em từng rời màn hình (${tongRoi} lượt)</span></div></div>`
       + `<h2>Kết quả từng câu hỏi</h2>` + (ds.length ? `<table><tr><th>Câu</th><th>Nội dung</th><th>% đúng</th><th>Phân bố lựa chọn</th><th>Sai nhiều nhất</th><th>Nhận xét</th></tr>`
         + ds.map((q, i) => { const p = pcQ(q); return `<tr><td><b>${i + 1}</b></td><td>${esc(q.tieu)}<div class="khong-in"><a href="#" data-s="${q.slide}">xem slide</a></div></td><td><b>${p}%</b><br><small>${q.dung}/${q.tl}</small></td><td>${pb(q)}<small>đáp án ${LET[q.dap_an]}</small></td><td>${q.sai_nhieu ? LET[q.sai_nhieu.v] + ' (' + q.sai_nhieu.so + ' em)' : '—'}</td><td>${nhan(p)}</td></tr>`; }).join('') + '</table>'
         : '<p>Buổi học chưa có câu hỏi nào được công bố đáp án.</p>')
       + (yeu.length ? `<h2>Các câu học sinh làm sai nhiều</h2><div class="the">${yeu.map(q => `<div style="margin:4px 0"><b>${esc(q.tieu)}</b> — ${pcQ(q)}% đúng${q.sai_nhieu ? ' · nhiều em chọn nhầm ' + LET[q.sai_nhieu.v] : ''}</div>`).join('')}</div>`
         + `<div class="tro khong-in"><button class="chinh" id="tk-chua">▶ Chữa lại ${yeu.length} câu trên màn hình (cả lớp cùng xem)</button></div>` : (ds.length ? '<div class="the">🎉 Không có câu nào dưới 60% — cả lớp nắm bài tốt.</div>' : ''))
-      + `<h2>Học sinh</h2><div class="the"><b>Làm tốt:</b> ${gioi.map(p => `<span class="ht">${esc(p.ten)} (${p.dung}/${ds.length})</span>`).join('') || '—'}</div>`
-      + `<div class="the"><b>Cần hỗ trợ (đúng dưới 50%):</b> ${yeuHS.map(p => `<span class="ht can">${esc(p.ten)} (${p.dung}/${ds.length})</span>`).join('') || 'không có'}</div>`
-      + `<table style="margin-top:10px"><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Đã trả lời</th><th>Tỉ lệ</th></tr>${ns.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.ten)}</td><td>${esc(p.lop || '')}</td><td>${p.dung}/${ds.length}</td><td>${p.da_lam}/${k.cau.length}</td><td>${ds.length ? Math.round(p.dung / ds.length * 100) : 0}%</td></tr>`).join('')}</table></div>`;
+      + `<h2>Điểm danh và thời gian học</h2><table><tr><th>#</th><th>Họ tên</th><th>Lớp</th><th>Vào lúc</th><th>Ra lúc</th><th>Số phút học</th><th>Rời màn hình</th><th>Đúng</th><th>Tỉ lệ</th></tr>${ns.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.ten)}${p.trong_ds || !coRoster ? '' : ' <small>(ngoài danh sách)</small>'}</td><td>${esc(p.lop || '')}</td><td>${gio(p.vao_luc)}</td><td>${gio(p.ra_luc)}${p.so_lan_vao > 1 ? ' <small>(vào ' + p.so_lan_vao + ' lần)</small>' : ''}</td><td><b>${p.phut}</b> <small>/ ${phut}</small></td><td>${p.roi_so ? '<span class="th on">' + p.roi_so + ' lần · ' + p.roi_phut + ' phút</span>' : '—'}</td><td>${p.dung}/${ds.length}</td><td>${ds.length ? Math.round(p.dung / ds.length * 100) : 0}%</td></tr>`).join('')}</table>`
+      + (coRoster ? `<h2>Học sinh vắng (${dd.vang.length})</h2><div class="the">${dd.vang.length ? dd.vang.slice().sort((a, b) => a.lop.localeCompare(b.lop, 'vi', { numeric: true }) || a.stt - b.stt).map(h => `<span class="ht can">${esc(h.ho_ten)} · ${esc(h.lop)}</span>`).join('') : 'Cả lớp có mặt 🎉'}</div>` : '<div class="the khong-in">Chưa chọn lớp nên chưa lập được danh sách vắng. Quay lại bài, chọn lớp ở mục Điểm danh rồi mở lại Tổng kết.</div>')
+      + `<div class="the"><b>Làm tốt:</b> ${gioi.map(p => `<span class="ht">${esc(p.ten)} (${p.dung}/${ds.length})</span>`).join('') || '—'}</div><div class="the"><b>Cần hỗ trợ (đúng dưới 50%):</b> ${yeuHS.map(p => `<span class="ht can">${esc(p.ten)} (${p.dung}/${ds.length})</span>`).join('') || 'không có'}</div></div>`;
     t.classList.add('mo');
     t.querySelectorAll('[data-s]').forEach(a => a.onclick = e => { e.preventDefault(); t.classList.remove('mo'); goOrig(+a.dataset.s); });
     $('#tk-dong').onclick = () => { t.classList.remove('mo'); gui({ t: 'day_tiep' }); };
     $('#tk-in').onclick = () => print();
     $('#tk-luu').onclick = async e => { e.target.disabled = true; try { const r = await (await fetch('/api/phong/' + MA + '/luu', { credentials: 'same-origin' })).json(); thongBao(r.ok ? '✓ Đã lưu kết quả ' + r.so + ' học sinh vào hệ thống.' : (r.loi || 'Không lưu được.')); } catch (_) { thongBao('Không lưu được.'); } e.target.disabled = false; };
-    $('#tk-csv').onclick = () => { const rows = [['STT', 'Họ tên', 'Lớp', 'Đúng', 'Tổng câu', '%'].concat(ds.map((q, i) => 'Câu ' + (i + 1)))];
-      ns.forEach((p, i) => rows.push([i + 1, p.ten, p.lop || '', p.dung, ds.length, ds.length ? Math.round(p.dung / ds.length * 100) : 0].concat(ds.map(q => p.tl[q.id] == null ? '' : LET[p.tl[q.id]]))));
+    $('#tk-csv').onclick = () => { const rows = [['STT', 'Họ tên', 'Lớp', 'Có mặt', 'Vào lúc', 'Ra lúc', 'Số phút học', 'Rời màn hình (lần)', 'Rời màn hình (phút)', 'Đúng', 'Tổng câu', '%'].concat(ds.map((q, i) => 'Câu ' + (i + 1)))];
+      ns.forEach((p, i) => rows.push([i + 1, p.ten, p.lop || '', 'Có', gio(p.vao_luc), gio(p.ra_luc), p.phut, p.roi_so, p.roi_phut, p.dung, ds.length, ds.length ? Math.round(p.dung / ds.length * 100) : 0].concat(ds.map(q => p.tl[q.id] == null ? '' : LET[p.tl[q.id]]))));
+      dd.vang.forEach((h, i) => rows.push([ns.length + i + 1, h.ho_ten, h.lop, 'Vắng', '', '', 0, 0, 0, 0, ds.length, 0]));
       const b = new Blob(['﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tong-ket-lop-' + k.ma + '.csv'; a.click(); };
     $('#tk-kt').onclick = () => { if (confirm('Kết thúc buổi học? Học sinh sẽ thấy kết quả của mình và không trả lời thêm được.')) { gui({ t: 'ket_thuc' }); thongBao('Đã kết thúc buổi học. Bấm «Lưu vào hệ thống» nếu chưa lưu.'); } };
     const ch = $('#tk-chua'); if (ch) ch.onclick = () => { t.classList.remove('mo'); batDauChua(yeu.map(q => q.id)); };
@@ -323,7 +363,8 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
       const b = document.createElement('button'); b.id = 'lv-start'; b.title = 'Mở lớp học trực tiếp: học sinh đăng nhập, xem bài thầy chiếu và chọn đáp án'; b.textContent = '🎓 Dạy trực tiếp'; document.body.appendChild(b);
       $('#lv-start').onclick = async () => {
         $('#lv-start').disabled = true;
-        try { const r = await (await fetch('/api/phong/tao', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kieu: 'lop', slug: SLUG, ten: document.title.replace(/ — Trình chiếu bài học$/, ''), so_slide: SLIDES.length }) })).json();
+        const cac = await hopChonLop(true); if (cac === null) { $('#lv-start').disabled = false; return; }
+        try { const r = await (await fetch('/api/phong/tao', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kieu: 'lop', slug: SLUG, ten: document.title.replace(/ — Trình chiếu bài học$/, ''), so_slide: SLIDES.length, cac_lop: cac }) })).json();
           if (!r.ok) { thongBao(r.loi || 'Không mở được lớp.'); $('#lv-start').disabled = false; return; }
           MA = r.ma; history.replaceState(null, '', location.pathname + '?live=' + MA); $('#lv-start').remove(); khoiGV(); }
         catch (_) { thongBao('Không kết nối được máy chủ.'); $('#lv-start').disabled = false; }

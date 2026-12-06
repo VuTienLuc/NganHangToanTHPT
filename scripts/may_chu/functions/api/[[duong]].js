@@ -33,6 +33,13 @@ function demLop(hs) {
   const m = new Map(); for (const h of hs) for (const l of h.cac) if (l) m.set(l, (m.get(l) || 0) + 1);
   return [...m].map(([lop, n]) => ({ lop, n, phu_dao: LA_PD(lop) })).sort((a, b) => a.phu_dao - b.phu_dao || a.lop.localeCompare(b.lop, 'vi', { numeric: true }));
 }
+async function dsLopHoc(DB, cac) {            // danh sách học sinh (điểm danh) của các lớp thầy chọn
+  const cac_ = [...new Set((Array.isArray(cac) ? cac : []).map(x => String(x || '').trim()).filter(Boolean))].slice(0, 12);
+  if (!cac_.length) return { ds: [], cac: [] };
+  const tat = await dsHocSinh(DB), ds = tat.filter(h => cac_.some(l => h.lop.toUpperCase() === l.toUpperCase()))
+    .map(h => ({ tk: h.ten, ho_ten: h.ho_ten || h.ten, lop: h.lop, stt: h.stt | 0 })).slice(0, 400);
+  return { ds, cac: cac_ };
+}
 async function tongHop(DB, d) {
   const lop = String(d.lop || '').trim(), tat = await dsHocSinh(DB);
   if (!lop) return { ok: true, cac_lop: demLop(tat) };
@@ -331,8 +338,9 @@ async function phongThiDau(duong, d, env, req) {
         const t = await (await stub(ma).fetch('https://phong/thong-tin')).json();
         if (!t.ok) break;
       }
-      await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ kieu: 'lop', ma, slug, ten: String(d.ten || slug).slice(0, 160), so_slide: d.so_slide | 0, gv: ph.tk }) });
-      return json({ ok: true, ma, slug });
+      const r = await dsLopHoc(env.DB, d.cac_lop);
+      await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ kieu: 'lop', ma, slug, ten: String(d.ten || slug).slice(0, 160), so_slide: d.so_slide | 0, gv: ph.tk, ds: r.ds, cac_lop: r.cac }) });
+      return json({ ok: true, ma, slug, si_so: r.ds.length });
     }
     let de = await env.DB.prepare('SELECT slug, ten, con, khoa FROM de WHERE slug = ?').bind(String(d.slug || '')).first();
     if (!de) return json({ ok: false, loi: 'Không thấy đề này trên máy chủ.' });
@@ -353,6 +361,17 @@ async function phongThiDau(duong, d, env, req) {
     await stub(ma).fetch('https://phong/tao', { method: 'POST', body: JSON.stringify({ ma, slug: de.slug, ten: de.ten, khoa, gv: ph.tk,
       vao: d.vao === 'biet_danh' ? 'biet_danh' : 'tk', nhip: d.nhip === 'tu_do' ? 'tu_do' : 'gv', doi: d.doi | 0, giay: d.giay | 0 || 30, giay_loai: gl, kieu: d.kieu === 'phieu' ? 'phieu' : 'thi_dau' }) });
     return json({ ok: true, ma, slug: de.slug });
+  }
+  if (duong === 'lop-ds') {                    // thầy: danh sách lớp để chọn điểm danh
+    if (!ph || ph.vai !== 'gv') return json({ ok: false, loi: 'Chỉ giáo viên.' }, 403);
+    return json({ ok: true, cac_lop: demLop(await dsHocSinh(env.DB)).filter(x => !x.phu_dao) });
+  }
+  if (duong === 'lop-dat') {                   // thầy đổi lớp điểm danh giữa buổi
+    if (!ph || ph.vai !== 'gv') return json({ ok: false, loi: 'Chỉ giáo viên.' }, 403);
+    const ma = String(d.ma || ''); if (!/^\d{6}$/.test(ma)) return json({ ok: false, loi: 'Sai mã lớp.' });
+    const r = await dsLopHoc(env.DB, d.cac_lop);
+    await stub(ma).fetch('https://phong/dat-ds', { method: 'POST', body: JSON.stringify({ ds: r.ds, cac_lop: r.cac }) });
+    return json({ ok: true, si_so: r.ds.length });
   }
   const m = duong.match(/^(\d{6})\/(thong-tin|ws|luu|ket-qua)$/);
   if (!m) return json({ ok: false, loi: 'Không có chức năng này.' }, 404);
