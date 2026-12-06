@@ -1177,6 +1177,31 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True, "du_lieu": json.loads(T.doc_nguon(d["duong_dan"]).decode("utf-8"))})
                     except Exception as e:
                         return self.gui(200, {"ok": False, "loi": str(e)})
+                if viec in ("giai-sgk-html", "giai-sgk-prompt"):      # giải bài tập SGK trình chiếu (JSON từ AI → HTML) + câu lệnh AI
+                    import giai_sgk_web as GS
+                    if viec == "giai-sgk-prompt":
+                        try:
+                            t = open(os.path.join(GOC, "prompt-ai", "prompt_giai_sgk_trinh_chieu.md"), encoding="utf-8").read()
+                            for k, v in (("[[TÊN BÀI]]", d.get("ten") or "[[TÊN BÀI]]"), ("[[LỚP]]", str(d.get("lop") or "[[LỚP]]"))):
+                                t = t.replace(k, v)
+                            return self.gui(200, {"ok": True, "prompt": t})
+                        except Exception as e:
+                            return self.gui(200, {"ok": False, "loi": str(e)})
+                    try:
+                        raw = (d.get("json") or "").strip()
+                        m_ = re.search(r"\{.*\}", raw, re.S)
+                        if not m_:
+                            raise ValueError("Chưa thấy khối JSON. Dán đúng phần AI trả về (bắt đầu bằng { và kết thúc bằng }).")
+                        dl = json.loads(m_.group(0))
+                        loi, cb = GS.kiem_tra(dl)
+                        if loi:
+                            raise ValueError("Dữ liệu chưa đúng: " + "; ".join(loi[:6]))
+                        return self.gui(200, {"ok": True, "html": GS.dung_html(dl), "ten": (dl.get("ten_bai") or "").strip(),
+                                              "lop": dl.get("lop"), "canh_bao": cb[:8], "so_cau": len(dl["cau"])})
+                    except json.JSONDecodeError as e:
+                        return self.gui(200, {"ok": False, "loi": f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}. Nhờ AI sửa lại và gửi lại."})
+                    except Exception as e:
+                        return self.gui(200, {"ok": False, "loi": str(e)})
                 if cong_viec.get("dang_chay"):
                     return self.gui(200, {"ok": False, "loi": "Đang có việc chạy, đợi xong rồi bấm lại."})
                 if viec == "bg-dang":

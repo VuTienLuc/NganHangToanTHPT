@@ -1740,10 +1740,16 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <div style="display:flex;gap:14px;flex-wrap:wrap">
       <label id="bg-nguon-bo-l" style="display:none"><input type="radio" name="bg-nguon" value="bo"> Bộ câu đang xem → trình chiếu HTML (có đáp án, lời giải)</label>
       <label><input type="radio" name="bg-nguon" value="ud" checked> File đã xuất từ ứng dụng</label>
-      <label><input type="radio" name="bg-nguon" value="may"> Chọn file trên máy (HTML / PDF)</label></div>
+      <label><input type="radio" name="bg-nguon" value="may"> Chọn file trên máy (HTML / PDF)</label>
+      <label title="Trình chiếu giải bài tập SGK (câu hình và nâng cao): hình vẽ từng bước, giả thiết – kết luận, đáp số"><input type="radio" name="bg-nguon" value="sgk"> 📐 Giải bài SGK (JSON do AI soạn)</label></div>
     <div id="bg-ud"><input id="bg-loc" placeholder="Lọc theo tên… (PDF phiếu, trình chiếu beamer, đề; JSON trình chiếu → HTML)" style="width:100%;padding:6px 8px;box-sizing:border-box">
       <select id="bg-ds" size="9"></select></div>
     <div id="bg-may" style="display:none"><input type="file" id="bg-file" accept=".html,.htm,.pdf"></div>
+    <div id="bg-sgk" style="display:none">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button id="sgk-prompt" type="button">📋 Câu lệnh AI (đã điền tên bài, lớp)</button>
+        <span style="font-size:12px;color:#555">Dán câu lệnh + ảnh bài tập SGK cho AI, nhận JSON, dán vào ô dưới (hoặc chọn file .json).</span></div>
+      <textarea id="sgk-json" rows="8" placeholder="Dán JSON AI trả về ở đây…" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="file" id="sgk-file" accept=".json,.txt"><button id="sgk-xem" type="button">👁 Xem thử</button><span id="sgk-tt" style="font-size:12.5px"></span></div></div>
     <label class="o">Tên bài giảng (học sinh thấy) <input id="bg-ten"></label>
     <div style="display:flex;gap:10px"><label class="o" style="flex:0 0 110px">Lớp <select id="bg-lop"><option value="6">Toán 6</option><option value="7">Toán 7</option><option value="8">Toán 8</option><option value="9">Toán 9</option><option value="10">Toán 10</option><option value="11">Toán 11</option><option value="12">Toán 12</option></select></label>
       <label class="o" style="flex:1">Đường dẫn <input id="bg-slug"></label></div>
@@ -5583,7 +5589,7 @@ function veBg(r){
 
 function doanLop(t){t=String(t||"");const m=/(?:to[aá]n|l[oớ]p|lop|L)\s*_?(1[0-2]|[6-9])\b/i.exec(t)||/\b(1[0-2])\b/.exec(t);return m?+m[1]:10}
 function veLinkBg(){const sl=boDauSlug($("#bg-slug").value)||"…";$("#bg-link").textContent=BG.goc?`Link: ${BG.goc}/bai-giang/${sl}/ · Mục lục: ${BG.goc}/toan${$("#bg-lop").value}/`:""}
-function nguonBg(){const v=document.querySelector('input[name="bg-nguon"]:checked').value;$("#bg-de-in-o").style.display=v==="bo"?"":"none";$("#bg-ud").style.display=v==="ud"?"":"none";$("#bg-may").style.display=v==="may"?"":"none";return v}
+function nguonBg(){const v=document.querySelector('input[name="bg-nguon"]:checked').value;$("#bg-de-in-o").style.display=v==="bo"?"":"none";$("#bg-ud").style.display=v==="ud"?"":"none";$("#bg-may").style.display=v==="may"?"":"none";$("#bg-sgk").style.display=v==="sgk"?"":"none";return v}
 document.querySelectorAll('input[name="bg-nguon"]').forEach(x=>x.onchange=nguonBg);
 function veNguonBg(){const q=boDau($("#bg-loc").value||"").toLowerCase();
   $("#bg-ds").innerHTML=BG.nguon.filter(x=>!q||boDau(x.duong_dan).toLowerCase().includes(q)).map(x=>`<option value="${esc(x.duong_dan)}">${x.kieu==="pdf"?"📄":"📺"} ${esc(x.ten)} — ${esc(x.thu_muc)} · ${x.luc} · ${x.kb} KB</option>`).join("")}
@@ -5591,6 +5597,12 @@ $("#bg-loc").oninput=veNguonBg;
 $("#bg-ds").onchange=()=>{const x=BG.nguon.find(y=>y.duong_dan===$("#bg-ds").value);if(!x||$("#bg-ghi-de").checked)return;
   const ten=x.kieu==="json"?x.ten.replace(/_\d{8}_\d{4}\.json$/,"").replace(/_/g," "):x.ten.replace(/\.pdf$/i,"");
   $("#bg-ten").value=ten;$("#bg-lop").value=doanLop(x.duong_dan);$("#bg-slug").value=boDauSlug(ten);veLinkBg()};
+async function sgkDung(){const r=await api("/api/thi/giai-sgk-html",{json:$("#sgk-json").value});$("#sgk-tt").style.color=r.ok?"#166534":"#b91c1c";
+  $("#sgk-tt").textContent=r.ok?`✓ ${r.so_cau} câu${(r.canh_bao||[]).length?" · ⚠ "+r.canh_bao.join(" | "):""}`:r.loi;return r}
+$("#sgk-file").onchange=async()=>{const f=$("#sgk-file").files[0];if(f){$("#sgk-json").value=await docFile(f,false);const r=await sgkDung();if(r.ok&&!$("#bg-ghi-de").checked){if(r.ten){$("#bg-ten").value=r.ten+" – giải bài tập";$("#bg-slug").value=boDauSlug(r.ten+" giai bai tap");veLinkBg()}if(r.lop)$("#bg-lop").value=String(r.lop)}}};
+$("#sgk-xem").onclick=async()=>{const r=await sgkDung();if(!r.ok)return;const w=window.open("","_blank");if(w){w.document.open();w.document.write(r.html);w.document.close()}};
+$("#sgk-prompt").onclick=async()=>{const r=await api("/api/thi/giai-sgk-prompt",{ten:$("#bg-ten").value.replace(/ – giải bài tập$/,"").trim(),lop:$("#bg-lop").value});
+  if(!r.ok){alert(r.loi);return}try{await navigator.clipboard.writeText(r.prompt);$("#sgk-tt").style.color="#166534";$("#sgk-tt").textContent="✓ Đã chép câu lệnh vào bộ nhớ tạm — dán vào AI."}catch(_){prompt("Chép câu lệnh:",r.prompt)}};
 $("#bg-file").onchange=()=>{const f=$("#bg-file").files[0];if(!f||$("#bg-ghi-de").checked)return;const ten=f.name.replace(/\.(html?|pdf)$/i,"").replace(/[_]+/g," ");
   $("#bg-ten").value=ten;$("#bg-lop").value=doanLop(f.name);$("#bg-slug").value=boDauSlug(ten);veLinkBg()};
 $("#bg-slug").oninput=veLinkBg;$("#bg-lop").onchange=veLinkBg;
@@ -5625,6 +5637,8 @@ $("#bg-ok").onclick=async()=>{
       if(x.kieu==="pdf") Object.assign(g,{kieu:"pdf",duong_dan:p,nguon:p});
       else{n.textContent="Đang dựng trình chiếu…";const r=await api("/api/thi/bg-json",{duong_dan:p}); if(!r.ok) throw Error(r.loi);
         const w=await appTrinhChieu(); const d=r.du_lieu; d.title=ten; Object.assign(g,{kieu:"html",html:w.createLegacy(d),nguon:p});}}
+    else if(v==="sgk"){n.textContent="Đang dựng trình chiếu giải bài…";const r=await sgkDung(); if(!r.ok) throw Error(r.loi);
+      Object.assign(g,{kieu:"html",html:r.html,nguon:"giải bài SGK"});}
     else{const f=$("#bg-file").files[0]; if(!f) throw Error("Chọn file HTML hoặc PDF.");
       if(f.size>25*1048576) throw Error("File lớn hơn 25 MB — Cloudflare không nhận.");
       const pdf=/\.pdf$/i.test(f.name); Object.assign(g,pdf?{kieu:"pdf",base64:await docFile(f,true)}:{kieu:"html",html:await docFile(f,false)},{nguon:f.name});}

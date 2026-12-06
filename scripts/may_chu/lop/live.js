@@ -102,8 +102,10 @@ body.lv-hs #lv-top{display:flex}body.lv-hs .stage{margin-top:40px}#lv-top .cham{
     };
   }
   function theoGV() { if (!ST || GV) return; if (cur !== ST.slide) { ALLOW = true; try { goOrig(ST.slide); } finally { ALLOW = false; } } apGiai(); }
+  window.LVsync = t => { if (GV) setTimeout(() => gui({ t: 'tt', b: t.b, h: t.h }), 0); };   // slide giải bài SGK: bước vẽ + ẩn hình
   function apGiai() {                       // học sinh: mở/đóng khung đáp án đúng như màn hình thầy
     if (GV || !ST) return;
+    if (ST.ttsl && typeof sgkApply === 'function') { const k = ST.slide + ':' + ST.ttsl.b + ':' + ST.ttsl.h; if (k !== window.__lvTt) { window.__lvTt = k; sgkApply(ST.ttsl); } }
     const g = document.querySelector('#s-noi .giai-box'); if (!g) return;
     const mo = !!ST.giai || ST.giai_doan === 'ket_thuc';
     g.classList.toggle('hien', mo); document.querySelectorAll('#s-noi .dien,#s-noi .mt-o').forEach(x => x.classList.toggle('mo', mo));

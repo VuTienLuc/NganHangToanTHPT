@@ -1040,3 +1040,9 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Lưu ý: đáp án nằm sẵn trong mã trang bài giảng nên em rành kỹ thuật có thể xem trước; phù hợp dạy trên lớp, không dùng thi.
 - Điểm danh: khi bấm «Dạy trực tiếp» thầy chọn lớp (có thể nhiều lớp hoặc bỏ qua); mục «Điểm danh» trong bảng bên phải cho biết có mặt/vắng, đổi lớp giữa buổi được. Em nào chuyển tab/tắt màn hình hiện 👀 và đếm số lần rời màn hình.
 - Tổng kết có: sĩ số, có mặt, vắng, thời gian buổi học, mỗi em vào lúc nào/ra lúc nào/học bao nhiêu phút, số lần rời màn hình; CSV có cả em vắng. Em xem kết quả cuối buổi thấy số phút mình đã học.
+
+## Giải bài tập SGK — trình chiếu trên lớp (câu hình và nâng cao)
+- Soạn: dùng câu lệnh `prompt-ai/prompt_giai_sgk_trinh_chieu.md` (hoặc nút «📋 Câu lệnh AI» trong hộp Đăng bài giảng → «📐 Giải bài SGK») cho AI kèm ảnh bài tập SGK → nhận JSON.
+- Đăng: dán JSON (hoặc chọn file .json) → «👁 Xem thử» → «Đăng bài giảng». Máy báo rõ nếu JSON thiếu điểm/bước; file mẫu: `prompt-ai/mau_giai_sgk.json`.
+- Đại số – Giải tích: Giả thiết, Kết luận, hướng giải hiện từng bước (màu), Đáp số. Hình không gian: hình SVG chiếm 2/3 màn hình, hiện từng bước (nét đậm, màu theo bước, nét khuất đứt), chỉ hiện đáp số; phím **H** ẩn hình để xem hướng giải; Space = bước tiếp, ← = bước lại.
+- Dùng được trong «Lớp học trực tiếp»: học sinh thấy đúng bước vẽ và trạng thái ẩn/hiện hình thầy đang chiếu. Cần «Đăng lại tất cả» để cập nhật máy chủ.

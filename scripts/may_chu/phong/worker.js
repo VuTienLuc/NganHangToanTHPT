@@ -418,7 +418,7 @@ export class Phong {
       da: Object.keys(p.tl).length, dung: s.thu_tu.filter(id => s.cau[id].dap_an != null && p.tl[id] && p.tl[id].v === s.cau[id].dap_an).length,
       roi: p.roi_so || 0, an: !!p.an_tu, trong_ds: (s.ds || []).some(h => h.tk === p.tk), phut: Math.round(this.lopThoiGian(p, s.ket_luc || Date.now()) / 6000) / 10,
       v: s.cur_q && p.tl[s.cur_q] ? p.tl[s.cur_q].v : null }));
-    return { t: 'lop', ma: s.ma, ten: s.ten, slug: s.slug, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q,
+    return { t: 'lop', ma: s.ma, ten: s.ten, slug: s.slug, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q, ttsl: s.ttsl || null,
       cau, thu_tu: s.thu_tu, nguoi, onl: nguoi.filter(p => p.onl).length, dinh: s.dinh, bay_gio: Date.now(), tao_luc: s.tao_luc, cac_lop: s.cac_lop || [], dd: this.lopSoDiemDanh() };
   }
   lopTrangHS(p) {
@@ -429,7 +429,7 @@ export class Phong {
       if (q.tt === 'dap_an') o.dung = x != null && x.v === q.dap_an;
       cau[id] = o;
     }
-    const m = { t: 'lop', ma: s.ma, ten: s.ten, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q, cau, thu_tu: s.thu_tu,
+    const m = { t: 'lop', ma: s.ma, ten: s.ten, giai_doan: s.giai_doan, slide: s.slide, so_slide: s.so_slide, giai: s.giai, cur_q: s.cur_q, ttsl: s.ttsl || null, cau, thu_tu: s.thu_tu,
       bay_gio: Date.now(), toi: p ? { id: p.id, ten: p.ten } : null };
     if (s.giai_doan === 'ket_thuc' && p) m.ket_qua = this.lopKetQuaHS(p);
     return m;
@@ -457,8 +457,9 @@ export class Phong {
     if (m.t === 'chao') return this.gui(ws, this.lopTrangGV());
     if (m.t === 'slide' && Number.isInteger(m.i)) {
       const i = hang(m.i, 0, s.so_slide - 1);
-      if (i !== s.slide) { const q = s.cur_q && s.cau[s.cur_q]; if (q && q.tt === 'mo' && q.slide !== i) q.tt = 'dong'; s.slide = i; s.giai = false; }
+      if (i !== s.slide) { const q = s.cur_q && s.cau[s.cur_q]; if (q && q.tt === 'mo' && q.slide !== i) q.tt = 'dong'; s.slide = i; s.giai = false; s.ttsl = null; }
     } else if (m.t === 'giai') s.giai = !!m.mo;
+    else if (m.t === 'tt') s.ttsl = { b: hang(m.b, 0, 99), h: !!m.h };      // bước vẽ / ẩn hình của slide giải bài SGK
     else if (m.t === 'mo_cau' && Number.isInteger(m.slide)) {
       this.lopDongCau();
       const slide = hang(m.slide, 0, s.so_slide - 1), lan = s.thu_tu.filter(id => s.cau[id].slide === slide).length + 1, id = 's' + slide + '_' + lan;
