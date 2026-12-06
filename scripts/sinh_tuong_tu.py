@@ -462,12 +462,16 @@ def _http(url, body, headers, timeout):
     return json.load(urllib.request.urlopen(req, timeout=timeout, context=ngu_canh_ssl()))
 
 
-def goi_mot(k, prompt, timeout=240, max_tok=8000):
-    """Gọi MỘT khoá → (văn bản, bị_cắt)."""
+def goi_mot(k, prompt, timeout=240, max_tok=8000, tep=None):
+    """Gọi MỘT khoá → (văn bản, bị_cắt). tep: [(mime, base64)] ảnh / PDF đính kèm (DeepSeek không đọc được ảnh)."""
     nha, khoa, mo = k["nha"], k["khoa"], k.get("mo_hinh") or MO_MAC_DINH.get(k["nha"])
+    tep = tep or []
+    if tep and nha == "deepseek":
+        raise RuntimeError("DeepSeek không đọc được ảnh/PDF")
     if nha == "claude":
         def cla(m):
-            r = _http("https://api.anthropic.com/v1/messages", {"model": m, "max_tokens": max_tok, "messages": [{"role": "user", "content": prompt}]},
+            r = _http("https://api.anthropic.com/v1/messages", {"model": m, "max_tokens": max_tok, "messages": [{"role": "user", "content": [
+                          {"type": "image" if mi.startswith("image/") else "document", "source": {"type": "base64", "media_type": mi, "data": b}} for mi, b in tep] + [{"type": "text", "text": prompt}]}]},
                       {"x-api-key": khoa, "anthropic-version": "2023-06-01"}, timeout)
             return "".join(x.get("text", "") for x in r.get("content", [])), r.get("stop_reason") == "max_tokens"
         try:
@@ -480,7 +484,9 @@ def goi_mot(k, prompt, timeout=240, max_tok=8000):
     if nha in ("deepseek", "openai"):
         url = "https://api.deepseek.com/chat/completions" if nha == "deepseek" else "https://api.openai.com/v1/chat/completions"
         def oai(m, gon=False):
-            body = {"model": m, "messages": [{"role": "user", "content": prompt}], "stream": False}
+            nd = [({"type": "image_url", "image_url": {"url": f"data:{mi};base64,{b}"}} if mi.startswith("image/")
+                   else {"type": "file", "file": {"filename": "bai-tap.pdf", "file_data": f"data:{mi};base64,{b}"}}) for mi, b in tep]
+            body = {"model": m, "messages": [{"role": "user", "content": (nd + [{"type": "text", "text": prompt}]) if nd else prompt}], "stream": False}
             if nha == "openai":                            # OpenAI đời mới: max_completion_tokens; mô hình suy luận không nhận temperature
                 body["max_completion_tokens"] = max_tok
                 if not gon:
@@ -506,7 +512,7 @@ def goi_mot(k, prompt, timeout=240, max_tok=8000):
 
     def gem(m):
         r = _http(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                  {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.7, "maxOutputTokens": max_tok}},
+                  {"contents": [{"parts": [{"inline_data": {"mime_type": mi, "data": b}} for mi, b in tep] + [{"text": prompt}]}], "generationConfig": {"temperature": 0.7, "maxOutputTokens": max_tok}},
                   {"x-goog-api-key": khoa}, timeout)
         c = (r.get("candidates") or [{}])[0]
         return "".join(p.get("text", "") for p in (c.get("content") or {}).get("parts", [])), c.get("finishReason") == "MAX_TOKENS"
@@ -554,15 +560,20 @@ class XoayKhoa:
         self.i = 0
         self.ghi = ghi
 
-    def goi(self, prompt, cho_toi_da=180):
+    def goi(self, prompt, cho_toi_da=180, tep=None):
         bat_dau = _time.time()
+        if tep and not any(x["nha"] != "deepseek" for x in self.ds):
+            raise HetKhoa("Cần khoá Gemini, ChatGPT hoặc Claude để đọc ảnh/PDF (DeepSeek không đọc được ảnh).")
         while True:
             now = _time.time()
             for _ in range(len(self.ds)):
                 k = self.ds[self.i % len(self.ds)]
                 if self.nghi.get(k["khoa"], 0) <= now:
                     try:
-                        t, cat = goi_mot(k, prompt, timeout=self.timeout, max_tok=self.max_tok)
+                        if tep and k["nha"] == "deepseek":
+                            self.i += 1
+                            continue
+                        t, cat = goi_mot(k, prompt, timeout=self.timeout, max_tok=self.max_tok, tep=tep)
                         if not t.strip():
                             raise RuntimeError("trả về rỗng")
                         return t, cat, k

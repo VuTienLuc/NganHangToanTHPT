@@ -1177,29 +1177,57 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True, "du_lieu": json.loads(T.doc_nguon(d["duong_dan"]).decode("utf-8"))})
                     except Exception as e:
                         return self.gui(200, {"ok": False, "loi": str(e)})
-                if viec in ("giai-sgk-html", "giai-sgk-prompt"):      # giải bài tập SGK trình chiếu (JSON từ AI → HTML) + câu lệnh AI
+                if viec.startswith("giai-sgk"):                        # giải bài tập SGK trình chiếu: AI / câu lệnh / xem thử / lưu
                     import giai_sgk_web as GS
-                    if viec == "giai-sgk-prompt":
-                        try:
-                            t = open(os.path.join(GOC, "prompt-ai", "prompt_giai_sgk_trinh_chieu.md"), encoding="utf-8").read()
-                            for k, v in (("[[TÊN BÀI]]", d.get("ten") or "[[TÊN BÀI]]"), ("[[LỚP]]", str(d.get("lop") or "[[LỚP]]"))):
-                                t = t.replace(k, v)
-                            return self.gui(200, {"ok": True, "prompt": t})
-                        except Exception as e:
-                            return self.gui(200, {"ok": False, "loi": str(e)})
                     try:
-                        raw = (d.get("json") or "").strip()
-                        m_ = re.search(r"\{.*\}", raw, re.S)
-                        if not m_:
-                            raise ValueError("Chưa thấy khối JSON. Dán đúng phần AI trả về (bắt đầu bằng { và kết thúc bằng }).")
-                        dl = json.loads(m_.group(0))
-                        loi, cb = GS.kiem_tra(dl)
-                        if loi:
-                            raise ValueError("Dữ liệu chưa đúng: " + "; ".join(loi[:6]))
-                        return self.gui(200, {"ok": True, "html": GS.dung_html(dl), "ten": (dl.get("ten_bai") or "").strip(),
-                                              "lop": dl.get("lop"), "canh_bao": cb[:8], "so_cau": len(dl["cau"])})
+                        tep = [(x.get("mime") or "image/jpeg", x["base64"]) for x in (d.get("tep") or []) if x.get("base64")][:12]
+                        if viec == "giai-sgk-prompt":
+                            return self.gui(200, {"ok": True, "prompt": (GS.prompt_sua(d["cau"], d.get("ghi_chu") or "", d.get("ten") or "", d.get("lop") or "", bool(d.get("co_tep")))
+                                                                         if d.get("cau") else GS.prompt(d.get("ten") or "", d.get("lop") or "", d.get("ghi_chu") or "", bool(d.get("co_tep"))))})
+                        if viec == "giai-sgk-html":
+                            dl = GS.trich_json(d.get("json") or "")
+                            loi, cb = GS.kiem_tra(dl)
+                            ra = {"ok": not loi, "canh_bao": cb[:10], "loi_ds": loi[:12], "du_lieu": dl, "ten": (dl.get("ten_bai") or "").strip(), "lop": dl.get("lop"),
+                                  "so_cau": len(dl.get("cau") or []) if isinstance(dl.get("cau"), list) else 0}
+                            if loi:
+                                ra["loi"] = "Dữ liệu chưa đúng: " + "; ".join(loi[:6])
+                            else:
+                                ra["html"] = GS.dung_html(dl, int(d.get("bat_dau") or 0))
+                            return self.gui(200, ra)
+                        if viec == "giai-sgk-cau-html":                    # xem thử RIÊNG một câu (bìa → câu → bảng đáp số, mở thẳng câu đó)
+                            c = d.get("cau")
+                            loi, _ = GS.kiem_tra({"cau": [c]})
+                            if loi:
+                                return self.gui(200, {"ok": False, "loi": "; ".join(loi[:4])})
+                            return self.gui(200, {"ok": True, "html": GS.dung_html({"ten_bai": d.get("ten") or "Xem thử một câu", "lop": d.get("lop"), "cau": [c]}, 1)})
+                        if viec in ("giai-sgk-ai", "giai-sgk-sua-ai"):
+                            import sinh_tuong_tu as ST
+                            if viec == "giai-sgk-ai":
+                                p_ = GS.prompt(d.get("ten") or "", d.get("lop") or "", d.get("ghi_chu") or "", bool(tep))
+                            else:
+                                p_ = GS.prompt_sua(d["cau"], d.get("ghi_chu") or "", d.get("ten") or "", d.get("lop") or "", bool(tep))
+                            van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(p_, tep=tep or None)
+                            if viec == "giai-sgk-ai":
+                                return self.gui(200, {"ok": True, "json": van, "cat": bool(cat), "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                            return self.gui(200, {"ok": True, "cau": GS.trich_cau(van), "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                        if viec == "giai-sgk-thay-cau":                    # thay đúng một câu bằng câu mới nhập
+                            moi = GS.trich_cau(d.get("moi") or "")
+                            dl = d["du_lieu"]; i = int(d["i"])
+                            dl["cau"][i] = moi
+                            return self.gui(200, {"ok": True, "du_lieu": dl})
+                        if viec == "giai-sgk-luu":
+                            dl = d["du_lieu"]; loi, _ = GS.kiem_tra(dl)
+                            if loi:
+                                raise ValueError("Chưa lưu được vì dữ liệu còn lỗi: " + "; ".join(loi[:4]))
+                            return self.gui(200, {"ok": True, "slug": GS.luu_bai(d.get("slug") or d.get("ten"), d.get("ten") or dl.get("ten_bai") or "Bài", d.get("lop") or dl.get("lop"), dl)})
+                        if viec == "giai-sgk-ds":
+                            return self.gui(200, {"ok": True, "ds": GS.ds_bai()})
+                        if viec == "giai-sgk-mo":
+                            return self.gui(200, {"ok": True, **GS.mo_bai(d["slug"])})
+                        if viec == "giai-sgk-xoa":
+                            GS.xoa_bai(d["slug"]); return self.gui(200, {"ok": True})
                     except json.JSONDecodeError as e:
-                        return self.gui(200, {"ok": False, "loi": f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}. Nhờ AI sửa lại và gửi lại."})
+                        return self.gui(200, {"ok": False, "loi": f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}."})
                     except Exception as e:
                         return self.gui(200, {"ok": False, "loi": str(e)})
                 if cong_viec.get("dang_chay"):

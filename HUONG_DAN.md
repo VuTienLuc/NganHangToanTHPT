@@ -1046,3 +1046,6 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Đăng: dán JSON (hoặc chọn file .json) → «👁 Xem thử» → «Đăng bài giảng». Máy báo rõ nếu JSON thiếu điểm/bước; file mẫu: `prompt-ai/mau_giai_sgk.json`.
 - Đại số – Giải tích: Giả thiết, Kết luận, hướng giải hiện từng bước (màu), Đáp số. Hình không gian: hình SVG chiếm 2/3 màn hình, hiện từng bước (nét đậm, màu theo bước, nét khuất đứt), chỉ hiện đáp số; phím **H** ẩn hình để xem hướng giải; Space = bước tiếp, ← = bước lại.
 - Dùng được trong «Lớp học trực tiếp»: học sinh thấy đúng bước vẽ và trạng thái ẩn/hiện hình thầy đang chiếu. Cần «Đăng lại tất cả» để cập nhật máy chủ.
+- Soạn bằng AI từ ảnh/PDF: «🤖 AI soạn từ ảnh/PDF» dùng khoá API đã nhập (Gemini, ChatGPT hoặc Claude đọc được ảnh; DeepSeek thì không). Muốn dùng AI ngoài: «📋 Chép câu lệnh».
+- Xem trước từng câu: mục «3. Xem trước từng câu» — 👁 xem riêng câu, ✏ sửa riêng câu sai (AI sửa tự động hoặc chép câu lệnh → dán JSON câu đã sửa → «Thay đúng câu này»). Chỉ thay đúng câu đó, các câu khác giữ nguyên.
+- Lưu bài: «💾 Lưu bài» (và tự lưu khi Đăng) vào `du-lieu/giai_sgk/`; «📂 Bài đã lưu» mở lại sửa tiếp, đăng lại tick «Thay bản cũ» để giữ link cũ. Mỗi lần lưu giữ bản cũ ở `_cu/`, xoá chỉ chuyển vào `_da_xoa/`.

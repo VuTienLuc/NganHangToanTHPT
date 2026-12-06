@@ -1746,10 +1746,20 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <select id="bg-ds" size="9"></select></div>
     <div id="bg-may" style="display:none"><input type="file" id="bg-file" accept=".html,.htm,.pdf"></div>
     <div id="bg-sgk" style="display:none">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><button id="sgk-prompt" type="button">📋 Câu lệnh AI (đã điền tên bài, lớp)</button>
-        <span style="font-size:12px;color:#555">Dán câu lệnh + ảnh bài tập SGK cho AI, nhận JSON, dán vào ô dưới (hoặc chọn file .json).</span></div>
-      <textarea id="sgk-json" rows="8" placeholder="Dán JSON AI trả về ở đây…" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="file" id="sgk-file" accept=".json,.txt"><button id="sgk-xem" type="button">👁 Xem thử</button><span id="sgk-tt" style="font-size:12.5px"></span></div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <select id="sgk-da-luu" style="max-width:260px"><option value="">📂 Bài đã lưu…</option></select><button id="sgk-mo-luu" type="button">Mở</button><button id="sgk-xoa-luu" type="button" title="Chuyển vào _da_xoa">🗑</button>
+        <button id="sgk-luu" type="button" class="chinh">💾 Lưu bài</button></div>
+      <div style="background:#f5f3ff;border-radius:8px;padding:8px 10px;margin-bottom:6px">
+        <b style="color:#5b21b6">1. Đề bài</b> <span style="font-size:12px;color:#555">chọn ảnh hoặc PDF trang bài tập SGK (nhiều file cũng được)</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><input type="file" id="sgk-tep" accept="image/*,.pdf" multiple>
+          <input id="sgk-ghi" placeholder="Ghi chú cho AI (vd: chỉ làm Bài 8.10–8.14, câu hình)" style="flex:1;min-width:200px;padding:5px 8px"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button id="sgk-ai" type="button" class="chinh">🤖 AI soạn từ ảnh/PDF</button>
+          <button id="sgk-prompt" type="button">📋 Chép câu lệnh (dán vào AI ngoài)</button><span id="sgk-tt0" style="font-size:12.5px"></span></div></div>
+      <b style="color:#5b21b6">2. Dữ liệu JSON</b> <span style="font-size:12px;color:#555">AI trả về dán vào đây (hoặc chọn file .json)</span>
+      <textarea id="sgk-json" rows="5" placeholder="Dán JSON AI trả về ở đây…" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin:4px 0 6px"><input type="file" id="sgk-file" accept=".json,.txt"><button id="sgk-kt" type="button">✔ Kiểm tra &amp; xem từng câu</button><button id="sgk-xem" type="button">👁 Xem cả bài</button><span id="sgk-tt" style="font-size:12.5px"></span></div>
+      <b style="color:#5b21b6">3. Xem trước từng câu</b> <span style="font-size:12px;color:#555">câu nào chưa đúng bấm ✏ để sửa riêng câu đó</span>
+      <div id="sgk-ds" style="max-height:260px;overflow:auto;margin-top:4px"></div></div>
     <label class="o">Tên bài giảng (học sinh thấy) <input id="bg-ten"></label>
     <div style="display:flex;gap:10px"><label class="o" style="flex:0 0 110px">Lớp <select id="bg-lop"><option value="6">Toán 6</option><option value="7">Toán 7</option><option value="8">Toán 8</option><option value="9">Toán 9</option><option value="10">Toán 10</option><option value="11">Toán 11</option><option value="12">Toán 12</option></select></label>
       <label class="o" style="flex:1">Đường dẫn <input id="bg-slug"></label></div>
@@ -5597,12 +5607,54 @@ $("#bg-loc").oninput=veNguonBg;
 $("#bg-ds").onchange=()=>{const x=BG.nguon.find(y=>y.duong_dan===$("#bg-ds").value);if(!x||$("#bg-ghi-de").checked)return;
   const ten=x.kieu==="json"?x.ten.replace(/_\d{8}_\d{4}\.json$/,"").replace(/_/g," "):x.ten.replace(/\.pdf$/i,"");
   $("#bg-ten").value=ten;$("#bg-lop").value=doanLop(x.duong_dan);$("#bg-slug").value=boDauSlug(ten);veLinkBg()};
-async function sgkDung(){const r=await api("/api/thi/giai-sgk-html",{json:$("#sgk-json").value});$("#sgk-tt").style.color=r.ok?"#166534":"#b91c1c";
-  $("#sgk-tt").textContent=r.ok?`✓ ${r.so_cau} câu${(r.canh_bao||[]).length?" · ⚠ "+r.canh_bao.join(" | "):""}`:r.loi;return r}
+const SGK={dl:null,tep:[]};
+const sgkTt=(m,ok,id="#sgk-tt")=>{$(id).style.color=ok?"#166534":"#b91c1c";$(id).textContent=m};
+const sgkTep=async()=>Promise.all([...$("#sgk-tep").files].map(async f=>({ten:f.name,mime:f.type||(/\.pdf$/i.test(f.name)?"application/pdf":"image/jpeg"),base64:await docFile(f,true)})));
+const sgkTenLop=()=>({ten:$("#bg-ten").value.replace(/ – giải bài tập$/,"").trim(),lop:$("#bg-lop").value});
+async function sgkDung(chiKiem){const r=await api("/api/thi/giai-sgk-html",{json:$("#sgk-json").value});
+  if(r.du_lieu){SGK.dl=r.du_lieu;sgkVeDs(r.loi_ds||[])}
+  if(r.ok&&r.ten&&!$("#bg-ten").value.trim()&&!$("#bg-ghi-de").checked){$("#bg-ten").value=r.ten+" – giải bài tập";$("#bg-slug").value=boDauSlug(r.ten+" giai bai tap");if(r.lop)$("#bg-lop").value=String(r.lop);veLinkBg()}
+  sgkTt(r.ok?`✓ ${r.so_cau} câu${(r.canh_bao||[]).length?" · ⚠ "+r.canh_bao.join(" | "):""}`:(r.loi||"Lỗi"),r.ok);return r}
+function sgkVeDs(loi){const cs=(SGK.dl&&SGK.dl.cau)||[];const sai=new Set(loi.map(x=>(/^Câu (\d+)/.exec(x)||[])[1]).filter(Boolean).map(Number));
+  $("#sgk-ds").innerHTML=cs.map((c,i)=>`<div style="display:flex;gap:6px;align-items:center;border:1px solid ${sai.has(i+1)?"#fca5a5":"#e2e8f0"};background:${sai.has(i+1)?"#fef2f2":"#fff"};border-radius:8px;padding:4px 8px;margin:3px 0">
+    <b style="min-width:92px">${c&&c.loai==="hinh"?"📐":"∑"} ${esc((c&&c.so)||"Câu "+(i+1))}</b>
+    <span style="flex:1;font-size:12.5px;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(((c&&c.kl)||[]).join("; ")||(c&&c.de)||"")} <b style="color:#166534">→ ${esc((c&&c.dap_so)||"(chưa có đáp số)")}</b></span>
+    <button data-xem="${i}">👁 Xem</button><button data-sua="${i}">✏ Sửa</button></div>
+    <div id="sgk-sua-${i}" style="display:none;background:#fffbeb;border-radius:8px;padding:8px;margin:0 0 6px"></div>`).join("")||'<span style="color:#888;font-size:12.5px">Chưa có câu nào.</span>';
+  $("#sgk-ds").querySelectorAll("[data-xem]").forEach(b=>b.onclick=()=>sgkXemCau(+b.dataset.xem));
+  $("#sgk-ds").querySelectorAll("[data-sua]").forEach(b=>b.onclick=()=>sgkMoSua(+b.dataset.sua))}
+function sgkMoTrang(html){const w=window.open("","_blank");if(w){w.document.open();w.document.write(html);w.document.close()}}
+async function sgkXemCau(i){const t=sgkTenLop();const r=await api("/api/thi/giai-sgk-cau-html",{cau:SGK.dl.cau[i],ten:t.ten,lop:t.lop});if(!r.ok){alert(r.loi);return}sgkMoTrang(r.html)}
+function sgkMoSua(i){const h=$("#sgk-sua-"+i);if(h.style.display==="block"){h.style.display="none";return}
+  h.style.display="block";h.innerHTML=`<div style="font-size:12.5px;margin-bottom:4px"><b>Câu này sai ở đâu?</b> (đề, đáp số, hình, nét đứt…) — để trống AI tự soát lại</div>
+   <input id="sua-gc-${i}" style="width:100%;box-sizing:border-box;padding:5px 8px"><div style="display:flex;gap:8px;margin:6px 0;flex-wrap:wrap"><button id="sua-ai-${i}" class="chinh" type="button">🤖 AI sửa câu này</button><button id="sua-cp-${i}" type="button">📋 Chép câu lệnh sửa (dán vào AI ngoài)</button><span id="sua-tt-${i}" style="font-size:12.5px"></span></div>
+   <div style="font-size:12.5px"><b>Câu mới nhập</b> — dán JSON của câu đã sửa:</div><textarea id="sua-moi-${i}" rows="4" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+   <button id="sua-thay-${i}" type="button" class="chinh">Thay đúng câu này</button>`;
+  const t=()=>sgkTenLop(),stt=(m,ok)=>sgkTt(m,ok,"#sua-tt-"+i);
+  $("#sua-cp-"+i).onclick=async()=>{const r=await api("/api/thi/giai-sgk-prompt",{...t(),cau:SGK.dl.cau[i],ghi_chu:$("#sua-gc-"+i).value,co_tep:$("#sgk-tep").files.length>0});
+    if(!r.ok){alert(r.loi);return}try{await navigator.clipboard.writeText(r.prompt);stt("✓ Đã chép — dán vào AI (kèm lại ảnh/PDF), nhận JSON dán vào ô dưới.",true)}catch(_){prompt("Chép câu lệnh:",r.prompt)}};
+  $("#sua-ai-"+i).onclick=async()=>{stt("AI đang sửa câu này…",true);try{const r=await api("/api/thi/giai-sgk-sua-ai",{...t(),cau:SGK.dl.cau[i],ghi_chu:$("#sua-gc-"+i).value,tep:await sgkTep()});
+    if(!r.ok)throw Error(r.loi);$("#sua-moi-"+i).value=JSON.stringify(r.cau,null,1);stt("✓ "+r.nha+" đã sửa — xem lại rồi bấm «Thay đúng câu này».",true)}catch(e){stt(e.message,false)}};
+  $("#sua-thay-"+i).onclick=async()=>{const r=await api("/api/thi/giai-sgk-thay-cau",{du_lieu:SGK.dl,i,moi:$("#sua-moi-"+i).value});if(!r.ok){stt(r.loi,false);return}
+    SGK.dl=r.du_lieu;$("#sgk-json").value=JSON.stringify(SGK.dl,null,1);sgkVeDs([]);sgkTt("✓ Đã thay "+(SGK.dl.cau[i].so||"câu "+(i+1))+". Bấm 👁 Xem để kiểm tra.",true)}}
 $("#sgk-file").onchange=async()=>{const f=$("#sgk-file").files[0];if(f){$("#sgk-json").value=await docFile(f,false);const r=await sgkDung();if(r.ok&&!$("#bg-ghi-de").checked){if(r.ten){$("#bg-ten").value=r.ten+" – giải bài tập";$("#bg-slug").value=boDauSlug(r.ten+" giai bai tap");veLinkBg()}if(r.lop)$("#bg-lop").value=String(r.lop)}}};
-$("#sgk-xem").onclick=async()=>{const r=await sgkDung();if(!r.ok)return;const w=window.open("","_blank");if(w){w.document.open();w.document.write(r.html);w.document.close()}};
-$("#sgk-prompt").onclick=async()=>{const r=await api("/api/thi/giai-sgk-prompt",{ten:$("#bg-ten").value.replace(/ – giải bài tập$/,"").trim(),lop:$("#bg-lop").value});
-  if(!r.ok){alert(r.loi);return}try{await navigator.clipboard.writeText(r.prompt);$("#sgk-tt").style.color="#166534";$("#sgk-tt").textContent="✓ Đã chép câu lệnh vào bộ nhớ tạm — dán vào AI."}catch(_){prompt("Chép câu lệnh:",r.prompt)}};
+$("#sgk-kt").onclick=()=>sgkDung();
+$("#sgk-xem").onclick=async()=>{const r=await sgkDung();if(r.ok)sgkMoTrang(r.html)};
+$("#sgk-prompt").onclick=async()=>{const r=await api("/api/thi/giai-sgk-prompt",{...sgkTenLop(),ghi_chu:$("#sgk-ghi").value,co_tep:$("#sgk-tep").files.length>0});
+  if(!r.ok){alert(r.loi);return}try{await navigator.clipboard.writeText(r.prompt);sgkTt("✓ Đã chép câu lệnh — dán vào AI cùng ảnh/PDF.",true,"#sgk-tt0")}catch(_){prompt("Chép câu lệnh:",r.prompt)}};
+$("#sgk-ai").onclick=async()=>{const n=$("#sgk-ai");if(!$("#sgk-tep").files.length&&!$("#sgk-ghi").value.trim()){sgkTt("Chọn ảnh/PDF đề bài hoặc ghi chú danh sách bài tập trước.",false,"#sgk-tt0");return}
+  n.disabled=true;sgkTt("AI đang đọc đề và soạn (1–3 phút)…",true,"#sgk-tt0");
+  try{const r=await api("/api/thi/giai-sgk-ai",{...sgkTenLop(),ghi_chu:$("#sgk-ghi").value,tep:await sgkTep()});if(!r.ok)throw Error(r.loi);
+    $("#sgk-json").value=r.json;sgkTt("✓ "+r.nha+" đã soạn"+(r.cat?" (bị cắt dở — chia bớt số bài rồi soạn lại)":""),!r.cat,"#sgk-tt0");await sgkDung()}
+  catch(e){sgkTt(e.message,false,"#sgk-tt0")}finally{n.disabled=false}};
+async function sgkLuu(){if(!SGK.dl){const r=await sgkDung();if(!r.ok)return null}const slug=boDauSlug($("#bg-slug").value||$("#bg-ten").value);
+  const r=await api("/api/thi/giai-sgk-luu",{du_lieu:SGK.dl,slug,ten:$("#bg-ten").value.trim(),lop:+$("#bg-lop").value});if(!r.ok){sgkTt(r.loi,false);return null}
+  sgkTt("✓ Đã lưu bài (thư mục du-lieu/giai_sgk)",true);sgkDsLuu();return r}
+$("#sgk-luu").onclick=async()=>{await sgkDung();if(SGK.dl)await sgkLuu()};
+async function sgkDsLuu(){const r=await api("/api/thi/giai-sgk-ds",{});$("#sgk-da-luu").innerHTML='<option value="">📂 Bài đã lưu…</option>'+(r.ds||[]).map(x=>`<option value="${esc(x.slug)}">${esc(x.ten)} · ${x.so_cau} câu · ${esc(x.cap_nhat)}</option>`).join("")}
+$("#sgk-mo-luu").onclick=async()=>{const sl=$("#sgk-da-luu").value;if(!sl)return;const r=await api("/api/thi/giai-sgk-mo",{slug:sl});if(!r.ok){alert(r.loi);return}
+  SGK.dl=r.du_lieu;$("#sgk-json").value=JSON.stringify(r.du_lieu,null,1);$("#bg-ten").value=r.ten;$("#bg-lop").value=String(r.lop||10);$("#bg-slug").value=r.slug;veLinkBg();sgkVeDs([]);sgkTt("✓ Đã mở bài "+r.ten+" — sửa xong bấm Đăng bài giảng, tick «Thay bản cũ» để giữ link cũ.",true)};
+$("#sgk-xoa-luu").onclick=async()=>{const sl=$("#sgk-da-luu").value;if(!sl||!confirm("Chuyển bài đã lưu này vào thư mục _da_xoa?"))return;await api("/api/thi/giai-sgk-xoa",{slug:sl});sgkDsLuu()};
 $("#bg-file").onchange=()=>{const f=$("#bg-file").files[0];if(!f||$("#bg-ghi-de").checked)return;const ten=f.name.replace(/\.(html?|pdf)$/i,"").replace(/[_]+/g," ");
   $("#bg-ten").value=ten;$("#bg-lop").value=doanLop(f.name);$("#bg-slug").value=boDauSlug(ten);veLinkBg()};
 $("#bg-slug").oninput=veLinkBg;$("#bg-lop").onchange=veLinkBg;
@@ -5613,7 +5665,7 @@ async function moBg(bo,thay){
   if(bo){$("#bg-ten").value=bo.ten;$("#bg-lop").value=bo.lop;$("#bg-slug").value=boDauSlug(bo.ten)}
   if(thay){$("#bg-ten").value=thay.ten;$("#bg-lop").value=thay.lop;$("#bg-slug").value=thay.slug}
   $("#hop-bg").style.display="flex";
-  const r=await api("/api/thi/bg-nguon",{}); BG.nguon=r.ds||[]; veNguonBg();
+  const r=await api("/api/thi/bg-nguon",{}); BG.nguon=r.ds||[]; veNguonBg(); sgkDsLuu();
   if(!BG.goc){try{BG.goc=(await api("/api/thi/ds",{})).goc}catch(_){}} veLinkBg();
 }
 $("#bg-mo").onclick=()=>moBg(null,null);
@@ -5638,6 +5690,7 @@ $("#bg-ok").onclick=async()=>{
       else{n.textContent="Đang dựng trình chiếu…";const r=await api("/api/thi/bg-json",{duong_dan:p}); if(!r.ok) throw Error(r.loi);
         const w=await appTrinhChieu(); const d=r.du_lieu; d.title=ten; Object.assign(g,{kieu:"html",html:w.createLegacy(d),nguon:p});}}
     else if(v==="sgk"){n.textContent="Đang dựng trình chiếu giải bài…";const r=await sgkDung(); if(!r.ok) throw Error(r.loi);
+      const l=await api("/api/thi/giai-sgk-luu",{du_lieu:SGK.dl,slug,ten,lop}); if(!l.ok) throw Error(l.loi);
       Object.assign(g,{kieu:"html",html:r.html,nguon:"giải bài SGK"});}
     else{const f=$("#bg-file").files[0]; if(!f) throw Error("Chọn file HTML hoặc PDF.");
       if(f.size>25*1048576) throw Error("File lớn hơn 25 MB — Cloudflare không nhận.");

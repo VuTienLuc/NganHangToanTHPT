@@ -77,14 +77,14 @@ def chuan(dl):
     return ten, slides
 
 
-def dung_html(dl):
+def dung_html(dl, bat_dau=0):
     loi, _ = kiem_tra(dl)
     if loi:
         raise ValueError("; ".join(loi[:8]))
     ten, slides = chuan(dl)
     js = json.dumps(slides, ensure_ascii=False).replace("</", "<\\/")
     return (MAU.replace("__TIEU__", (ten + " — Giải bài tập trình chiếu").replace("&", "&amp;").replace("<", "&lt;"))
-            .replace("/*SLIDES*/[]", js))
+            .replace("/*SLIDES*/[]", js).replace("goSlide(/*BD*/0)", f"goSlide({int(bat_dau)})"))
 
 
 MAU = r'''<!doctype html>
@@ -279,8 +279,119 @@ document.addEventListener('keydown',e=>{
   else if(k.toLowerCase()==='f')toggleFull();else if(k.toLowerCase()==='d')document.body.classList.toggle('dark');else if(k.toLowerCase()==='b')togglePen();
 });
 $('#s-sel').innerHTML=SLIDES.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.tieu)}</option>`).join('');
-renderSlide();
+goSlide(/*BD*/0);
 </script></body></html>'''
+
+
+# ------------------------------------------------------------------ câu lệnh AI, bóc JSON, thư viện bài đã lưu
+import os, shutil, time
+THU_MUC = None
+
+
+def _goc():
+    from nh_core import GOC
+    return GOC
+
+
+def trich_json(t):
+    """Bóc khối JSON đầu tiên … cuối cùng từ câu trả lời của AI (có thể kèm ```json)."""
+    m = re.search(r"\{.*\}", t or "", re.S)
+    if not m:
+        raise ValueError("Chưa thấy khối JSON (bắt đầu bằng { và kết thúc bằng }).")
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}. Nhờ AI sửa lại và gửi lại.")
+
+
+def trich_cau(t):
+    """Nhận 1 câu mới nhập: đối tượng có "loai", hoặc {"cau":[…]} (lấy câu đầu), hoặc danh sách."""
+    m = re.search(r"[\[{].*[\]}]", t or "", re.S)
+    if not m:
+        raise ValueError("Chưa thấy JSON của câu.")
+    try:
+        d = json.loads(m.group(0))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}")
+    if isinstance(d, list) and d:
+        d = d[0]
+    if isinstance(d, dict) and isinstance(d.get("cau"), list) and d["cau"]:
+        d = d["cau"][0]
+    if not isinstance(d, dict) or "loai" not in d:
+        raise ValueError("Câu phải là một đối tượng có \"loai\" (\"dai_so\" hoặc \"hinh\").")
+    loi, _ = kiem_tra({"cau": [d]})
+    if loi:
+        raise ValueError("Câu chưa đúng: " + "; ".join(x.split(": ", 1)[-1] for x in loi[:4]))
+    return d
+
+
+def _doc_prompt():
+    return open(os.path.join(_goc(), "prompt-ai", "prompt_giai_sgk_trinh_chieu.md"), encoding="utf-8").read()
+
+
+def prompt(ten="", lop="", ghi_chu="", co_tep=False):
+    t = _doc_prompt()
+    ds = "(xem ảnh / PDF đính kèm; lấy các câu hình và câu nâng cao)" if co_tep else "[[DANH SÁCH BÀI TẬP]]"
+    if ghi_chu.strip():
+        ds += "\n  Ghi chú của thầy: " + ghi_chu.strip()
+    return t.replace("[[TÊN BÀI]]", ten or "[[TÊN BÀI]]").replace("[[LỚP]]", str(lop or "[[LỚP]]")).replace("[[DANH SÁCH BÀI TẬP]]", ds)
+
+
+def prompt_sua(cau, ghi_chu="", ten="", lop="", co_tep=False):
+    """Câu lệnh sửa ĐÚNG MỘT câu (ảnh / PDF gốc đính kèm nếu có)."""
+    cs = _doc_prompt().split("## Ví dụ mẫu")[0]
+    cs = cs.split("---", 1)[-1]
+    return (f"Bạn là giáo viên Toán THPT giỏi. Dưới đây là dữ liệu trình chiếu giải bài tập SGK của bài **{ten}** (lớp {lop}). "
+            f"Có **một câu** đang sai hoặc chưa tốt. Hãy sửa ĐÚNG CÂU ĐÓ{', căn cứ ảnh / PDF đề đính kèm' if co_tep else ''} và trả về **MỘT đối tượng JSON duy nhất của câu đó** "
+            f"(không bọc trong \"cau\", không giải thích), đúng cấu trúc quy định bên dưới.\n\n"
+            f"### Câu hiện tại\n```json\n{json.dumps(cau, ensure_ascii=False, indent=1)}\n```\n\n### Chỗ chưa đúng thầy báo\n{ghi_chu.strip() or '(không nêu — hãy tự kiểm tra lại đề, đáp số, toạ độ điểm, nét khuất)'}\n\n"
+            f"### Quy định cấu trúc\n{cs}")
+
+
+def _thu_muc():
+    d = os.path.join(_goc(), "du-lieu", "giai_sgk")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _slug(s):
+    return re.sub(r"[^a-z0-9-]", "", re.sub(r"\s+", "-", str(s or "").strip().lower()))[:80] or "bai"
+
+
+def luu_bai(slug, ten, lop, dl):
+    slug = _slug(slug)
+    d = _thu_muc()
+    tep = os.path.join(d, slug + ".json")
+    if os.path.exists(tep):                               # giữ một bản cũ để lỡ tay còn lấy lại
+        os.makedirs(os.path.join(d, "_cu"), exist_ok=True)
+        shutil.copy2(tep, os.path.join(d, "_cu", f"{slug}_{time.strftime('%Y%m%d_%H%M%S')}.json"))
+    json.dump({"slug": slug, "ten": ten, "lop": lop, "cap_nhat": time.strftime("%Y-%m-%d %H:%M"), "du_lieu": dl}, open(tep, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return slug
+
+
+def ds_bai():
+    ra = []
+    for f in sorted(os.listdir(_thu_muc())):
+        if f.endswith(".json"):
+            try:
+                x = json.load(open(os.path.join(_thu_muc(), f), encoding="utf-8"))
+                ra.append({"slug": x.get("slug") or f[:-5], "ten": x.get("ten") or f[:-5], "lop": x.get("lop"), "cap_nhat": x.get("cap_nhat", ""),
+                           "so_cau": len((x.get("du_lieu") or {}).get("cau") or [])})
+            except Exception:
+                pass
+    return sorted(ra, key=lambda x: x["cap_nhat"], reverse=True)
+
+
+def mo_bai(slug):
+    return json.load(open(os.path.join(_thu_muc(), _slug(slug) + ".json"), encoding="utf-8"))
+
+
+def xoa_bai(slug):
+    """Không xoá hẳn: chuyển vào _da_xoa."""
+    tep = os.path.join(_thu_muc(), _slug(slug) + ".json")
+    if os.path.exists(tep):
+        os.makedirs(os.path.join(_thu_muc(), "_da_xoa"), exist_ok=True)
+        shutil.move(tep, os.path.join(_thu_muc(), "_da_xoa", f"{_slug(slug)}_{time.strftime('%Y%m%d_%H%M%S')}.json"))
 
 
 if __name__ == "__main__":
