@@ -1747,6 +1747,11 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <select id="bg-ds" size="9"></select></div>
     <div id="bg-may" style="display:none"><input type="file" id="bg-file" accept=".html,.htm,.pdf"></div>
     <div id="bg-sgk" style="display:none">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="color:#5b21b6">Bài SGK</b>
+        <select id="sgk-lop"><option value="">Lớp…</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+        <select id="sgk-chuong" style="max-width:240px"><option value="">Chương…</option></select>
+        <select id="sgk-bai" style="max-width:260px"><option value="">Bài…</option></select>
+        <span style="font-size:12px;color:#555">chọn để điền sẵn tên, lớp, đường dẫn</span></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
         <select id="sgk-da-luu" style="max-width:260px"><option value="">📂 Bài đã lưu…</option></select><button id="sgk-mo-luu" type="button">Mở</button><button id="sgk-xoa-luu" type="button" title="Chuyển vào _da_xoa">🗑</button>
         <button id="sgk-luu" type="button" class="chinh">💾 Lưu bài</button></div>
@@ -5611,6 +5616,17 @@ $("#bg-ds").onchange=()=>{const x=BG.nguon.find(y=>y.duong_dan===$("#bg-ds").val
 const SGK={dl:null,tep:[]};
 const sgkTt=(m,ok,id="#sgk-tt")=>{$(id).style.color=ok?"#166534":"#b91c1c";$(id).textContent=m};
 const sgkTep=async()=>Promise.all([...$("#sgk-tep").files].map(async f=>({ten:f.name,mime:f.type||(/\.pdf$/i.test(f.name)?"application/pdf":"image/jpeg"),base64:await docFile(f,true)})));
+async function sgkMucLuc(){if(!DM_DANG){try{DM_DANG=(await api("/api/danh-muc-dang",{})).dang}catch(_){return}}}
+function sgkChuong(){const lop=+$("#sgk-lop").value,seen=new Map();
+  for(const d of DM_DANG||[]) if(d.lop===lop){const k=`${d.mon}|${d.chuong}`;if(!seen.has(k))seen.set(k,/^(Chương|Chủ đề|Mở rộng)/.test(d.ten_chuong)?d.ten_chuong:`${d.mon==="H"?"Hình":d.mon==="D"?"Đại số":"Chuyên đề"} – Ch.${d.chuong}: ${d.ten_chuong}`)}
+  $("#sgk-chuong").innerHTML='<option value="">Chương…</option>'+[...seen].map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("");sgkBai()}
+function sgkBai(){const lop=+$("#sgk-lop").value,[mon,ch]=$("#sgk-chuong").value.split("|"),seen=new Map();
+  for(const d of DM_DANG||[]) if(d.lop===lop&&d.mon===mon&&d.chuong==+ch&&!seen.has(d.bai))seen.set(d.bai,d.ten_bai);
+  $("#sgk-bai").innerHTML='<option value="">Bài…</option>'+[...seen].map(([b,t])=>`<option value="${b}">Bài ${b}. ${esc(t)}</option>`).join("")}
+function sgkChonBai(){const lop=$("#sgk-lop").value,o=$("#sgk-bai").selectedOptions[0];if(!lop||!o||!o.value)return;
+  const ten=o.textContent.trim();$("#bg-lop").value=lop;$("#bg-ten").value=`Toán ${lop} – ${ten} – giải bài tập`;
+  $("#bg-slug").value=boDauSlug(`toan ${lop} bai ${o.value} giai bai tap`);veLinkBg()}
+$("#sgk-lop").onchange=async()=>{await sgkMucLuc();sgkChuong()};$("#sgk-chuong").onchange=sgkBai;$("#sgk-bai").onchange=sgkChonBai;
 const sgkTenLop=()=>({ten:$("#bg-ten").value.replace(/ – giải bài tập$/,"").trim(),lop:$("#bg-lop").value});
 async function sgkDung(chiKiem){const r=await api("/api/thi/giai-sgk-html",{json:$("#sgk-json").value});
   if(r.du_lieu){SGK.dl=r.du_lieu;sgkVeDs(r.loi_ds||[])}
