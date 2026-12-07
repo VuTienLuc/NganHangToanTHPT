@@ -159,6 +159,13 @@ def ung_vien(loai, yc):
             ds = xen_ke_dang(ds)
         tang.append((ds, ghi_chu))
     khop = [c for c in co_ban if rx.match(c["dang_key"])]
+    if mt.get("thuc_te_vd") and set(muc) & {"V", "C"} and rng.random() < 0.5:
+        # ưu tiên toán thực tế: ~một nửa số dòng Vận dụng lấy trước từ các dạng "Toán thực tế" của đúng chương
+        ch_k = tuple({m.group(1) + "?" for m in (re.match(r"(\d[A-Z]\d+)", k) for k in tach_gop(yc["dang"])) if m})
+        tt = [c for c in co_ban if ch_k and c["dang_key"].startswith(ch_k) and c["muc_chuan"] in muc
+              and "thực tế" in (c.get("ten_dang") or "").lower()]
+        if tt:
+            them(tt, "toán thực tế cùng chương")
     them([c for c in khop if not muc or c["muc_chuan"] in muc], None)
     nhom = ({x for m in muc for x in NHOM_MUC.get(m, "")} - set(muc)) if muc else set()
     if mt.get("bu_cung_nhom", True) and nhom:

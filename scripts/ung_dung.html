@@ -941,6 +941,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <label class="hop" title="Không lấy lại câu đã ra ở các lần khác của lớp này"><input type="checkbox" id="hk-tranh" checked> Tránh câu đã ra ở lần khác</label>
     <button id="hk-reset" title="Cho lấy lại những câu đã rút ra cho bộ đề này / lớp này (xoá khỏi danh sách đã ra và lịch sử dùng câu, có sao lưu để hoàn tác)">↺ Lấy lại câu đã rút</button>
     <label title="Lịch sử rút câu của cả ngân hàng: câu đã ra ở bất kỳ đề nào trước đây">Câu đã ra ở đề trước <select id="hk-da-dung"><option value="uu_tien">Ưu tiên câu chưa dùng</option><option value="loai_bo">Không lấy lại (ẩn câu đã ra)</option><option value="khong">Không xét</option></select></label>
+    <label class="hop" title="Khoảng một nửa số dòng Vận dụng / Vận dụng cao lấy ngẫu nhiên từ các dạng Toán thực tế của đúng chương (hết câu thì quay về dạng đã chọn)"><input type="checkbox" id="hk-thuc-te"> Toán thực tế ở câu Vận dụng</label>
     <label>Tên đề <input type="text" id="hk-ten"></label>
     <label>Kỳ <select id="hk-ky"><option>Giữa học kì I</option><option selected>Cuối học kì I</option><option>Giữa học kì II</option><option>Cuối học kì II</option></select></label>
     <span style="color:#555">Đề AI:</span>
@@ -4132,6 +4133,8 @@ $("#hk-reset").onclick=()=>{
         const r=await api("/api/lich-su",{bo_lop:lop});if(!r.ok){alert(r.loi||"Lỗi");return} L.bo.forEach(b=>b.da_dung=[]); xong(r,`Đã reset toàn bộ lịch sử lớp ${lop}`)}]]);
 };
 try{$("#hk-da-dung").value=localStorage.getItem("hk_da_dung2")||"loai_bo"}catch(_){}
+try{$("#hk-thuc-te").checked=localStorage.getItem("hk_thuc_te")==="1"}catch(_){}
+$("#hk-thuc-te").onchange=()=>{try{localStorage.setItem("hk_thuc_te",$("#hk-thuc-te").checked?"1":"0")}catch(_){}};
 $("#hk-da-dung").onchange=()=>{try{localStorage.setItem("hk_da_dung2",$("#hk-da-dung").value)}catch(_){}};
 $("#hk-sao").onclick=()=>{
   const L=hkLop(), goc=hkBo(), n=L.bo.length+1;
@@ -4209,7 +4212,7 @@ function mtHK(){
     xuat_word_k12:x.word_k12,k12_thu_tu:x.k12_thu_tu,xuat_word_de:x.word_de,word_cong_thuc:x.word_ct
   });
   $("#bien_dich").checked=x.pdf;
-  mt.cau_da_dung=$("#hk-da-dung").value; mt.tranh_cau_da_dung=mt.cau_da_dung!=="khong";
+  mt.cau_da_dung=$("#hk-da-dung").value; mt.tranh_cau_da_dung=mt.cau_da_dung!=="khong"; mt.thuc_te_vd=$("#hk-thuc-te").checked;
   return mt;
 }
 function hkVanTay(b){return JSON.stringify((b.hang||[]).filter(r=>r.chon).map(r=>[r.loai,r.bai,r.muc,+r.so||1]))}
