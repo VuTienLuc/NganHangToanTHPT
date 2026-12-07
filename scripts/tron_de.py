@@ -86,8 +86,8 @@ rng = random.Random(mt.get("seed", int(time.time())))
 p_cm = os.path.join(GOC, "du-lieu", "chi_muc.jsonl")
 if not os.path.exists(p_cm):
     sys.exit("Chưa có chỉ mục. Chạy: python3 scripts/lap_chi_muc.py")
-tat_ca = [c for c in map(json.loads, open(p_cm, encoding="utf-8")) if c["dang_key"]]
-TAT_CA_THO = tat_ca                                # trước khi loại câu tránh: dùng để so trùng nội dung với đề cũ
+TAT_CA_THO = [c for c in map(json.loads, open(p_cm, encoding="utf-8")) if c.get("ma")]   # nguyên kho: tra câu đã chọn sẵn, so trùng nội dung với đề cũ
+tat_ca = [c for c in TAT_CA_THO if c["dang_key"]]
 TRANH_MA = set(mt.get("tranh_ma") or [])          # bộ đề nhiều lần: câu đã dùng ở các lần trước → không lấy lại
 if TRANH_MA:
     tat_ca = [c for c in tat_ca if c["ma"] not in TRANH_MA]
@@ -473,7 +473,7 @@ if TU_FILE:
     ghi_chu_bu, thieu = [], []
 elif mt.get("chon_san"):
     # Đã xem trước và xác nhận bộ câu: dùng đúng các câu này (mỗi mã đề một danh sách mã câu theo loại)
-    theo_ma = {c["ma"]: c for c in tat_ca}
+    theo_ma = {c["ma"]: c for c in TAT_CA_THO}     # tra trong NGUYÊN kho: câu thầy đã chọn không bị mất dù nằm trong "tranh_ma" / thiếu dạng
     cs = mt["chon_san"]
     cac_bo, ghi_chu_bu, thieu = [], [], []
     for s_ in range(so_ma):
