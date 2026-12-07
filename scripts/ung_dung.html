@@ -4131,8 +4131,8 @@ $("#hk-reset").onclick=()=>{
      [`Reset toàn bộ lịch sử lớp ${lop}`,async()=>{if(!confirm(`Cho rút lại MỌI câu lớp ${lop} đã từng dùng (mọi đề)? Có sao lưu để hoàn tác.`))return;
         const r=await api("/api/lich-su",{bo_lop:lop});if(!r.ok){alert(r.loi||"Lỗi");return} L.bo.forEach(b=>b.da_dung=[]); xong(r,`Đã reset toàn bộ lịch sử lớp ${lop}`)}]]);
 };
-try{$("#hk-da-dung").value=localStorage.getItem("hk_da_dung")||"uu_tien"}catch(_){}
-$("#hk-da-dung").onchange=()=>{try{localStorage.setItem("hk_da_dung",$("#hk-da-dung").value)}catch(_){}};
+try{$("#hk-da-dung").value=localStorage.getItem("hk_da_dung2")||"loai_bo"}catch(_){}
+$("#hk-da-dung").onchange=()=>{try{localStorage.setItem("hk_da_dung2",$("#hk-da-dung").value)}catch(_){}};
 $("#hk-sao").onclick=()=>{
   const L=hkLop(), goc=hkBo(), n=L.bo.length+1;
   const ten=prompt("Tên bộ mới (sao chép từ \""+goc.ten+"\", sửa lại các dòng tùy ý):",`Lần ${n}`); if(ten===null) return;
