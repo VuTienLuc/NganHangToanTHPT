@@ -1576,7 +1576,9 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <div class="hang"><label>Tên bộ đề <input type="text" id="xb-ten" style="width:320px"></label>
       <label>Mã đề bắt đầu <input type="number" id="xb-ma" value="101" style="width:70px"></label></div>
     <div class="hang"><label title="Kiểu bìa của quyển đề cương gộp">Bìa đề cương <select id="xb-bia"><option value="day_du">Đầy đủ (viền khung, Sở/Trường, môn, năm học, giáo viên)</option><option value="don_gian">Đơn giản (chỉ tên bộ đề)</option><option value="khong">Không bìa</option></select></label>
-      <label class="hop" title="Mỗi mã đề có thêm bản Leftnote: đề in 0,7 bề rộng trang, 0,3 bên phải là cột Ghi chú có dòng kẻ để học sinh làm bài. Khi in đề cương gộp sẽ có thêm quyển Câu hỏi có lề ghi chú."><input type="checkbox" id="xb-leftnote" checked> 📝 Dòng ghi chú làm bài bên phải (Leftnote)</label></div>
+      <label class="hop" title="Mỗi mã đề có thêm bản Leftnote: đề in 0,7 bề rộng trang, 0,3 bên phải là cột Ghi chú có dòng kẻ để học sinh làm bài. Khi in đề cương gộp sẽ có thêm quyển Câu hỏi có lề ghi chú."><input type="checkbox" id="xb-leftnote" checked> 📝 Dòng ghi chú làm bài bên phải (Leftnote)</label>
+      <label class="hop" title="In dòng «Giáo viên: …» ở chân trang mọi trang của quyển đề cương gộp"><input type="checkbox" id="xb-gv-chk" checked> Ghi tên giáo viên ở chân trang</label>
+      <input type="text" id="xb-gv" value="Vũ Tiến Lực" style="width:170px" aria-label="Tên giáo viên ở chân trang"></div>
     <div class="hang"><label class="hop"><input type="checkbox" id="xb-pdf" checked> Biên dịch PDF từng mã đề + lời giải</label>
       <label class="hop" title="Gộp mọi mã đề của các bộ đã chọn thành 2 quyển: Câu hỏi và Lời giải (có bìa, mục lục)"><input type="checkbox" id="xb-de-cuong" checked> 📚 In đề cương gộp (quyển Câu hỏi + quyển Lời giải)</label>
       <label class="hop" title="Nửa trên trang 1 mỗi mã đề in sẵn phiếu trả lời chấm bằng camera (app Chấm Phiếu VTL): mã đề đã ghi và tô sẵn, tên bài in vào phiếu, phần đề bắt đầu bên dưới cách một khoảng trắng để máy nhận đúng 4 ô vuông. Áp dụng khi đề có tối đa 20 câu TN · 6 câu Đúng/Sai · 6 câu trả lời ngắn."><input type="checkbox" class="kem-phieu-cb" id="xb-phieu"> 🧾 Kèm phiếu trả lời chấm camera</label></div>
@@ -4466,11 +4468,13 @@ $("#xb-dong").onclick=()=>$("#hop-xb").style.display="none";
 $("#xb-pdf").onchange=()=>{if(!$("#xb-pdf").checked)$("#xb-de-cuong").checked=false};
 $("#xb-de-cuong").onchange=()=>{if($("#xb-de-cuong").checked)$("#xb-pdf").checked=true};
 try{$("#xb-bia").value=localStorage.getItem("xb_bia")||"day_du";$("#xb-leftnote").checked=localStorage.getItem("xb_leftnote")!=="0"}catch(_){}
+try{$("#xb-gv-chk").checked=localStorage.getItem("xb_gv_chk")!=="0";$("#xb-gv").value=localStorage.getItem("xb_gv")||"Vũ Tiến Lực"}catch(_){}
+$("#xb-gv-chk").onchange=$("#xb-gv").oninput=()=>{try{localStorage.setItem("xb_gv_chk",$("#xb-gv-chk").checked?"1":"0");localStorage.setItem("xb_gv",$("#xb-gv").value)}catch(_){}$("#xb-gv").disabled=!$("#xb-gv-chk").checked};
 $("#xb-bia").onchange=()=>{try{localStorage.setItem("xb_bia",$("#xb-bia").value)}catch(_){}};
 $("#xb-leftnote").onchange=()=>{try{localStorage.setItem("xb_leftnote",$("#xb-leftnote").checked?"1":"0")}catch(_){}};
 $("#xb-chay").onclick=async()=>{
   const ds=XB_CHON(); if(!ds.length)return;
-  const cfg={ten:$("#xb-ten").value.trim()||"Bộ đề ôn thi",ma_de_bat_dau:+$("#xb-ma").value||101,khong_lap:false,de_cuong:$("#xb-de-cuong").checked,bia:$("#xb-bia").value,leftnote:$("#xb-leftnote").checked,
+  const cfg={ten:$("#xb-ten").value.trim()||"Bộ đề ôn thi",ma_de_bat_dau:+$("#xb-ma").value||101,khong_lap:false,de_cuong:$("#xb-de-cuong").checked,bia:$("#xb-bia").value,leftnote:$("#xb-leftnote").checked,ghi_ten_gv:$("#xb-gv-chk").checked,ten_gv:$("#xb-gv").value.trim(),
     cac_lan:ds.map(b=>({ten:b.ten,ma_tran:{...b.luu.mt,chon_san:b.luu.chon_san,so_ma_de:b.luu.chon_san.length>1?b.luu.chon_san.length:b.luu.so_ma,de_cuong:false,kem_phieu_omr:kemPhieu()}}))};
   const r=await api("/api/bo-de",{cau_hinh:cfg,bien_dich:$("#xb-pdf").checked}); if(!r.ok){alert(r.loi);return}
   ds.forEach(b=>b.luu.da_xuat=new Date().toLocaleString("vi-VN")); hkLuu();
