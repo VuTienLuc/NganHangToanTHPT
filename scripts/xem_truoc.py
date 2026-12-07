@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """XEM TRƯỚC BỘ CÂU ĐƯỢC CHỌN (ra đề theo ma trận): hiển thị câu, đổi ngẫu nhiên từng câu, xác nhận."""
 import os, re, json, html, random
-from nh_core import GOC
+from nh_core import GOC, mo_rong_lich_su
 from k12word import tach_cau
 
 _KHO = None
@@ -16,9 +16,24 @@ def kho():
     return _KHO[1]
 
 
+_LS = None
+
+
 def lich_su():
     p = os.path.join(GOC, "du-lieu", "lich_su_dung.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    if not os.path.exists(p):
+        return {}
+    global _LS
+    k = (os.path.getmtime(p), os.path.getmtime(os.path.join(GOC, "du-lieu", "chi_muc.jsonl")))
+    if _LS and _LS[0] == k:
+        return _LS[1]
+    ls = json.load(open(p, encoding="utf-8"))
+    try:
+        ls = mo_rong_lich_su(ls, kho().values())       # câu cùng nội dung với câu đã ra cũng tính là đã dùng
+    except Exception:
+        pass
+    _LS = (k, ls)
+    return ls
 
 
 def hop_le(c):

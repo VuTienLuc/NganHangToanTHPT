@@ -87,11 +87,13 @@ p_cm = os.path.join(GOC, "du-lieu", "chi_muc.jsonl")
 if not os.path.exists(p_cm):
     sys.exit("Chưa có chỉ mục. Chạy: python3 scripts/lap_chi_muc.py")
 tat_ca = [c for c in map(json.loads, open(p_cm, encoding="utf-8")) if c["dang_key"]]
+TAT_CA_THO = tat_ca                                # trước khi loại câu tránh: dùng để so trùng nội dung với đề cũ
 TRANH_MA = set(mt.get("tranh_ma") or [])          # bộ đề nhiều lần: câu đã dùng ở các lần trước → không lấy lại
 if TRANH_MA:
     tat_ca = [c for c in tat_ca if c["ma"] not in TRANH_MA]
 p_ls = os.path.join(GOC, "du-lieu", "lich_su_dung.json")
 lich_su = json.load(open(p_ls, encoding="utf-8")) if os.path.exists(p_ls) else {}
+lich_su_nd = mo_rong_lich_su(lich_su, TAT_CA_THO)    # chỉ để ĐỌC (câu cùng nội dung với câu đã ra cũng tính là đã dùng); ghi file vẫn dùng lich_su
 
 # ---------------------------------------------------------------- chọn câu
 def tach_gop(m):
@@ -121,7 +123,7 @@ NHOM_MUC = {"N": "NH", "H": "NH", "V": "VC", "C": "VC"}      # nhóm 1: nhận b
 CHE_DO_DA_DUNG = mt.get("cau_da_dung") or ("uu_tien" if mt.get("tranh_cau_da_dung", True) else "khong")
 
 def so_lan_dung(c):
-    return len(lich_su.get(c["ma"], []))
+    return len(lich_su_nd.get(c["ma"], []))
 
 def ung_vien(loai, yc):
     """Các tầng câu ứng viên theo thứ tự ưu tiên: (danh sách, ghi chú bù)."""

@@ -528,6 +528,28 @@ def _rut_gon(t):
     return re.sub(r"[\s{}\\$~.,;:]+", "", t or "").lower()
 
 
+def mo_rong_lich_su(ls, cau):
+    """Lịch sử dùng câu theo MÃ → theo NỘI DUNG: câu khác mã nhưng cùng một bài toán (khoa_trung giống nhau)
+    với câu đã ra ở đề trước cũng bị tính là đã dùng. Trả về bản mới, không sửa ls (ls vẫn là bản ghi ra file)."""
+    if not ls:
+        return ls
+    cau = list(cau)
+    khoa_da_dung = {}
+    for c in cau:
+        if ls.get(c["ma"]):
+            k = khoa_trung(c.get("noi_dung"))
+            if k:
+                khoa_da_dung.setdefault(k, set()).update(ls[c["ma"]])
+    if not khoa_da_dung:
+        return ls
+    moi = dict(ls)
+    for c in cau:
+        k = khoa_trung(c.get("noi_dung")) if c["ma"] not in ls else ""
+        if k and k in khoa_da_dung:
+            moi[c["ma"]] = sorted(khoa_da_dung[k])
+    return moi
+
+
 def khoa_trung(noi_dung):
     """Khoá so trùng: 2 câu khác mã nhưng cùng một bài toán → cùng khoá.
     Đề dài, cụ thể: so theo đề bài. Đề chung chung ("…nào sau đây đúng?") hoặc ngắn: so cả 4 phương án (không kể thứ tự)."""
