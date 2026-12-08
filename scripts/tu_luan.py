@@ -108,7 +108,30 @@ def _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y=True):
     return "\\Needspace{5\\baselineskip}\n" + khoi + dong + "\\vspace{5pt}\n"
 
 
-def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True):
+def _o_cap(i, c, muc, goi_y):
+    hinh = c.get("hinh") or ""
+    t = f"\\textbf{{Câu {i}.}} {c['de']}\\par\n"
+    if hinh:
+        t += f"\\centering\\begin{{adjustbox}}{{max width=0.9\\linewidth,max height=3.4cm}}{hinh}\\end{{adjustbox}}\\par\n"
+    gy = c.get("goi_y") or []
+    gy = gy if (goi_y and muc == "yeu") else gy[:1] if (goi_y and muc == "tb") else []
+    if gy:
+        t += "{\\footnotesize\\itshape\\textcolor{black!70}{" + " \\quad ".join(f"\\textbf{{Gợi ý {j}:}} {g}" for j, g in enumerate(gy, 1)) + "}}\\par\n"
+    return t
+
+
+def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
+    """Hai câu cùng dạng: đề đặt cạnh nhau, bên dưới là hai cột dòng kẻ làm bài."""
+    n = max(so_dong(c1, muc, kieu, n_co_dinh), so_dong(c2, muc, kieu, n_co_dinh))
+    cao = n * khoang + 3.6
+    ve = lambda a: f"\\begin{{minipage}}[t]{{0.485\\linewidth}}\\vspace{{0pt}}\\raggedright\n{a}\\end{{minipage}}"
+    t = f"\\Needspace{{{cao:.1f}cm}}\n\\noindent" + ve(_o_cap(i, c1, muc, goi_y)) + "\\hfill" + ve(_o_cap(i + 1, c2, muc, goi_y)) + "\\par\n"
+    if n:
+        t += "\\vspace{3pt}\\nopagebreak\n\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\rulesLines{" + str(n) + "}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\rulesLines{" + str(n) + "}\\end{minipage}\\par\n"
+    return t + "\\vspace{5pt}\n"
+
+
+def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False):
     muc = muc or dl["muc"]
     khoang = {"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)
     cs = dl["cau"]
@@ -123,13 +146,17 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
              if dong_giua else
              "\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hrule width\\linewidth height 0.35pt}\\penalty0}\n")
           + "\\newcommand{\\rulesLines}[1]{\\foreach \\k in {1,...,#1}{\\oneRule}}\n"
-          + ("\\newcommand{\\fillRules}{\\par\\ifdim\\pagetotal>2.5cm\\vspace{4pt}{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight-\\pagetotal\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -2 \\ifnum\\nR>1 \\expandafter\\rulesLines\\expandafter{\\number\\nR}\\fi\\fi}\n" if dien_cuoi else "\\newcommand{\\fillRules}{}\n")
+          + ("\\newcommand{\\fillRules}{\\par\\ifdim\\pagetotal>2.5cm\\vspace{4pt}{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight-\\pagetotal\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -2 \\ifnum\\nR>1 " + ("\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}" if song_song else "\\expandafter\\rulesLines\\expandafter{\\number\\nR}") + "\\fi\\fi}\n" if dien_cuoi else "\\newcommand{\\fillRules}{}\n")
           + "\\begin{document}\n")
     t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
           + f"{{\\large\\bfseries {ten.upper()}}}" + (f"\\\\[1pt]{{\\footnotesize Phiếu mức: {MUC[muc][0]}}}" if nhan_muc else "") + f"\\end{{center}}\\vspace{{-4pt}}\n"
           "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
-    for i, c in enumerate(cs, 1):
-        t += _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y)
+    i = 1
+    while i <= len(cs):
+        if song_song and i < len(cs):
+            t += _cap_tex(i, cs[i - 1], cs[i], muc, kieu, n_co_dinh, khoang, goi_y); i += 2
+        else:
+            t += _cau_tex(i, cs[i - 1], muc, kieu, n_co_dinh, khoang, goi_y); i += 1
     t += "\\fillRules\n\\end{document}\n"
     return t
 
@@ -202,7 +229,7 @@ def xuat_pdf(dl, **opt):
         hau = f" - {MUC[m][0]}" if len(pb) > 1 else ""
         ds.append(_bien_dich(tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                           opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
-                                          opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True)), ten + hau + ".pdf", out))
+                                          opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song"))), ten + hau + ".pdf", out))
     da = None
     if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
@@ -218,7 +245,7 @@ def xem_mot_cau(c, muc="tb"):
 
 
 # ---------------------------------------------------------------- prompt cho AI
-def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu=""):
+def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu="", song_song=False):
     t = open(os.path.join(_goc(), "prompt-ai", "prompt_tu_luan.md"), encoding="utf-8").read()
     ten_muc = {"yeu": "YẾU (câu ngắn, một ý, từng bước nhỏ, số đẹp)", "tb": "TRUNG BÌNH (bài cơ bản theo SGK, 2–3 bước)",
                "kha": "KHÁ (cần phối hợp 2 kiến thức, 3–4 bước)", "gioi": "GIỎI (vận dụng cao, nhiều bước, có chỗ phải suy nghĩ)"}.get(muc, "TRUNG BÌNH")
@@ -230,6 +257,10 @@ def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, g
     else:
         nguon = (f"SINH ĐỀ MỚI theo bài: Lớp {lop or '[[LỚP]]'} – {bai or '[[BÀI]]'} (sách Kết nối tri thức với cuộc sống); {so_cau} câu tự luận, "
                  "đa dạng dạng, sắp xếp từ dễ đến khó trong phạm vi mức đã chọn" + (" (xem tài liệu đính kèm để bám đúng bài)" if co_tep else "") + ".")
+    if song_song:
+        nguon += ("\nCHẾ ĐỘ BÀI SONG SONG: các câu xếp THEO CẶP (câu 1 và 2, câu 3 và 4, …). Hai câu trong một cặp phải CÙNG DẠNG HOÀN TOÀN "
+                  "(cùng cấu trúc, cùng độ khó, cùng số bước giải, cùng kiểu hình; chỉ đổi số liệu / tên điểm / hệ số) để học sinh làm câu thứ hai theo mẫu câu thứ nhất. "
+                  "Số câu phải CHẴN; từ cặp sau đến cặp sau tăng dần độ khó trong phạm vi mức đã chọn.")
     if ghi_chu.strip():
         nguon += "\nGhi chú của thầy: " + ghi_chu.strip()
     return (t.replace("[[LỚP]]", str(lop or "")).replace("[[BÀI]]", bai or "").replace("[[MỨC]]", muc).replace("[[TÊN MỨC]]", ten_muc)
