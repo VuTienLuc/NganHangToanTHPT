@@ -500,6 +500,18 @@ footer .gian{flex:1}
 .st-dang label{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;cursor:pointer}
 .st-the{font-size:10.5px;padding:0 6px;border-radius:99px;white-space:nowrap}
 .st-the.co{background:#dcfce7;color:#166534}.st-the.chua{background:#fef3c7;color:#92400e}
+#hop-tl{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;z-index:17}
+#hop-tl .noi{background:#fff;border-radius:14px;width:min(920px,97vw);max-height:93vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#hop-tl h2{margin:0;padding:12px 18px;font-size:16px;border-bottom:1px solid var(--vien);display:flex;justify-content:space-between;align-items:center}
+#hop-tl .than{padding:12px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;font-size:13.5px}
+#hop-tl .hang{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#hop-tl input[type=text],#hop-tl input[type=number],#hop-tl select,#hop-tl textarea{padding:5px 8px;border:1px solid var(--vien);border-radius:7px;font:inherit;max-width:100%}
+#hop-tl textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+#hop-tl .tl-the{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:#fafafa}
+#hop-tl .tl-cau{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff;display:flex;gap:8px;align-items:flex-start}
+#hop-tl .tl-cau.sai{border-color:#ef4444;background:#fef2f2}
+#hop-tl .tl-cau pre{margin:2px 0 0;white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;color:#475569;max-height:90px;overflow:auto}
+#hop-tl .chan{padding:10px 18px;border-top:1px solid var(--vien);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #hop-xb{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;z-index:16}
 #hop-xb .noi{background:#fff;border-radius:14px;width:min(780px,95vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #hop-xb h2{margin:0;padding:12px 18px;font-size:16px;border-bottom:1px solid var(--vien)}
@@ -760,6 +772,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <button id="nut-so-tay" title="In công thức – kiến thức trọng tâm các dạng toán: chọn dạng cần in, 3 mẫu PDF đẹp, khổ tiết kiệm hoặc bình thường, có tên giáo viên">📐 In công thức – kiến thức trọng tâm</button>
     <button id="nut-pnc" title="Phiếu nghiên cứu bài học: kiến thức trọng tâm + thực hành theo mẫu 3 loại câu (ví dụ có lời giải → câu tương tự), nhiều mã đề, lời giải từng mã, đáp án Excel UNT, chữ 14 đọc trên điện thoại">🔬 Phiếu nghiên cứu bài học</button>
     <button id="nut-hdp" title="Phiếu hoạt động: 🔐 Mật mã (giải mã thông điệp, tự kiểm tra) · 🔍 Tìm lỗi sai · 🔄 Ôn tập ngắt quãng · ⭐ Thử thách 3 mức (Leo núi) · 🧩 Mảnh ghép (Jigsaw) — kèm prompt AI sinh nội dung">🎲 Phiếu hoạt động (Mật mã · Lỗi sai · Ôn tập · Leo núi · Mảnh ghép)</button>
+    <button id="nut-tl" title="Phiếu luyện tập tự luận: gõ lại đề (kèm TikZ, ảnh, PDF) hoặc AI sinh theo bài; chọn mức học sinh, dòng kẻ theo mức; xem trước, xoá câu; PDF tiết kiệm giấy; lưu kho riêng">✍️ Luyện tập tự luận</button>
     <button id="nut-sgk" title="Soạn trình chiếu giải bài tập SGK (câu hình, nâng cao): AI đọc ảnh/PDF, hình vẽ từng bước, giả thiết – kết luận, đáp số — rồi đăng lên mạng">📐 Giải bài SGK trình chiếu</button>
     <button id="nut-thi" title="Đề thi trực tuyến đã đăng: link, mã QR, mở lời giải, đóng đề">🌐 Thi trực tuyến</button>
   </div></div>
@@ -1567,6 +1580,32 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <label class="hop"><input type="checkbox" id="st-ho-ten"> Dòng Họ tên học sinh</label>
   </div>
   <div class="chan"><span id="st-tt" class="nho"></span><button id="st-tao" class="chinh" style="margin-left:auto">🖨 Tạo PDF</button><button id="st-dong">Đóng</button></div>
+</div></div>
+<div id="hop-tl"><div class="noi">
+  <h2><span>✍️ Phiếu luyện tập tự luận <small style="font-weight:400;color:#64748b">gõ lại đề / AI sinh → xem trước → PDF tiết kiệm giấy</small></span><button id="tl-dong" class="nho">✕</button></h2>
+  <div class="than">
+    <div class="tl-the"><b>1. Nguồn đề</b>
+      <div class="hang" style="margin-top:6px"><label><input type="radio" name="tl-che" value="theo_bai" checked> Chọn theo bài (AI sinh đề mới)</label>
+        <label><input type="radio" name="tl-che" value="go_lai"> Gõ lại đề (kèm mã TikZ, ảnh, PDF)</label>
+        <label><input type="radio" name="tl-che" value="kho"> 📂 Lấy từ kho riêng</label></div>
+      <div id="tl-theo-bai" class="hang" style="margin-top:6px"><select id="tl-lop"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select>
+        <select id="tl-chuong"></select><select id="tl-bai"></select><label>Số câu <input type="number" id="tl-so" value="6" min="1" max="20" style="width:56px"></label></div>
+      <div id="tl-go-lai" style="display:none;margin-top:6px"><textarea id="tl-de-go" rows="5" placeholder="Gõ / dán đề (có thể kèm mã TikZ). Mỗi câu một đoạn."></textarea></div>
+      <div id="tl-kho-p" style="display:none;margin-top:6px"><div class="hang"><input type="text" id="tl-kho-q" placeholder="Tìm trong kho…"><select id="tl-kho-muc"><option value="">Mọi mức</option><option value="yeu">Yếu</option><option value="tb">Trung bình</option><option value="kha">Khá</option><option value="gioi">Giỏi</option></select><button id="tl-kho-tim" class="nho">Tìm</button></div><div id="tl-kho-ds" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div></div>
+      <div class="hang" style="margin-top:6px"><label>Ảnh / PDF đính kèm <input type="file" id="tl-tep" accept="image/*,.pdf" multiple></label><input type="text" id="tl-ghi" placeholder="Ghi chú thêm cho AI" style="flex:1;min-width:160px"></div></div>
+    <div class="tl-the"><b>2. Mức học sinh và dòng kẻ</b>
+      <div class="hang" style="margin-top:6px"><label>Mức <select id="tl-muc"><option value="yeu">Yếu</option><option value="tb" selected>Trung bình</option><option value="kha">Khá</option><option value="gioi">Giỏi</option></select></label>
+        <label>Dòng kẻ <select id="tl-kieu"><option value="auto">Tự tính theo mức + số bước giải</option><option value="co_dinh">Cố định mỗi câu</option><option value="khong">Không kẻ dòng</option></select></label>
+        <label id="tl-nl" style="display:none"><input type="number" id="tl-n" value="6" min="1" max="30" style="width:56px"> dòng</label>
+        <label><input type="checkbox" id="tl-tk" checked> Tiết kiệm giấy (lề hẹp)</label><label><input type="checkbox" id="tl-da"> Kèm đáp án (file riêng)</label></div>
+      <div class="hang" style="margin-top:6px"><input type="text" id="tl-truong" placeholder="Tên trường (đầu phiếu)" style="flex:1;min-width:150px"><input type="text" id="tl-gv" placeholder="Tên giáo viên (chân trang)" style="flex:1;min-width:150px"></div></div>
+    <div class="tl-the"><b>3. Định dạng AI trả về → dán vào khung</b>
+      <div class="hang" style="margin-top:6px"><button id="tl-cp" class="nho">📋 Chép prompt</button><button id="tl-ai" class="nho">🤖 Cho AI soạn luôn</button><span id="tl-tt" style="font-size:12px;color:#64748b"></span></div>
+      <textarea id="tl-json" rows="5" placeholder="Dán khối JSON AI trả về vào đây…" style="margin-top:6px"></textarea>
+      <div class="hang" style="margin-top:6px"><button id="tl-nhap" class="nho">⬇ Nhập và xem trước</button></div></div>
+    <div class="tl-the"><b>4. Xem trước <span id="tl-dem" style="font-weight:400;color:#64748b"></span></b><div id="tl-ds" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div></div>
+  </div>
+  <div class="chan"><button id="tl-pdf" class="chinh">📄 Tạo PDF</button><button id="tl-luu" class="nho">💾 Lưu vào kho riêng</button><span id="tl-kq" style="font-size:12px;color:#475569"></span></div>
 </div></div>
 <div id="hop-xb"><div class="noi">
   <h2>📦 Xuất các bộ đề đã lưu — <span id="xb-lop"></span></h2>
@@ -5753,6 +5792,49 @@ async function theoDoiBg(url,ml,ten){
   else $("#thi-kq").innerHTML+=`<p style="color:#b91c1c"><b>Chưa đăng xong.</b> Xem nhật ký rồi bấm "Đăng lại tất cả".</p>`;
 }
 $("#nut-thi").onclick=moThi;
+/* ===== ✍️ Luyện tập tự luận ===== */
+const TL={dl:null};
+const tlTt=(t,ok)=>{const e=$("#tl-tt");e.textContent=t;e.style.color=ok===false?"#b91c1c":"#64748b"};
+const tlChe=()=>document.querySelector('input[name="tl-che"]:checked').value;
+const tlTep=async()=>Promise.all([...$("#tl-tep").files].map(async f=>({ten:f.name,mime:f.type||(/\.pdf$/i.test(f.name)?"application/pdf":"image/jpeg"),base64:await docFile(f,true)})));
+async function tlChuong(){if(!DM_DANG){try{DM_DANG=(await api("/api/danh-muc-dang",{})).dang}catch(_){}}
+  const lop=+$("#tl-lop").value,seen=new Map();
+  for(const d of DM_DANG||[]) if(d.lop===lop){const k=`${d.mon}|${d.chuong}`;if(!seen.has(k))seen.set(k,/^(Chương|Chủ đề|Mở rộng)/.test(d.ten_chuong)?d.ten_chuong:`Ch.${d.chuong}: ${d.ten_chuong}`)}
+  $("#tl-chuong").innerHTML='<option value="">Chương…</option>'+[...seen].map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("");tlBai()}
+function tlBai(){const lop=+$("#tl-lop").value,[mon,ch]=$("#tl-chuong").value.split("|"),seen=new Map();
+  for(const d of DM_DANG||[]) if(d.lop===lop&&d.mon===mon&&d.chuong==+ch&&!seen.has(d.bai))seen.set(d.bai,d.ten_bai);
+  $("#tl-bai").innerHTML='<option value="">Bài…</option>'+[...seen].map(([b,t])=>`<option value="${esc(`Bài ${b}. ${t}`)}">Bài ${b}. ${esc(t)}</option>`).join("")}
+function tlNguon(){const c=tlChe();$("#tl-theo-bai").style.display=c==="theo_bai"?"flex":"none";$("#tl-go-lai").style.display=c==="go_lai"?"block":"none";$("#tl-kho-p").style.display=c==="kho"?"block":"none";if(c==="kho")tlKho()}
+const tlThamSo=async()=>({che_do:tlChe(),lop:$("#tl-lop").value,bai:$("#tl-bai").value||$("#tl-chuong").selectedOptions[0]?.textContent||"",muc:$("#tl-muc").value,so_cau:+$("#tl-so").value||6,de_go:$("#tl-de-go").value,ghi_chu:$("#tl-ghi").value});
+function tlVe(loi){const cs=(TL.dl&&TL.dl.cau)||[];const sai=new Set((loi||[]).map(x=>(/^Câu (\d+)/.exec(x)||[])[1]).filter(Boolean).map(Number));
+  $("#tl-dem").textContent=cs.length?`(${cs.length} câu)`:"";
+  $("#tl-ds").innerHTML=cs.length?cs.map((c,i)=>`<div class="tl-cau${sai.has(i+1)?" sai":""}"><div style="flex:1;min-width:0"><b>Câu ${i+1}.</b> <small>${c.so_buoc} bước · ${c.hinh?"có hình":"không hình"}</small><pre>${esc(c.de)}</pre>${c.dap_so?`<small style="color:#166534">ĐS: ${esc(c.dap_so)}</small>`:""}</div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="nho" onclick="tlXem(${i})">👁 Xem</button><button class="nho" onclick="tlXoaCau(${i})" style="color:#b91c1c">🗑 Xoá</button></div></div>`).join(""):'<small style="color:#94a3b8">Chưa có câu nào — dán JSON rồi bấm “Nhập và xem trước”.</small>'}
+function tlXoaCau(i){TL.dl.cau.splice(i,1);$("#tl-json").value=JSON.stringify(TL.dl,null,1);tlVe([])}
+function tlMoPdf(b64){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));window.open(URL.createObjectURL(new Blob([b],{type:"application/pdf"})),"_blank")}
+async function tlXem(i){$("#tl-kq").textContent="Đang dựng bản xem thử…";const r=await api("/api/thi/tu-luan-xem-cau",{cau:TL.dl.cau[i],muc:$("#tl-muc").value});$("#tl-kq").textContent=r.ok?"":("✗ "+r.loi);if(r.ok)tlMoPdf(r.pdf)}
+async function tlNhap(){const r=await api("/api/thi/tu-luan-nhap",{json:$("#tl-json").value});
+  if(r.du_lieu){TL.dl=r.du_lieu;if(!$("#tl-json").value.trim().startsWith("{\n"))$("#tl-json").value=JSON.stringify(TL.dl,null,1);$("#tl-muc").value=TL.dl.muc;tlVe(r.loi_ds)}
+  $("#tl-kq").textContent=r.ok?("✓ Đã nhập "+TL.dl.cau.length+" câu"+((r.canh_bao||[]).length?" · lưu ý: "+r.canh_bao.slice(0,2).join("; "):"")):("✗ "+(r.loi||"lỗi"));return r.ok}
+async function tlKho(){const r=await api("/api/thi/tu-luan-kho",{lop:$("#tl-lop").value,muc:$("#tl-kho-muc").value,q:$("#tl-kho-q").value});
+  window._tlKho=r.ds||[];$("#tl-kho-ds").innerHTML=window._tlKho.length?window._tlKho.map((c,i)=>`<label class="tl-cau"><input type="checkbox" class="tl-kc" value="${i}"><div style="flex:1;min-width:0"><small><b>${esc(c.bai||"")}</b> · ${c.muc} · ${c.tao||""}</small><pre>${esc(c.de)}</pre></div></label>`).join("")+'<div class="hang"><button id="tl-kho-lay" class="nho">⬇ Lấy các câu đã chọn vào xem trước</button><button id="tl-kho-xoa" class="nho" style="color:#b91c1c">🗑 Xoá khỏi kho</button></div>':'<small style="color:#94a3b8">Kho chưa có câu phù hợp.</small>';
+  const ch=()=>[...document.querySelectorAll(".tl-kc:checked")].map(x=>window._tlKho[+x.value]);
+  if($("#tl-kho-lay"))$("#tl-kho-lay").onclick=()=>{const cs=ch();if(!cs.length)return;TL.dl={ten:"Luyện tập tự luận",lop:+$("#tl-lop").value,bai:"",muc:$("#tl-muc").value,cau:cs.map(({de,hinh,so_buoc,dap_so,loi_giai})=>({de,hinh,so_buoc,dap_so,loi_giai}))};$("#tl-json").value=JSON.stringify(TL.dl,null,1);tlVe([])};
+  if($("#tl-kho-xoa"))$("#tl-kho-xoa").onclick=async()=>{const cs=ch();if(!cs.length||!confirm("Xoá "+cs.length+" câu khỏi kho riêng?"))return;await api("/api/thi/tu-luan-xoa",{ids:cs.map(c=>c.id)});tlKho()}}
+$("#nut-tl").onclick=()=>{$("#hop-tl").style.display="flex";tlChuong();tlVe([])};
+$("#tl-dong").onclick=()=>$("#hop-tl").style.display="none";
+document.querySelectorAll('input[name="tl-che"]').forEach(x=>x.onchange=tlNguon);
+$("#tl-lop").onchange=tlChuong;$("#tl-chuong").onchange=tlBai;$("#tl-kho-tim").onclick=tlKho;
+$("#tl-kieu").onchange=()=>$("#tl-nl").style.display=$("#tl-kieu").value==="co_dinh"?"inline":"none";
+$("#tl-cp").onclick=async()=>{const t=await tlThamSo();const r=await api("/api/thi/tu-luan-prompt",{...t,co_tep:$("#tl-tep").files.length>0});if(!r.ok){tlTt(r.loi,false);return}
+  try{await navigator.clipboard.writeText(r.prompt);tlTt("✓ Đã chép prompt — dán vào ChatGPT / Gemini / Claude (đính kèm ảnh nếu có), rồi chép JSON về dán xuống khung dưới.")}catch(_){$("#tl-json").value=r.prompt;tlTt("Không chép tự động được — prompt đang nằm trong khung, thầy tự bôi đen chép.",false)}};
+$("#tl-ai").onclick=async()=>{tlTt("AI đang soạn…");try{const t=await tlThamSo();const r=await api("/api/thi/tu-luan-ai",{...t,tep:await tlTep()});if(!r.ok)throw Error(r.loi);$("#tl-json").value=r.json;tlTt("✓ AI ("+r.nha+") đã trả về — đang nhập…");await tlNhap()}catch(e){tlTt("✗ "+e.message,false)}};
+$("#tl-nhap").onclick=tlNhap;
+$("#tl-pdf").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()))return}
+  $("#tl-kq").textContent="Đang tạo PDF…";const r=await api("/api/thi/tu-luan-pdf",{du_lieu:TL.dl,muc:$("#tl-muc").value,kieu:$("#tl-kieu").value,n_co_dinh:+$("#tl-n").value||6,gv:$("#tl-gv").value,truong:$("#tl-truong").value,tiet_kiem:$("#tl-tk").checked,dap_an:$("#tl-da").checked});
+  if(!r.ok){$("#tl-kq").textContent="✗ "+r.loi;return}$("#tl-kq").textContent="✓ Đã lưu trong “"+r.thu_muc.split(/[\\/]/).slice(-2).join("/")+"”: "+r.tep.join(", ");tlMoPdf(r.pdf)};
+$("#tl-luu").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()))return}TL.dl.muc=$("#tl-muc").value;const r=await api("/api/thi/tu-luan-luu",{du_lieu:TL.dl});
+  $("#tl-kq").textContent=r.ok?`✓ Kho riêng: thêm ${r.them} câu mới${r.bo_qua?`, ${r.bo_qua} câu đã có`:""} (tổng ${r.tong})`:"✗ "+r.loi};
 $("#nut-sgk").onclick=async()=>{await moBg(null,null);document.querySelector('input[name="bg-nguon"][value="sgk"]').checked=true;nguonBg()};
 $("#thi-dong").onclick=()=>$("#hop-thi").style.display="none";
 $("#thi-luu").onclick=async()=>{const r=await api("/api/thi/cau-hinh",{du_an:$("#thi-du-an").value.trim(),ten_mien:$("#thi-mien").value.trim(),script_url:$("#thi-sheet").value.trim()});veThi(await api("/api/thi/ds",{}));};
@@ -6075,7 +6157,7 @@ document.addEventListener("click",()=>document.querySelectorAll("header .nm.mo")
 $("#nut-luu").dataset.mo="Lưu ma trận đang điền để lần sau mở lại";
 $("#nut-cap-nhat").dataset.mo="Đọc lại ngân hàng sau khi thêm / sửa câu";
 // --- nhớ chức năng dùng gần đây
-const NUT_LENH=["nut-sgk","nut-nhanh","nut-phieu","nut-phbl","nut-pnc","nut-ot-lt","nut-kt15","nut-so-tay","nut-hdp","nut-on-thi","nut-hd","nut-kt","nut-thi","nut-prompt","nut-ts10","nut-sao-luu","nut-ngoai","nut-tron-file","nut-thu-muc","nut-lich-su",
+const NUT_LENH=["nut-tl","nut-sgk","nut-nhanh","nut-phieu","nut-phbl","nut-pnc","nut-ot-lt","nut-kt15","nut-so-tay","nut-hdp","nut-on-thi","nut-hd","nut-kt","nut-thi","nut-prompt","nut-ts10","nut-sao-luu","nut-ngoai","nut-tron-file","nut-thu-muc","nut-lich-su",
   "nut-luu","nut-nhap","nut-cap-nhat","nut-bang-ma","nut-lac","nut-trung","nut-xem","nut-xuat","nut-bo","nut-tu-dong","nut-gop"];
 NUT_LENH.forEach(i=>{const b=$("#"+i);if(b)b.addEventListener("click",()=>{const g=docLS("nh_gan_day",[]).filter(x=>x!==i);g.unshift(i);luuLS("nh_gan_day",g.slice(0,8))})});
 const tenNut=i=>{const b=$("#"+i);return b?(b.textContent.trim()||i):i};

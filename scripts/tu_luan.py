@@ -1,0 +1,261 @@
+# -*- coding: utf-8 -*-
+"""✍️ LUYỆN TẬP TỰ LUẬN — AI sinh / gõ lại đề (kèm TikZ, ảnh, PDF) → xem trước, xoá câu → PDF có dòng kẻ theo mức học sinh
+→ lưu vào kho riêng (du-lieu/tu_luan/kho.json) để lấy lại.
+
+Định dạng AI trả về (JSON):
+{"ten":"…","lop":10,"bai":"…","muc":"yeu|tb|kha|gioi",
+ "cau":[{"de":"nội dung LaTeX","hinh":"\\begin{tikzpicture}…\\end{tikzpicture}" (có thể rỗng),
+         "so_buoc":3,"dap_so":"…","loi_giai":"…"}]}
+"""
+import hashlib, json, os, re, shutil, subprocess, tempfile, time
+
+MUC = {"yeu": ("Yếu", 2.2, 0.85), "tb": ("Trung bình", 1.6, 0.75), "kha": ("Khá", 1.2, 0.70), "gioi": ("Giỏi", 0.8, 0.65)}
+#         tên hiển thị, hệ số dòng kẻ / bước giải, khoảng cách dòng (cm)
+
+
+def _goc():
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _so_dollar_le(t):
+    return len(re.findall(r"(?<!\\)\$", t or "")) % 2
+
+
+def kiem_tra(dl):
+    """→ (loi, canh_bao); lỗi chỉ ra đúng số câu."""
+    loi, cb = [], []
+    cs = dl.get("cau") if isinstance(dl, dict) else None
+    if not isinstance(cs, list) or not cs:
+        return ["Chưa có câu nào (khoá \"cau\" phải là danh sách)."], cb
+    for i, c in enumerate(cs, 1):
+        if not isinstance(c, dict) or not str(c.get("de") or "").strip():
+            loi.append(f"Câu {i}: thiếu nội dung \"de\"."); continue
+        if _so_dollar_le(c["de"]):
+            loi.append(f"Câu {i}: số dấu $ trong đề bị lẻ (thiếu hoặc thừa một dấu $).")
+        h = str(c.get("hinh") or "")
+        if h.strip():
+            if h.count("\\begin{tikzpicture}") != h.count("\\end{tikzpicture}") or "\\begin{tikzpicture}" not in h:
+                loi.append(f"Câu {i}: mã hình phải là một khối \\begin{{tikzpicture}} … \\end{{tikzpicture}} đầy đủ.")
+            if h.count("{") != h.count("}"):
+                loi.append(f"Câu {i}: mã hình có số dấu {{ }} không khớp.")
+        if c.get("so_buoc") not in (None, "") and not str(c["so_buoc"]).isdigit():
+            cb.append(f"Câu {i}: so_buoc nên là số nguyên (tạm dùng 3).")
+        if len(str(c["de"])) < 12:
+            cb.append(f"Câu {i}: đề rất ngắn, thầy xem lại.")
+    return loi, cb
+
+
+def chuan(dl):
+    ra = {"ten": str(dl.get("ten") or "Luyện tập tự luận").strip(), "lop": dl.get("lop"), "bai": str(dl.get("bai") or "").strip(),
+          "muc": dl.get("muc") if dl.get("muc") in MUC else "tb", "cau": []}
+    for c in dl.get("cau") or []:
+        sb = str(c.get("so_buoc") or "").strip()
+        ra["cau"].append({"de": str(c.get("de") or "").strip(), "hinh": str(c.get("hinh") or "").strip(),
+                          "so_buoc": int(sb) if sb.isdigit() and 1 <= int(sb) <= 12 else 3,
+                          "dap_so": str(c.get("dap_so") or "").strip(), "loi_giai": str(c.get("loi_giai") or "").strip()})
+    return ra
+
+
+def so_dong(c, muc, kieu="auto", n_co_dinh=6):
+    if kieu == "khong":
+        return 0
+    if kieu == "co_dinh":
+        return max(0, min(30, int(n_co_dinh)))
+    k = MUC.get(muc, MUC["tb"])[1]
+    sb = int(c.get("so_buoc") or 3)
+    return max(2, min(16, round(sb * k) + (1 if len(c.get("de") or "") > 220 else 0)))
+
+
+def _goi(h):
+    g = ""
+    if "tkz" in h:
+        g += "\\usepackage{tkz-euclide}\n"
+    if "axis" in h or "addplot" in h:
+        g += "\\usepackage{pgfplots}\\pgfplotsset{compat=1.15}\n"
+    return g
+
+
+def _tx(s):
+    return re.sub(r"(?<!\\)([&%#])", r"\\\1", s or "")
+
+
+def _tien_to(cs):
+    tat = "\n".join(c.get("hinh") or "" for c in cs)
+    return ("\\documentclass[11pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\\usepackage[T5]{fontenc}\\usepackage{lmodern}\n"
+            "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,enumitem,adjustbox}\n"
+            "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
+            + _goi(tat) + "\\usepackage{fancyhdr}\n")
+
+
+def _cau_tex(i, c, muc, kieu, n_co_dinh, khoang):
+    hinh = c.get("hinh") or ""
+    de = c["de"]
+    if hinh:
+        khoi = (f"\\noindent\\begin{{minipage}}[t]{{0.60\\linewidth}}\\vspace{{0pt}}\\textbf{{Câu {i}.}} {de}\\end{{minipage}}\\hfill"
+                f"\\begin{{minipage}}[t]{{0.37\\linewidth}}\\vspace{{0pt}}\\centering\\begin{{adjustbox}}{{max width=\\linewidth,max height=4.2cm}}{hinh}\\end{{adjustbox}}\\end{{minipage}}\\par\n")
+    else:
+        khoi = f"\\noindent\\textbf{{Câu {i}.}} {de}\\par\n"
+    n = so_dong(c, muc, kieu, n_co_dinh)
+    dong = (f"\\nopagebreak\\vspace{{{max(2, khoang * 8):.0f}pt}}\n" + (f"\\rulesLines{{{n}}}\n" if n else "")) if n else "\\vspace{4pt}\n"
+    return f"\\Needspace{{{min(8, 2 + n // 2)}\\baselineskip}}\n" + khoi + dong + "\\vspace{5pt}\n"
+
+
+def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None):
+    muc = muc or dl["muc"]; khoang = MUC[muc][2]
+    cs = dl["cau"]
+    le = "1.3cm" if tiet_kiem else "2.2cm"
+    ten = _tx(dl["ten"])
+    chan = f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else ""
+    t = _tien_to(cs) + f"\\usepackage[top={'1.1cm' if tiet_kiem else '2cm'},bottom=1.5cm,left={le},right={le}]{{geometry}}\n"
+    t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n"
+          "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{2pt}\n"
+          f"\\newcommand{{\\rulesLines}}[1]{{\\foreach \\k in {{1,...,#1}}{{\\noindent\\textcolor{{black!35}}{{\\rule{{\\linewidth}}{{0.35pt}}}}\\par\\vspace{{{khoang}cm}}}}}}\n"
+          "\\begin{document}\n")
+    t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
+          + f"{{\\large\\bfseries {ten.upper()}}}\\end{{center}}\\vspace{{-4pt}}\n"
+          "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
+    for i, c in enumerate(cs, 1):
+        t += _cau_tex(i, c, muc, kieu, n_co_dinh, khoang)
+    t += "\\end{document}\n"
+    return t.replace("\\foreach", "\\foreach")
+
+
+def tex_dap_an(dl, gv=""):
+    cs = dl["cau"]
+    t = _tien_to(cs) + "\\usepackage[top=1.2cm,bottom=1.4cm,left=1.4cm,right=1.4cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n"
+    t += f"\\begin{{center}}{{\\large\\bfseries ĐÁP ÁN – {_tx(dl['ten']).upper()}}}\\end{{center}}\n\\footnotesize\\begin{{multicols}}{{2}}\n"
+    for i, c in enumerate(cs, 1):
+        t += f"\\textbf{{Câu {i}.}} " + (f"\\textit{{Đáp số:}} {c['dap_so']}. " if c.get("dap_so") else "") + (c.get("loi_giai") or "") + "\\par\\smallskip\n"
+    t += "\\end{multicols}\n" + (f"\\vfill{{\\scriptsize Giáo viên: {_tx(gv)}}}\n" if gv.strip() else "") + "\\end{document}\n"
+    return t
+
+
+def _bien_dich(tex, ten_pdf, thu_muc):
+    from nh_core import tim_pdflatex
+    pdfl = tim_pdflatex()
+    if not pdfl:
+        raise RuntimeError("Không tìm thấy pdflatex (cài MacTeX / MiKTeX).")
+    os.makedirs(thu_muc, exist_ok=True)
+    tam = tempfile.mkdtemp(prefix="tuluan_")
+    try:
+        f = os.path.join(tam, "t.tex"); open(f, "w", encoding="utf-8").write(tex)
+        log = ""
+        for _ in range(2):
+            r = subprocess.run([pdfl, "-interaction=nonstopmode", "-halt-on-error", "t.tex"], cwd=tam, capture_output=True, text=True, errors="ignore", timeout=240)
+            log = r.stdout or ""
+        pdf = os.path.join(tam, "t.pdf")
+        if not os.path.exists(pdf):
+            loi = [x for x in log.splitlines() if x.startswith("!") or "Error" in x][:4]
+            raise RuntimeError("Không biên dịch được: " + " | ".join(loi or ["xem lại mã TikZ / công thức"]))
+        dich = os.path.join(thu_muc, ten_pdf)
+        shutil.copyfile(pdf, dich)
+        return dich
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)
+
+
+def _ten_tep(s):
+    return re.sub(r"[^\w\-. ()]", "", s, flags=re.U).strip()[:60] or "Luyen tap"
+
+
+def thu_muc_ra():
+    return os.path.join(_goc(), "de-da-ra", "Luyện tập tự luận")
+
+
+def xuat_pdf(dl, **opt):
+    """→ {"pdf": đường dẫn, "dap_an": đường dẫn|None}"""
+    dl = chuan(dl)
+    loi, _ = kiem_tra(dl)
+    if loi:
+        raise ValueError("; ".join(loi[:4]))
+    ten = _ten_tep(f"{time.strftime('%d-%m-%Y')} {dl['ten']}")
+    out = thu_muc_ra()
+    muc = opt.get("muc") if opt.get("muc") in MUC else dl["muc"]
+    pdf = _bien_dich(tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""), opt.get("tiet_kiem", True), muc), ten + ".pdf", out)
+    da = None
+    if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] for c in dl["cau"]):
+        da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
+    return {"pdf": pdf, "dap_an": da}
+
+
+def xem_mot_cau(c, muc="tb"):
+    dl = chuan({"ten": "Xem thử một câu", "muc": muc, "cau": [c]})
+    loi, _ = kiem_tra(dl)
+    if loi:
+        raise ValueError("; ".join(loi))
+    return _bien_dich(tex_hoc_sinh(dl, "co_dinh", 3, "", "", True, dl["muc"]), "xem_thu.pdf", os.path.join(tempfile.gettempdir(), "tuluan_xem"))
+
+
+# ---------------------------------------------------------------- prompt cho AI
+def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu=""):
+    t = open(os.path.join(_goc(), "prompt-ai", "prompt_tu_luan.md"), encoding="utf-8").read()
+    ten_muc = {"yeu": "YẾU (câu ngắn, một ý, từng bước nhỏ, số đẹp)", "tb": "TRUNG BÌNH (bài cơ bản theo SGK, 2–3 bước)",
+               "kha": "KHÁ (cần phối hợp 2 kiến thức, 3–4 bước)", "gioi": "GIỎI (vận dụng cao, nhiều bước, có chỗ phải suy nghĩ)"}.get(muc, "TRUNG BÌNH")
+    if che_do == "go_lai":
+        nguon = ("GÕ LẠI ĐỀ: đọc đúng từng câu trong ảnh / PDF đính kèm và/hoặc phần văn bản dưới đây, gõ lại bằng LaTeX, KHÔNG đổi số liệu, KHÔNG tự bịa thêm câu."
+                 + (" Nếu thầy đã đưa sẵn mã TikZ thì chép nguyên vào \"hinh\" (chỉ sửa lỗi cú pháp)." if de_go else "")
+                 + (" Hình trong ảnh: tự vẽ lại bằng TikZ cho đúng." if co_tep else "")
+                 + ("\n---\n" + de_go.strip() + "\n---" if de_go.strip() else ""))
+    else:
+        nguon = (f"SINH ĐỀ MỚI theo bài: Lớp {lop or '[[LỚP]]'} – {bai or '[[BÀI]]'} (sách Kết nối tri thức với cuộc sống); {so_cau} câu tự luận, "
+                 "đa dạng dạng, sắp xếp từ dễ đến khó trong phạm vi mức đã chọn" + (" (xem tài liệu đính kèm để bám đúng bài)" if co_tep else "") + ".")
+    if ghi_chu.strip():
+        nguon += "\nGhi chú của thầy: " + ghi_chu.strip()
+    return (t.replace("[[LỚP]]", str(lop or "")).replace("[[BÀI]]", bai or "").replace("[[MỨC]]", muc).replace("[[TÊN MỨC]]", ten_muc)
+             .replace("[[NGUỒN]]", nguon))
+
+
+def trich_json(t):
+    m = re.search(r"\{.*\}", t or "", re.S)
+    if not m:
+        raise ValueError("Chưa thấy khối JSON (bắt đầu bằng { và kết thúc bằng }).")
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError as e:
+        raise ValueError(f"JSON chưa hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}. Nhờ AI sửa lại và gửi lại.")
+
+
+# ---------------------------------------------------------------- kho riêng
+def _kho_tep():
+    d = os.path.join(_goc(), "du-lieu", "tu_luan"); os.makedirs(d, exist_ok=True)
+    return os.path.join(d, "kho.json")
+
+
+def _doc_kho():
+    try:
+        return json.load(open(_kho_tep(), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"cau": []}
+
+
+def luu_kho(dl):
+    dl = chuan(dl)
+    kho = _doc_kho(); co = {c["id"] for c in kho["cau"]}; them = 0
+    for c in dl["cau"]:
+        cid = hashlib.sha1((c["de"] + c["hinh"]).encode("utf-8")).hexdigest()[:10]
+        if cid in co:
+            continue
+        kho["cau"].append({"id": cid, "lop": dl.get("lop"), "bai": dl["bai"] or dl["ten"], "muc": dl["muc"], **c, "tao": time.strftime("%Y-%m-%d %H:%M")})
+        co.add(cid); them += 1
+    json.dump(kho, open(_kho_tep(), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return {"them": them, "bo_qua": len(dl["cau"]) - them, "tong": len(kho["cau"])}
+
+
+def ds_kho(lop="", muc="", q=""):
+    ra = []
+    for c in _doc_kho()["cau"]:
+        if lop and str(c.get("lop")) != str(lop):
+            continue
+        if muc and c.get("muc") != muc:
+            continue
+        if q and q.lower() not in (c.get("bai", "") + " " + c.get("de", "")).lower():
+            continue
+        ra.append(c)
+    return ra[::-1][:300]
+
+
+def xoa_kho(ids):
+    kho = _doc_kho(); ids = set(ids)
+    kho["cau"] = [c for c in kho["cau"] if c["id"] not in ids]
+    json.dump(kho, open(_kho_tep(), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return len(kho["cau"])

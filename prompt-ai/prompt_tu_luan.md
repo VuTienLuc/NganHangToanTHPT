@@ -1,0 +1,35 @@
+Bạn là giáo viên Toán THPT giàu kinh nghiệm (chương trình GDPT 2018, sách Kết nối tri thức với cuộc sống). Hãy soạn phiếu LUYỆN TẬP TỰ LUẬN để in cho học sinh làm trực tiếp trên giấy.
+
+THÔNG TIN
+- Lớp: [[LỚP]]   Bài: [[BÀI]]
+- Mức học sinh: [[TÊN MỨC]]
+- Nguồn: [[NGUỒN]]
+
+YÊU CẦU
+1. Chỉ trả về MỘT khối JSON hợp lệ, không giải thích thêm, không bọc trong chữ nào ngoài khối mã.
+2. Công thức toán viết bằng LaTeX trong $...$ (mỗi câu số dấu $ phải chẵn). Mọi dấu gạch chéo ngược trong JSON phải viết đôi: \\frac, \\begin{tikzpicture}, \\\\ (xuống dòng).
+3. Đề bài viết ngắn gọn, đúng thuật ngữ SGK, không đánh số "Câu 1" trong nội dung (app tự đánh số). Có thể dùng \\begin{itemize}…\\end{itemize} hoặc \\begin{enumerate}[a)] cho các ý nhỏ.
+4. Hình vẽ (nếu cần) viết bằng TikZ trong khoá "hinh": một khối \\begin{tikzpicture}[scale=…] … \\end{tikzpicture} hoàn chỉnh, rộng không quá 6 cm, chỉ dùng thư viện calc, arrows.meta, angles, quotes, intersections, patterns (có sẵn tikz; có thể dùng tkz-euclide hoặc pgfplots nếu thật cần). Câu không cần hình thì để "hinh": "".
+5. "so_buoc": số bước giải dự kiến của học sinh ở mức đã chọn (1–12). App dùng số này để tự tính số dòng kẻ cho học sinh viết bài (mức Yếu viết nhiều dòng hơn).
+6. "dap_so": đáp số ngắn; "loi_giai": lời giải ngắn gọn 2–5 dòng cho giáo viên.
+7. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
+
+ĐỊNH DẠNG JSON (đúng từng khoá)
+```json
+{
+  "ten": "Luyện tập tự luận – tên bài",
+  "lop": 10,
+  "bai": "Bài … : tên bài",
+  "muc": "[[MỨC]]",
+  "cau": [
+    {
+      "de": "Cho tam giác $ABC$ có … Tính …",
+      "hinh": "\\begin{tikzpicture}[scale=0.8] \\draw (0,0)--(4,0)--(1,3)--cycle; \\end{tikzpicture}",
+      "so_buoc": 3,
+      "dap_so": "…",
+      "loi_giai": "…"
+    }
+  ]
+}
+```
+"muc" chỉ nhận: yeu, tb, kha, gioi.

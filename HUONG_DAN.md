@@ -1058,3 +1058,6 @@ Nút **🧑‍⚖️ Hội đồng AI sinh câu** trên thanh công cụ: chọn
 - Soạn bằng AI từ ảnh/PDF: «🤖 AI soạn từ ảnh/PDF» dùng khoá API đã nhập (Gemini, ChatGPT hoặc Claude đọc được ảnh; DeepSeek thì không). Muốn dùng AI ngoài: «📋 Chép câu lệnh».
 - Xem trước từng câu: mục «3. Xem trước từng câu» — 👁 xem riêng câu, ✏ sửa riêng câu sai (AI sửa tự động hoặc chép câu lệnh → dán JSON câu đã sửa → «Thay đúng câu này»). Chỉ thay đúng câu đó, các câu khác giữ nguyên.
 - Lưu bài: «💾 Lưu bài» (và tự lưu khi Đăng) vào `du-lieu/giai_sgk/`; «📂 Bài đã lưu» mở lại sửa tiếp, đăng lại tick «Thay bản cũ» để giữ link cũ. Mỗi lần lưu giữ bản cũ ở `_cu/`, xoá chỉ chuyển vào `_da_xoa/`.
+
+## ✍️ Luyện tập tự luận (menu Dạy học)
+Nguồn đề: chọn theo bài (AI sinh) · gõ lại đề kèm TikZ/ảnh/PDF · lấy từ kho riêng. Chọn mức học sinh (Yếu/TB/Khá/Giỏi) và kiểu dòng kẻ (tự tính theo mức × số bước giải, cố định, hoặc không kẻ). Chép prompt → AI trả JSON → dán khung → xem trước, xoá câu không ưng → Tạo PDF (lề hẹp tiết kiệm giấy, có đáp án riêng nếu chọn) → PDF nằm ở `de-da-ra/Luyện tập tự luận/`. "Lưu vào kho riêng" ghi `du-lieu/tu_luan/kho.json` (không trùng câu). Code: `scripts/tu_luan.py`, prompt: `prompt-ai/prompt_tu_luan.md`.

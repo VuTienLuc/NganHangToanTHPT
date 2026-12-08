@@ -1177,6 +1177,37 @@ class XuLy(BaseHTTPRequestHandler):
                         return self.gui(200, {"ok": True, "du_lieu": json.loads(T.doc_nguon(d["duong_dan"]).decode("utf-8"))})
                     except Exception as e:
                         return self.gui(200, {"ok": False, "loi": str(e)})
+                if viec.startswith("tu-luan-"):                         # luyện tập tự luận: prompt / AI / kiểm tra / PDF / kho riêng
+                    import tu_luan as TL, base64 as _b64
+                    try:
+                        tep = [(x.get("mime") or "image/jpeg", x["base64"]) for x in (d.get("tep") or []) if x.get("base64")][:12]
+                        pr = lambda: TL.prompt(d.get("che_do") or "theo_bai", d.get("lop") or "", d.get("bai") or "", d.get("muc") or "tb", int(d.get("so_cau") or 6),
+                                               d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "")
+                        if viec == "tu-luan-prompt":
+                            return self.gui(200, {"ok": True, "prompt": pr()})
+                        if viec == "tu-luan-ai":
+                            import sinh_tuong_tu as ST
+                            van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(pr(), tep=tep or None)
+                            return self.gui(200, {"ok": True, "json": van, "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                        if viec == "tu-luan-nhap":
+                            dl = TL.chuan(TL.trich_json(d.get("json") or "")); loi, cb = TL.kiem_tra(dl)
+                            return self.gui(200, {"ok": not loi, "du_lieu": dl, "loi_ds": loi[:12], "canh_bao": cb[:10], "loi": ("Dữ liệu chưa đúng: " + "; ".join(loi[:5])) if loi else ""})
+                        if viec == "tu-luan-xem-cau":
+                            p = TL.xem_mot_cau(d["cau"], d.get("muc") or "tb")
+                            return self.gui(200, {"ok": True, "pdf": _b64.b64encode(open(p, "rb").read()).decode()})
+                        if viec == "tu-luan-pdf":
+                            r = TL.xuat_pdf(d["du_lieu"], muc=d.get("muc"), kieu=d.get("kieu") or "auto", n_co_dinh=d.get("n_co_dinh") or 6, gv=d.get("gv") or "",
+                                            truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")))
+                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r.values() if x], "thu_muc": os.path.dirname(r["pdf"]),
+                                                  "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
+                        if viec == "tu-luan-luu":
+                            return self.gui(200, {"ok": True, **TL.luu_kho(d["du_lieu"])})
+                        if viec == "tu-luan-kho":
+                            return self.gui(200, {"ok": True, "ds": TL.ds_kho(d.get("lop") or "", d.get("muc") or "", d.get("q") or "")})
+                        if viec == "tu-luan-xoa":
+                            return self.gui(200, {"ok": True, "tong": TL.xoa_kho(d.get("ids") or [])})
+                    except Exception as e:
+                        return self.gui(200, {"ok": False, "loi": str(e)})
                 if viec.startswith("giai-sgk"):                        # giải bài tập SGK trình chiếu: AI / câu lệnh / xem thử / lưu
                     import giai_sgk_web as GS
                     try:
