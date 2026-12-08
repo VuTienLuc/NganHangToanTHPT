@@ -12,7 +12,8 @@ YÊU CẦU
 4. Hình vẽ (nếu cần) viết bằng TikZ trong khoá "hinh": một khối \\begin{tikzpicture}[scale=…] … \\end{tikzpicture} hoàn chỉnh, rộng không quá 6 cm, chỉ dùng thư viện calc, arrows.meta, angles, quotes, intersections, patterns (có sẵn tikz; có thể dùng tkz-euclide hoặc pgfplots nếu thật cần). Câu không cần hình thì để "hinh": "".
 5. "so_buoc": số bước giải dự kiến của học sinh ở mức đã chọn (1–12). App dùng số này để tự tính số dòng kẻ cho học sinh viết bài (mức Yếu viết nhiều dòng hơn).
 6. "dap_so": đáp số ngắn; "loi_giai": lời giải ngắn gọn 2–5 dòng cho giáo viên.
-7. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
+7. "goi_y": danh sách 2–3 gợi ý từ nhẹ đến rõ (chỉ hướng, KHÔNG nêu đáp số) cho học sinh yếu; "loi_sai": một câu nêu lỗi học sinh hay mắc ở câu này; "rubric": cách chấm theo bước, tổng bằng 1 điểm (vd "Lập luận 0,25 đ; biến đổi 0,5 đ; kết luận 0,25 đ").
+8. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
 
 ĐỊNH DẠNG JSON (đúng từng khoá)
 ```json
@@ -27,7 +28,10 @@ YÊU CẦU
       "hinh": "\\begin{tikzpicture}[scale=0.8] \\draw (0,0)--(4,0)--(1,3)--cycle; \\end{tikzpicture}",
       "so_buoc": 3,
       "dap_so": "…",
-      "loi_giai": "…"
+      "loi_giai": "…",
+      "goi_y": ["Em nhớ lại công thức …", "Thử áp dụng cho …"],
+      "loi_sai": "Hay quên điều kiện …",
+      "rubric": "Lập luận 0,25 đ; tính toán 0,5 đ; kết luận 0,25 đ"
     }
   ]
 }

@@ -1197,11 +1197,16 @@ class XuLy(BaseHTTPRequestHandler):
                             return self.gui(200, {"ok": True, "pdf": _b64.b64encode(open(p, "rb").read()).decode()})
                         if viec == "tu-luan-pdf":
                             r = TL.xuat_pdf(d["du_lieu"], muc=d.get("muc"), kieu=d.get("kieu") or "auto", n_co_dinh=d.get("n_co_dinh") or 6, gv=d.get("gv") or "",
-                                            truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")))
-                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r.values() if x], "thu_muc": os.path.dirname(r["pdf"]),
+                                            truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")),
+                                            phien_ban=d.get("phien_ban") or [], goi_y=bool(d.get("goi_y", True)))
+                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []))], "thu_muc": os.path.dirname(r["pdf"]),
                                                   "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-luu":
                             return self.gui(200, {"ok": True, **TL.luu_kho(d["du_lieu"])})
+                        if viec == "tu-luan-danh-dau":
+                            return self.gui(200, {"ok": True, "n": TL.danh_dau(d.get("ids") or [], bool(d.get("sai", True)))})
+                        if viec == "tu-luan-on":
+                            return self.gui(200, {"ok": True, **TL.on_tap(d.get("so") or 5, d.get("lop") or "")})
                         if viec == "tu-luan-kho":
                             return self.gui(200, {"ok": True, "ds": TL.ds_kho(d.get("lop") or "", d.get("muc") or "", d.get("q") or "")})
                         if viec == "tu-luan-xoa":
