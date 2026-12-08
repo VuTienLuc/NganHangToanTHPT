@@ -104,12 +104,13 @@ def _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y=True):
     if gy:
         khoi += "{\\footnotesize\\itshape\\textcolor{black!70}{" + " \\quad ".join(f"\\textbf{{Gợi ý {j}:}} {g}" for j, g in enumerate(gy, 1)) + "}}\\par\n"
     n = so_dong(c, muc, kieu, n_co_dinh)
-    dong = (f"\\nopagebreak\\vspace{{{max(2, khoang * 8):.0f}pt}}\n" + (f"\\rulesLines{{{n}}}\n" if n else "")) if n else "\\vspace{4pt}\n"
-    return f"\\Needspace{{{min(8, 2 + n // 2)}\\baselineskip}}\n" + khoi + dong + "\\vspace{5pt}\n"
+    dong = (f"\\vspace{{3pt}}\\nopagebreak\n\\rulesLines{{{n}}}\n") if n else "\\vspace{4pt}\n"
+    return "\\Needspace{5\\baselineskip}\n" + khoi + dong + "\\vspace{5pt}\n"
 
 
-def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False):
-    muc = muc or dl["muc"]; khoang = MUC[muc][2]
+def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True):
+    muc = muc or dl["muc"]
+    khoang = {"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)
     cs = dl["cau"]
     le = "1.3cm" if tiet_kiem else "2.2cm"
     ten = _tx(dl["ten"])
@@ -117,15 +118,20 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
     t = _tien_to(cs) + f"\\usepackage[top={'1.1cm' if tiet_kiem else '2cm'},bottom=1.5cm,left={le},right={le}]{{geometry}}\n"
     t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n"
           "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{2pt}\n"
-          f"\\newcommand{{\\rulesLines}}[1]{{\\foreach \\k in {{1,...,#1}}{{\\noindent\\textcolor{{black!35}}{{\\rule{{\\linewidth}}{{0.35pt}}}}\\par\\vspace{{{khoang}cm}}}}}}\n"
-          "\\begin{document}\n")
+          f"\\newlength{{\\gapL}}\\setlength{{\\gapL}}{{{khoang:.2f}cm}}\\newcount\\nR\n"
+          + ("\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hbox to\\linewidth{\\color{black!28}\\leaders\\hbox to 3pt{\\rule{1.4pt}{0.3pt}\\hss}\\hfill}\\vskip0pt plus 1fil\\hrule width\\linewidth height 0.35pt}\\penalty0}\n"
+             if dong_giua else
+             "\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hrule width\\linewidth height 0.35pt}\\penalty0}\n")
+          + "\\newcommand{\\rulesLines}[1]{\\foreach \\k in {1,...,#1}{\\oneRule}}\n"
+          + ("\\newcommand{\\fillRules}{\\par\\ifdim\\pagetotal>2.5cm\\vspace{4pt}{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight-\\pagetotal\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -2 \\ifnum\\nR>1 \\expandafter\\rulesLines\\expandafter{\\number\\nR}\\fi\\fi}\n" if dien_cuoi else "\\newcommand{\\fillRules}{}\n")
+          + "\\begin{document}\n")
     t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
           + f"{{\\large\\bfseries {ten.upper()}}}" + (f"\\\\[1pt]{{\\footnotesize Phiếu mức: {MUC[muc][0]}}}" if nhan_muc else "") + f"\\end{{center}}\\vspace{{-4pt}}\n"
           "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
     for i, c in enumerate(cs, 1):
         t += _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y)
-    t += "\\end{document}\n"
-    return t.replace("\\foreach", "\\foreach")
+    t += "\\fillRules\n\\end{document}\n"
+    return t
 
 
 def rubric_tu_dong(c):
@@ -195,7 +201,8 @@ def xuat_pdf(dl, **opt):
     for m in pb:
         hau = f" - {MUC[m][0]}" if len(pb) > 1 else ""
         ds.append(_bien_dich(tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
-                                          opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1), ten + hau + ".pdf", out))
+                                          opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
+                                          opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True)), ten + hau + ".pdf", out))
     da = None
     if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)

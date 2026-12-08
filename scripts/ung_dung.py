@@ -1198,7 +1198,8 @@ class XuLy(BaseHTTPRequestHandler):
                         if viec == "tu-luan-pdf":
                             r = TL.xuat_pdf(d["du_lieu"], muc=d.get("muc"), kieu=d.get("kieu") or "auto", n_co_dinh=d.get("n_co_dinh") or 6, gv=d.get("gv") or "",
                                             truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")),
-                                            phien_ban=d.get("phien_ban") or [], goi_y=bool(d.get("goi_y", True)))
+                                            phien_ban=d.get("phien_ban") or [], goi_y=bool(d.get("goi_y", True)),
+                                            co_dong=d.get("co_dong") or "nho", dong_giua=bool(d.get("dong_giua")), dien_cuoi=bool(d.get("dien_cuoi", True)))
                             return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []))], "thu_muc": os.path.dirname(r["pdf"]),
                                                   "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-luu":
