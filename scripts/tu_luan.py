@@ -13,6 +13,11 @@ MUC = {"yeu": ("Yếu", 2.2, 0.85), "tb": ("Trung bình", 1.6, 0.75), "kha": ("K
 #         tên hiển thị, hệ số dòng kẻ / bước giải, khoảng cách dòng (cm)
 
 
+PHAN = {"co_ban": ("CƠ BẢN", "nhận biết, thông hiểu"), "van_dung": ("VẬN DỤNG", "áp dụng kiến thức vào bài toán"),
+        "thuc_te": ("TOÁN THỰC TẾ", "vận dụng mô hình hoá tình huống đời sống"), "nang_cao": ("NÂNG CAO", "vận dụng cao")}
+LA_MA = ["I", "II", "III", "IV", "V", "VI"]
+
+
 def _goc():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -57,6 +62,7 @@ def chuan(dl):
     for c in dl.get("cau") or []:
         sb = str(c.get("so_buoc") or "").strip()
         ra["cau"].append({"de": str(c.get("de") or "").strip(), "hinh": str(c.get("hinh") or "").strip(),
+                          "phan": str(c.get("phan") or "").strip() if str(c.get("phan") or "").strip() in PHAN else "",
                           "do_kho": int(c.get("do_kho")) if str(c.get("do_kho") or "").isdigit() and 1 <= int(c.get("do_kho")) <= 5 else 0,
                           "so_buoc": int(sb) if sb.isdigit() and 1 <= int(sb) <= 12 else 3,
                           "dap_so": str(c.get("dap_so") or "").strip(), "loi_giai": str(c.get("loi_giai") or "").strip(),
@@ -149,7 +155,7 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 
 def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
-                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False):
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True):
     _SAO["bat"] = bool(do_kho)
     muc = muc or dl["muc"]
     khoang = ({"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)) * he_so_dong
@@ -175,7 +181,13 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
         t += ("\\noindent\\fcolorbox{blue!35}{blue!4}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep-2\\fboxrule\\relax}{\\small\\textbf{KIẾN THỨC TRỌNG TÂM}\\par\\vspace{1pt}"
               "\\begin{itemize}[leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt]\n" + "\n".join("\\item " + k for k in kt) + "\n\\end{itemize}}}\\par\\vspace{6pt}\n")
     i = 1
+    phan_cu, so_phan = "", 0
     while i <= len(cs):
+        ph = cs[i - 1].get("phan") or ""
+        if tieu_de_phan and ph and ph != phan_cu:
+            ten_p, mo_ta = PHAN[ph]
+            t += ("\\Needspace{7\\baselineskip}\\vspace{2pt}\\noindent\\colorbox{black!8}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep\\relax}{\\small\\textbf{PHẦN " + LA_MA[min(so_phan, 5)] + f". {ten_p}}} \\footnotesize\\textit{{({mo_ta})}}}}}}\\par\\nopagebreak\\vspace{{3pt}}\n")
+            phan_cu, so_phan = ph, so_phan + 1
         if song_song and i < len(cs):
             t += _cap_tex(i, cs[i - 1], cs[i], muc, kieu, n_co_dinh, khoang, goi_y); i += 2
         else:
@@ -264,7 +276,7 @@ def xuat_pdf(dl, **opt):
             return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                 opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
                                 opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
-                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)))
+                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)))
         if cs_opt.isdigit():
             bac = [(int(cs_opt), h) for h in (1.0, 0.85, 0.72, 0.6)] if so_trang else [(int(cs_opt), 1.0)]
         else:
@@ -299,7 +311,7 @@ def xem_mot_cau(c, muc="tb"):
 
 
 # ---------------------------------------------------------------- prompt cho AI
-def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu="", song_song=False, kien_thuc=True):
+def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu="", song_song=False, kien_thuc=True, tong_hop=False):
     t = open(os.path.join(_goc(), "prompt-ai", "prompt_tu_luan.md"), encoding="utf-8").read()
     ten_muc = {"yeu": "YẾU (câu ngắn, một ý, từng bước nhỏ, số đẹp)", "tb": "TRUNG BÌNH (bài cơ bản theo SGK, 2–3 bước)",
                "kha": "KHÁ (cần phối hợp 2 kiến thức, 3–4 bước)", "gioi": "GIỎI (vận dụng cao, nhiều bước, có chỗ phải suy nghĩ)"}.get(muc, "TRUNG BÌNH")
@@ -315,6 +327,15 @@ def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, g
         nguon += ("\nCHẾ ĐỘ BÀI SONG SONG: các câu xếp THEO CẶP (câu 1 và 2, câu 3 và 4, …). Hai câu trong một cặp phải CÙNG DẠNG HOÀN TOÀN "
                   "(cùng cấu trúc, cùng độ khó, cùng số bước giải, cùng kiểu hình; chỉ đổi số liệu / tên điểm / hệ số) để học sinh làm câu thứ hai theo mẫu câu thứ nhất. "
                   "Số câu phải CHẴN; từ cặp sau đến cặp sau tăng dần độ khó trong phạm vi mức đã chọn.")
+    if tong_hop:
+        ten_muc = "PHÂN HOÁ — một phiếu TỔNG HỢP đi từ cơ bản đến nâng cao"
+        nguon += ("\nPHIẾU TỔNG HỢP (từ cơ bản đến nâng cao). Chia các câu thành 4 PHẦN theo đúng thứ tự, mỗi câu thêm khoá \"phan\":\n"
+                  "- \"co_ban\" (khoảng 35% số câu): nhận biết, thông hiểu, đúng như ví dụ SGK, số đẹp, 1–2 bước; do_kho 1–2.\n"
+                  "- \"van_dung\" (khoảng 25%): áp dụng kiến thức vào bài toán quen thuộc, 3–4 bước; do_kho 2–3.\n"
+                  "- \"thuc_te\" (khoảng 20%, TỐI THIỂU 2 câu nếu tổng từ 8 câu trở lên): TOÁN THỰC TẾ vận dụng — tình huống đời sống, kinh tế, kỹ thuật, đo đạc… có số liệu thực tế hợp lí, "
+                  "đề nêu tình huống rồi yêu cầu lập mô hình toán học và giải; do_kho 3–4.\n"
+                  "- \"nang_cao\" (khoảng 20%): vận dụng cao, nhiều bước, cần phối hợp kiến thức; do_kho 4–5.\n"
+                  "Trong mỗi phần các câu xếp từ dễ đến khó; do_kho tăng dần cả phiếu. Phần nào cũng phải có ít nhất 1 câu.")
     if ghi_chu.strip():
         nguon += "\nGhi chú của thầy: " + ghi_chu.strip()
     return (t.replace("[[LỚP]]", str(lop or "")).replace("[[BÀI]]", bai or "").replace("[[MỨC]]", muc).replace("[[TÊN MỨC]]", ten_muc)
