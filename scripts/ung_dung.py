@@ -1213,6 +1213,18 @@ class XuLy(BaseHTTPRequestHandler):
                             return self.gui(200, {"ok": True, "n": TL.danh_dau(d.get("ids") or [], bool(d.get("sai", True)))})
                         if viec == "tu-luan-on":
                             return self.gui(200, {"ok": True, **TL.on_tap(d.get("so") or 5, d.get("lop") or "")})
+                        if viec == "tu-luan-yt-luu":
+                            return self.gui(200, {"ok": True, "id": TL.yt_luu(d["du_lieu"], d.get("opt") or {}, d.get("ten") or "")})
+                        if viec == "tu-luan-yt-ds":
+                            return self.gui(200, {"ok": True, "ds": TL.yt_ds()})
+                        if viec == "tu-luan-yt-mo":
+                            return self.gui(200, {"ok": True, **TL.yt_mo(d["id"])})
+                        if viec == "tu-luan-yt-xoa":
+                            return self.gui(200, {"ok": True, "n": TL.yt_xoa(d.get("ids") or [])})
+                        if viec == "tu-luan-yt-gop":
+                            r = TL.gop_de_cuong(d.get("ids") or [], d)
+                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r["ds"]], "thu_muc": r["thu_muc"], "so_phieu": r["so_phieu"],
+                                                  "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-kho":
                             return self.gui(200, {"ok": True, "ds": TL.ds_kho(d.get("lop") or "", d.get("muc") or "", d.get("q") or "")})
                         if viec == "tu-luan-xoa":

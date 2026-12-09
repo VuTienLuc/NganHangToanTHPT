@@ -1065,3 +1065,8 @@ Phiếu tự luận còn có: khung "Kiến thức trọng tâm" (AI sinh, xem t
 
 ### Lời giải + mã QR (Luyện tập tự luận)
 Tích "Tạo file Lời giải" → ra file `… - Lời giải.pdf` cho học sinh (đáp số, lời giải, lỗi hay gặp; không có thang chấm). Tích "In mã QR" → QR ở góc phải đầu phiếu, trỏ tới link thầy dán (mặc định: thư mục Drive; nên đặt thư mục ở chế độ **Người xem**). Tự động đẩy lên Drive: dán `scripts/apps_script_loi_giai.gs` vào script.google.com, triển khai "Ứng dụng web" (chạy với tư cách tôi, bất kỳ ai truy cập), dán URL `/exec` + mật khẩu vào menu → app đẩy file lời giải lên thư mục và in QR trỏ đúng file đó (file được đặt chỉ-xem).
+
+## ⭐ Yêu thích & gộp đề cương luyện tập (tự luận)
+- Chỉnh phiếu xong (số dòng từng câu, cỡ chữ, số trang…) → **⭐ Lưu yêu thích**. Lưu cả đề lẫn mọi lựa chọn, ở `du-lieu/tu_luan/yeu_thich/`.
+- **📚 Yêu thích / Gộp đề cương**: ✏️ Mở sửa lại, 🗑 Xoá; tích chọn các phiếu (thứ tự tích = thứ tự trong đề cương) → nhập tiêu đề, tên thầy, trường, năm học → **Gộp**.
+- Đề cương có bìa khung viền (hoặc bìa đơn giản/không bìa), mục lục kèm số trang, chân trang “Giáo viên: tên thầy” + số trang liên tục; tuỳ chọn gộp thêm quyển Lời giải. File lưu ở `de-da-ra/Luyện tập tự luận/Đề cương/`.

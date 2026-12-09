@@ -188,7 +188,7 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 
 def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
-                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True, qr_url="", he_n=1.0):
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True, qr_url="", he_n=1.0, khong_chan=False):
     _NH["he"] = he_n
     _SAO["bat"] = bool(do_kho)
     muc = muc or dl["muc"]
@@ -196,9 +196,9 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
     cs = dl["cau"]
     le = "1.3cm" if tiet_kiem else "2.2cm"
     ten = _tx(dl["ten"])
-    chan = f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else ""
+    chan = f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() and not khong_chan else ""
     t = _tien_to(cs, co_chu) + f"\\usepackage[top={'1.3cm' if tiet_kiem else '2cm'},bottom=2.4cm,footskip=0.95cm,left={le},right={le}]{{geometry}}\n"
-    t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n"
+    t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + ("" if khong_chan else "\\fancyfoot[R]{\\scriptsize Trang \\thepage}") + "\n"
           "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{2pt}\n"
           f"\\newlength{{\\gapL}}\\setlength{{\\gapL}}{{{khoang:.2f}cm}}\\newcount\\nR\n"
           + ("\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hbox to\\linewidth{\\color{black!22}\\leaders\\hbox to 3pt{\\rule{1.4pt}{0.3pt}\\hss}\\hfill}\\vskip0pt plus 1fil{\\color{black!50}\\hrule width\\linewidth height 0.35pt}}\\penalty0}\n"
@@ -263,12 +263,12 @@ def tex_dap_an(dl, gv=""):
     return t
 
 
-def tex_loi_giai(dl, gv="", ten_phieu=None):
+def tex_loi_giai(dl, gv="", ten_phieu=None, khong_chan=False):
     """Bản lời giải cho HỌC SINH xem ở nhà: đề rút gọn + đáp số + lời giải + lưu ý lỗi hay gặp (không có thang chấm)."""
     cs = dl["cau"]
     t = _tien_to(cs) + "\\usepackage[top=1.3cm,bottom=2.4cm,footskip=0.95cm,left=1.5cm,right=1.5cm]{geometry}\n\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{3pt}\n"
-    t += ("\\usepackage{fancyhdr}\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else "")
-          + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n\\begin{document}\n")
+    t += ("\\usepackage{fancyhdr}\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() and not khong_chan else "")
+          + ("" if khong_chan else "\\fancyfoot[R]{\\scriptsize Trang \\thepage}") + "\n\\begin{document}\n")
     t += f"\\begin{{center}}{{\\large\\bfseries LỜI GIẢI – {_tx(ten_phieu or dl['ten']).upper()}}}\\end{{center}}\\vspace{{-2pt}}\\hrule\\vspace{{6pt}}\n"
     kt = dl.get("kien_thuc") or []
     for i, c in enumerate(cs, 1):
@@ -341,8 +341,8 @@ def xuat_pdf(dl, **opt):
     ten = _ten_tep(f"{time.strftime('%d-%m-%Y')} {dl['ten']}")
     xt = bool(opt.get("xem_truoc"))
     if xt:
-        ten = "xem_truoc"
-    out = os.path.join(tempfile.gettempdir(), "tuluan_xem_phieu") if xt else thu_muc_ra()
+        ten = opt.get("ten_tep") or "xem_truoc"
+    out = opt.get("thu_muc_ra") or (os.path.join(tempfile.gettempdir(), "tuluan_xem_phieu") if xt else thu_muc_ra())
     muc = opt.get("muc") if opt.get("muc") in MUC else dl["muc"]
     pb = [m for m in (opt.get("phien_ban") or []) if m in MUC] or [muc]
     ds, tin = [], []
@@ -364,7 +364,7 @@ def xuat_pdf(dl, **opt):
             return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                 opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
                                 opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
-                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)), qr_url if opt.get("in_qr", True) else "", he)
+                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)), qr_url if opt.get("in_qr", True) else "", he, bool(opt.get("khong_chan")))
         if cs_opt.isdigit():
             bac = [(int(cs_opt), h, he) for h, he in ((1.0, 1.0), (1.0, 0.8), (1.0, 0.65), (0.85, 0.65), (0.72, 0.6), (0.6, 0.5))] if so_trang else [(int(cs_opt), 1.0, 1.0)]
         else:
@@ -529,3 +529,135 @@ def on_tap(so=5, lop=""):
     json.dump(kho, open(_kho_tep(), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return {"cau": [{k: c.get(k, "") for k in ("de", "hinh", "so_buoc", "dap_so", "loi_giai", "goi_y", "loi_sai", "rubric")} for c in chon],
             "tong_sai": len(ung)}
+
+
+# ---------------------------------------------------------------- yêu thích + gộp đề cương
+def _yt_thu_muc():
+    d = os.path.join(_goc(), "du-lieu", "tu_luan", "yeu_thich"); os.makedirs(d, exist_ok=True)
+    return d
+
+
+def yt_luu(dl, opt, ten=""):
+    """Lưu phiếu đã chỉnh xong (JSON + toàn bộ lựa chọn: số dòng từng câu, cỡ chữ, số trang…) để dùng lại."""
+    dl = chuan(dl)
+    loi, _ = kiem_tra(dl)
+    if loi:
+        raise ValueError("; ".join(loi[:3]))
+    ten = (ten or dl["ten"]).strip() or "Phiếu luyện tập"
+    dl["ten"] = ten if not dl["ten"] else dl["ten"]
+    cid = hashlib.sha1((json.dumps(dl, sort_keys=True, ensure_ascii=False) + str(time.time())).encode("utf-8")).hexdigest()[:8]
+    bo = {k: v for k, v in (opt or {}).items() if k not in ("loi_giai", "luu_drive", "mat_khau", "thu_muc_drive", "dap_an", "xem_truoc", "du_lieu")}
+    rec = {"id": cid, "ten": ten, "lop": dl.get("lop"), "bai": dl.get("bai"), "muc": dl["muc"], "so_cau": len(dl["cau"]), "tao": time.strftime("%Y-%m-%d %H:%M"), "du_lieu": dl, "opt": bo}
+    json.dump(rec, open(os.path.join(_yt_thu_muc(), cid + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return cid
+
+
+def yt_ds():
+    ra = []
+    d = _yt_thu_muc()
+    for f in sorted(os.listdir(d)):
+        if f.endswith(".json"):
+            try:
+                r = json.load(open(os.path.join(d, f), encoding="utf-8"))
+                ra.append({k: r.get(k) for k in ("id", "ten", "lop", "bai", "muc", "so_cau", "tao")})
+            except (OSError, ValueError):
+                pass
+    return sorted(ra, key=lambda x: x.get("tao") or "", reverse=True)
+
+
+def yt_mo(cid):
+    return json.load(open(os.path.join(_yt_thu_muc(), re.sub(r"\W", "", cid) + ".json"), encoding="utf-8"))
+
+
+def yt_xoa(ids):
+    n = 0
+    for cid in ids:
+        f = os.path.join(_yt_thu_muc(), re.sub(r"\W", "", cid) + ".json")
+        if os.path.exists(f):
+            os.remove(f); n += 1
+    return n
+
+
+def _bia_de_cuong(kieu, tieu_de, phu, tt):
+    gv = _tx((tt.get("giao_vien") or "").upper())
+    if kieu == "khong":
+        return ""
+    if kieu == "don_gian":
+        return ("\\begin{center}\\vspace*{1.2cm}{\\Huge\\bfseries " + _tx(tieu_de).upper() + "}\\par\\medskip{\\Large " + _tx(phu) + "}\\par\\medskip"
+                + (f"{{\\large Giáo viên: \\textbf{{{gv}}}}}" if gv else "") + "\\end{center}\\vspace{0.6cm}\n")
+    return ("\\begin{titlepage}\n\\begin{tikzpicture}[remember picture,overlay]\n"
+            "\\draw[line width=2pt] ([shift={(1.3cm,1.3cm)}]current page.south west) rectangle ([shift={(-1.3cm,-1.3cm)}]current page.north east);\n"
+            "\\draw[line width=0.6pt] ([shift={(1.5cm,1.5cm)}]current page.south west) rectangle ([shift={(-1.5cm,-1.5cm)}]current page.north east);\n"
+            "\\end{tikzpicture}\n\\centering\n"
+            + (f"{{\\large {_tx(tt.get('so_gd'))}}}\\\\[4pt]" if tt.get("so_gd") else "")
+            + (f"{{\\large\\bfseries {_tx(tt.get('truong'))}}}\\\\[2pt]" if tt.get("truong") else "") + "\\rule{5cm}{0.6pt}\n\\vspace*{4.2cm}\n\n"
+            "{\\fontsize{30}{38}\\selectfont\\bfseries " + _tx(phu or "ĐỀ CƯƠNG LUYỆN TẬP").upper() + "}\\\\[16pt]\n"
+            f"{{\\LARGE\\bfseries {_tx(tieu_de).upper()}}}\\\\[14pt]\n"
+            + (f"{{\\Large Môn: {_tx(tt.get('mon'))}}}\\\\[8pt]" if tt.get("mon") else "")
+            + (f"{{\\large {_tx(tt.get('nam_hoc'))}}}\\\\[24pt]" if tt.get("nam_hoc") else "")
+            + "\\vfill\n" + (f"{{\\Large Giáo viên: \\textbf{{{gv}}}}}\\\\[2cm]\n" if gv else "") + "\\end{titlepage}\n")
+
+
+def gop_de_cuong(ids, cfg):
+    """Gộp các phiếu yêu thích (theo thứ tự ids) thành đề cương luyện tập có bìa, mục lục, chân trang ghi tên giáo viên + số trang.
+    cfg: tieu_de, truong, so_gd, mon, nam_hoc, gv, bia (day_du|don_gian|khong), muc_luc (bool), loi_giai (bool, thêm quyển lời giải)."""
+    from nh_core import tim_pdflatex
+    pdfl = tim_pdflatex()
+    if not pdfl:
+        raise RuntimeError("Không tìm thấy pdflatex.")
+    ids = [i for i in ids if i]
+    if not ids:
+        raise ValueError("Chưa chọn phiếu nào để gộp.")
+    if len(ids) > 30:
+        raise ValueError("Gộp tối đa 30 phiếu một lần.")
+    tieu_de = (cfg.get("tieu_de") or "Luyện tập tự luận").strip()
+    gv = (cfg.get("gv") or "").strip()
+    tt = {"giao_vien": gv, "truong": cfg.get("truong") or "", "so_gd": cfg.get("so_gd") or "", "mon": cfg.get("mon") or "", "nam_hoc": cfg.get("nam_hoc") or ""}
+    bia = cfg.get("bia") if cfg.get("bia") in ("day_du", "don_gian", "khong") else "day_du"
+    muc_luc = bool(cfg.get("muc_luc", True))
+    tam = tempfile.mkdtemp(prefix="decuong_")
+    ra = os.path.join(thu_muc_ra(), "Đề cương"); os.makedirs(ra, exist_ok=True)
+    try:
+        dau = (1 if bia == "day_du" else 0) + (1 if (muc_luc or bia == "don_gian") else 0)
+        quyen = [("Phiếu làm bài", False)] + ([("Lời giải", True)] if cfg.get("loi_giai") else [])
+        kq = []
+        recs = [yt_mo(i) for i in ids]
+        for ten_q, la_lg in quyen:
+            muc, tep, trang = [], [], dau + 1
+            for k, r in enumerate(recs):
+                dl = chuan(r["du_lieu"]); o = dict(r.get("opt") or {})
+                if la_lg:
+                    p, n = _bien_dich(tex_loi_giai(dl, "", None, True), f"p{k:02d}.pdf", tam, True)
+                else:
+                    for x in ("qr_url", "in_qr"):
+                        o.pop(x, None)
+                    o.update({"xem_truoc": True, "ten_tep": f"p{k:02d}", "thu_muc_ra": tam, "khong_chan": True, "gv": "", "phien_ban": [o.get("muc") or dl["muc"]], "loi_giai": False, "dap_an": False})
+                    kqx = xuat_pdf(dl, **o); p = kqx["pdf"]; n = kqx["thong_tin"][0]["trang"]
+                tep.append(p); muc.append((r["ten"], r.get("bai") or "", trang, n)); trang += n
+            nd = [r"\documentclass[12pt,a4paper]{article}\usepackage[utf8]{inputenc}\usepackage[T5]{fontenc}\usepackage{lmodern,pifont}\usepackage{pdfpages,xcolor,tikz,longtable}"
+                  r"\usepackage[a4paper,margin=2.2cm]{geometry}\usepackage[hidelinks]{hyperref}\pagestyle{empty}\renewcommand{\arraystretch}{1.25}",
+                  r"\newcommand{\chanGV}{\begin{tikzpicture}[remember picture,overlay]" + (r"\node[anchor=south west,font=\scriptsize,text=black!70] at ([shift={(1.5cm,0.9cm)}]current page.south west) {" + _tx(f"Giáo viên: {gv}") + "};" if gv else "")
+                  + r"\node[anchor=south east,font=\scriptsize,text=black!70] at ([shift={(-1.5cm,0.9cm)}]current page.south east) {Trang \thepage};\end{tikzpicture}}",
+                  r"\begin{document}"]
+            tl = ten_q.upper() if la_lg else ""
+            nd.append(_bia_de_cuong(bia, tieu_de + (" – LỜI GIẢI" if la_lg else ""), "ĐỀ CƯƠNG LUYỆN TẬP" if bia != "don_gian" else "ĐỀ CƯƠNG LUYỆN TẬP", tt))
+            if muc_luc or bia == "don_gian":
+                nd.append(r"\begin{center}{\Large\bfseries MỤC LỤC}\end{center}\vspace{4pt}\noindent\begin{tabular}{@{}r@{\hspace{8pt}}p{0.5\linewidth}p{0.22\linewidth}r@{}}")
+                for k, (t_, b_, tr, n_) in enumerate(muc, 1):
+                    nd.append(f"{k}. & \\hyperlink{{ph{k}.1}}{{{_tx(t_)}}} & {_tx(b_)[:28]} & {tr} \\\\")
+                nd.append(r"\end{tabular}\newpage")
+            for k, p in enumerate(tep, 1):
+                nd.append(rf"\includepdf[pages=-,pagecommand={{\chanGV}},link,linkname=ph{k}]{{{os.path.basename(p)}}}")
+            nd.append(r"\end{document}")
+            f = "gop_lg.tex" if la_lg else "gop.tex"
+            open(os.path.join(tam, f), "w", encoding="utf-8").write("\n".join(nd))
+            for _ in range(2):
+                subprocess.run([pdfl, "-interaction=nonstopmode", f], cwd=tam, capture_output=True, timeout=900)
+            pdf = os.path.join(tam, f[:-4] + ".pdf")
+            if not os.path.exists(pdf):
+                raise RuntimeError("Không gộp được đề cương (lỗi biên dịch LaTeX).")
+            dich = os.path.join(ra, _ten_tep(f"{time.strftime('%d-%m-%Y')} {tieu_de}" + (" - Lời giải" if la_lg else "")) + ".pdf")
+            shutil.copyfile(pdf, dich); kq.append(dich)
+        return {"pdf": kq[0], "ds": kq, "thu_muc": ra, "so_phieu": len(ids)}
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)

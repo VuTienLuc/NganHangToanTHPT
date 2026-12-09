@@ -500,6 +500,18 @@ footer .gian{flex:1}
 .st-dang label{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;cursor:pointer}
 .st-the{font-size:10.5px;padding:0 6px;border-radius:99px;white-space:nowrap}
 .st-the.co{background:#dcfce7;color:#166534}.st-the.chua{background:#fef3c7;color:#92400e}
+#hop-yt{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;z-index:18}
+#hop-yt .noi{background:#fff;border-radius:14px;width:min(920px,97vw);max-height:93vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#hop-yt h2{margin:0;padding:12px 18px;font-size:16px;border-bottom:1px solid var(--vien);display:flex;justify-content:space-between;align-items:center}
+#hop-yt .than{padding:12px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;font-size:13.5px}
+#hop-yt .hang{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#hop-yt input[type=text],#hop-yt input[type=number],#hop-yt select,#hop-yt textarea{padding:5px 8px;border:1px solid var(--vien);border-radius:7px;font:inherit;max-width:100%}
+#hop-yt textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+#hop-yt .tl-the{border:1px solid var(--vien);border-radius:10px;padding:8px 10px;background:#fafafa}
+#hop-yt .tl-cau{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;background:#fff;display:flex;gap:8px;align-items:flex-start}
+#hop-yt .tl-cau.sai{border-color:#ef4444;background:#fef2f2}
+#hop-yt .tl-cau pre{margin:2px 0 0;white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;color:#475569;max-height:90px;overflow:auto}
+#hop-yt .chan{padding:10px 18px;border-top:1px solid var(--vien);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #hop-tl{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;z-index:17}
 #hop-tl .noi{background:#fff;border-radius:14px;width:min(920px,97vw);max-height:93vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #hop-tl h2{margin:0;padding:12px 18px;font-size:16px;border-bottom:1px solid var(--vien);display:flex;justify-content:space-between;align-items:center}
@@ -1632,7 +1644,21 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <div class="hang" style="margin-top:6px"><button id="tl-nhap" class="nho">⬇ Nhập và xem trước</button></div></div>
     <div class="tl-the"><b>4. Xem trước <span id="tl-dem" style="font-weight:400;color:#64748b"></span></b><div id="tl-ds" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div></div>
   </div>
-  <div class="chan"><button id="tl-xp" class="nho" title="Dựng thử cả phiếu với đúng các lựa chọn hiện tại (chưa lưu file, chưa đẩy Drive)">👁 Xem trước cả phiếu</button><button id="tl-pdf" class="chinh">📄 Tạo PDF</button><button id="tl-luu" class="nho">💾 Lưu vào kho riêng</button><span id="tl-kq" style="font-size:12px;color:#475569"></span></div>
+  <div class="chan"><button id="tl-yt-luu" class="nho" title="Lưu phiếu đã chỉnh xong (kèm số dòng từng câu và mọi lựa chọn) để dùng lại">⭐ Lưu yêu thích</button><button id="tl-yt-ds" class="nho" title="Mở danh sách yêu thích, sửa lại hoặc gộp thành đề cương có tên thầy">📚 Yêu thích / Gộp đề cương</button><button id="tl-xp" class="nho" title="Dựng thử cả phiếu với đúng các lựa chọn hiện tại (chưa lưu file, chưa đẩy Drive)">👁 Xem trước cả phiếu</button><button id="tl-pdf" class="chinh">📄 Tạo PDF</button><button id="tl-luu" class="nho">💾 Lưu vào kho riêng</button><span id="tl-kq" style="font-size:12px;color:#475569"></span></div>
+</div></div>
+<div id="hop-yt"><div class="noi">
+  <h2><span>📚 Phiếu yêu thích → gộp thành đề cương luyện tập <small style="font-weight:400;color:#64748b">tích chọn theo thứ tự muốn gộp</small></span><button id="yt-dong" class="nho">✕</button></h2>
+  <div class="than">
+    <div class="hang"><input type="text" id="yt-q" placeholder="Tìm phiếu…" style="flex:1;min-width:140px"><span id="yt-n" style="font-size:12px;color:#64748b"></span></div>
+    <div id="yt-ds" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div class="tl-the"><b>Đề cương</b>
+      <div class="hang" style="margin-top:6px"><input type="text" id="yt-td" placeholder="Tiêu đề đề cương (vd: Ôn tập Chương I)" style="flex:2;min-width:200px"><input type="text" id="yt-gv" placeholder="Tên giáo viên" style="flex:1;min-width:140px"></div>
+      <div class="hang" style="margin-top:6px"><input type="text" id="yt-sgd" placeholder="Sở GD&amp;ĐT (tuỳ chọn)" style="flex:1;min-width:140px"><input type="text" id="yt-tr" placeholder="Trường" style="flex:1;min-width:140px"><input type="text" id="yt-mon" placeholder="Môn / Lớp" style="width:120px"><input type="text" id="yt-nh" placeholder="Năm học" style="width:120px"></div>
+      <div class="hang" style="margin-top:6px"><label>Bìa <select id="yt-bia"><option value="day_du">Đầy đủ (khung viền)</option><option value="don_gian">Đơn giản (cùng trang mục lục)</option><option value="khong">Không bìa</option></select></label>
+        <label><input type="checkbox" id="yt-ml" checked> Mục lục có số trang</label><label><input type="checkbox" id="yt-lg"> Gộp thêm quyển Lời giải</label></div>
+      <small style="color:#64748b">Mỗi trang đều có chân trang “Giáo viên: tên thầy” và số trang liên tục.</small></div>
+  </div>
+  <div class="chan"><button id="yt-gop" class="chinh">📕 Gộp thành đề cương</button><span id="yt-kq" style="font-size:12px;color:#475569"></span></div>
 </div></div>
 <div id="hop-xb"><div class="noi">
   <h2>📦 Xuất các bộ đề đã lưu — <span id="xb-lop"></span></h2>
@@ -5879,6 +5905,33 @@ $("#tl-pdf").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()
   if(!r.ok){$("#tl-kq").textContent="✗ "+r.loi;return}$("#tl-kq").textContent="✓ Đã lưu trong “"+r.thu_muc.split(/[\\/]/).slice(-2).join("/")+"”: "+r.tep.join(", ")+((r.loi_giai?" · có file lời giải":"")+((r.canh_bao||[]).length?" ⚠ "+r.canh_bao.join("; "):"")+((r.thong_tin||[]).length?" · "+r.thong_tin.map(x=>`${x.trang} trang, chữ ${x.chu}pt${x.canh_bao?" ⚠ "+x.canh_bao:""}`).join(" | "):""));tlMoPdf(r.pdf)};
 $("#tl-luu").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()))return}TL.dl.muc=$("#tl-muc").value;const r=await api("/api/thi/tu-luan-luu",{du_lieu:TL.dl});
   $("#tl-kq").textContent=r.ok?`✓ Kho riêng: thêm ${r.them} câu mới${r.bo_qua?`, ${r.bo_qua} câu đã có`:""} (tổng ${r.tong})`:"✗ "+r.loi};
+/* ===== ⭐ Yêu thích + gộp đề cương ===== */
+const YT={ds:[],sel:[]};
+const tlApDung=o=>{const S=(id,v)=>{if(v!==undefined&&v!==null&&$("#"+id))$("#"+id).value=v},C=(id,v)=>{if(v!==undefined&&$("#"+id))$("#"+id).checked=!!v};
+  S("tl-muc",o.muc);S("tl-kieu",o.kieu);S("tl-n",o.n_co_dinh);S("tl-cd",o.co_dong);S("tl-st",o.so_trang);S("tl-cc",o.co_chu);S("tl-gv",o.gv);S("tl-truong",o.truong);
+  C("tl-tk",o.tiet_kiem);C("tl-gy",o.goi_y);C("tl-ss",o.song_song);C("tl-kt",o.kien_thuc);C("tl-dk",o.do_kho);C("tl-gi",o.dong_giua);C("tl-dc",o.dien_cuoi);
+  $("#tl-nl").style.display=$("#tl-kieu").value==="co_dinh"?"inline":"none"};
+$("#tl-yt-luu").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()))return}
+  const ten=prompt("Tên để lưu yêu thích:",TL.dl.ten||"");if(ten===null)return;
+  const o=tlOpt();delete o.du_lieu;const r=await api("/api/thi/tu-luan-yt-luu",{du_lieu:TL.dl,opt:o,ten:ten});
+  $("#tl-kq").textContent=r.ok?"⭐ Đã lưu yêu thích “"+ten+"” — vào “📚 Yêu thích / Gộp đề cương” để dùng lại.":"✗ "+r.loi};
+async function ytTai(){const r=await api("/api/thi/tu-luan-yt-ds",{});YT.ds=r.ds||[];YT.sel=YT.sel.filter(i=>YT.ds.some(x=>x.id===i));ytVe()}
+function ytVe(){const q=($("#yt-q").value||"").toLowerCase();
+  $("#yt-n").textContent=`${YT.ds.length} phiếu · đã chọn ${YT.sel.length}`;
+  $("#yt-ds").innerHTML=YT.ds.filter(x=>!q||(x.ten+" "+(x.bai||"")).toLowerCase().includes(q)).map(x=>{const k=YT.sel.indexOf(x.id);
+    return `<label class="tl-cau"><input type="checkbox" class="yt-c" value="${x.id}" ${k>=0?"checked":""}><div style="flex:1;min-width:0"><b>${esc(x.ten)}</b> ${k>=0?`<span style="background:#dbeafe;border-radius:8px;padding:0 7px;font-size:12px">thứ ${k+1}</span>`:""}<br><small style="color:#64748b">${esc(x.bai||"")} · lớp ${x.lop||"?"} · ${x.so_cau} câu · ${x.tao}</small></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="nho" onclick="event.preventDefault();ytMo('${x.id}')">✏️ Mở sửa</button><button class="nho" style="color:#b91c1c" onclick="event.preventDefault();ytXoa('${x.id}')">🗑 Xoá</button></div></label>`}).join("")||'<small style="color:#94a3b8">Chưa có phiếu yêu thích — chỉnh xong phiếu rồi bấm “⭐ Lưu yêu thích”.</small>';
+  document.querySelectorAll(".yt-c").forEach(e=>e.onchange=()=>{const i=e.value;if(e.checked){if(!YT.sel.includes(i))YT.sel.push(i)}else YT.sel=YT.sel.filter(z=>z!==i);ytVe()})}
+async function ytMo(id){const r=await api("/api/thi/tu-luan-yt-mo",{id});if(!r.ok){alert(r.loi);return}
+  TL.dl=r.du_lieu;$("#tl-json").value=JSON.stringify(TL.dl,null,1);tlApDung(r.opt||{});tlVe([]);$("#hop-yt").style.display="none";$("#tl-kq").textContent="✏️ Đã mở lại “"+r.ten+"” để chỉnh — bấm 👁 Xem trước cả phiếu hoặc Tạo PDF."}
+async function ytXoa(id){if(!confirm("Xoá phiếu yêu thích này?"))return;await api("/api/thi/tu-luan-yt-xoa",{ids:[id]});ytTai()}
+$("#tl-yt-ds").onclick=()=>{$("#hop-yt").style.display="flex";if(!$("#yt-gv").value)$("#yt-gv").value=$("#tl-gv").value;if(!$("#yt-tr").value)$("#yt-tr").value=$("#tl-truong").value;ytTai()};
+$("#yt-dong").onclick=()=>$("#hop-yt").style.display="none";$("#yt-q").oninput=ytVe;
+["yt-td","yt-gv","yt-sgd","yt-tr","yt-mon","yt-nh"].forEach(id=>{try{if(id!=="yt-td")$("#"+id).value=localStorage.getItem("nh_"+id)||""}catch(_){}$("#"+id).addEventListener("change",()=>{try{localStorage.setItem("nh_"+id,$("#"+id).value)}catch(_){}})});
+$("#yt-gop").onclick=async()=>{if(!YT.sel.length){$("#yt-kq").textContent="Chưa chọn phiếu nào.";return}
+  $("#yt-kq").textContent="Đang gộp "+YT.sel.length+" phiếu… (khoảng "+Math.max(5,YT.sel.length*5)+" giây)";
+  const r=await api("/api/thi/tu-luan-yt-gop",{ids:YT.sel,tieu_de:$("#yt-td").value,gv:$("#yt-gv").value,so_gd:$("#yt-sgd").value,truong:$("#yt-tr").value,mon:$("#yt-mon").value,nam_hoc:$("#yt-nh").value,bia:$("#yt-bia").value,muc_luc:$("#yt-ml").checked,loi_giai:$("#yt-lg").checked});
+  if(!r.ok){$("#yt-kq").textContent="✗ "+r.loi;return}$("#yt-kq").textContent="✓ Đã gộp "+r.so_phieu+" phiếu → “"+r.thu_muc.split(/[\\/]/).slice(-2).join("/")+"”: "+r.tep.join(", ");tlMoPdf(r.pdf)};
 $("#nut-sgk").onclick=async()=>{await moBg(null,null);document.querySelector('input[name="bg-nguon"][value="sgk"]').checked=true;nguonBg()};
 $("#thi-dong").onclick=()=>$("#hop-thi").style.display="none";
 $("#thi-luu").onclick=async()=>{const r=await api("/api/thi/cau-hinh",{du_an:$("#thi-du-an").value.trim(),ten_mien:$("#thi-mien").value.trim(),script_url:$("#thi-sheet").value.trim()});veThi(await api("/api/thi/ds",{}));};
