@@ -13,7 +13,8 @@ YÊU CẦU
 5. "so_buoc": số bước giải dự kiến của học sinh ở mức đã chọn (1–12). App dùng số này để tự tính số dòng kẻ cho học sinh viết bài (mức Yếu viết nhiều dòng hơn).
 6. "dap_so": đáp số ngắn; "loi_giai": lời giải ngắn gọn 2–5 dòng cho giáo viên.
 7. "goi_y": danh sách 2–3 gợi ý từ nhẹ đến rõ (chỉ hướng, KHÔNG nêu đáp số) cho học sinh yếu; "loi_sai": một câu nêu lỗi học sinh hay mắc ở câu này; "rubric": cách chấm theo bước, tổng bằng 1 điểm (vd "Lập luận 0,25 đ; biến đổi 0,5 đ; kết luận 0,25 đ").
-8. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
+8. "kien_thuc": [[KIẾN THỨC]]
+9. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
 
 ĐỊNH DẠNG JSON (đúng từng khoá)
 ```json
@@ -22,6 +23,7 @@ YÊU CẦU
   "lop": 10,
   "bai": "Bài … : tên bài",
   "muc": "[[MỨC]]",
+  "kien_thuc": ["Định nghĩa / công thức quan trọng 1 …", "Quy tắc / lưu ý 2 …"],
   "cau": [
     {
       "de": "Cho tam giác $ABC$ có … Tính …",

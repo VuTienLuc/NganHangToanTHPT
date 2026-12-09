@@ -44,12 +44,16 @@ def kiem_tra(dl):
             loi.append(f"Câu {i}: số dấu $ trong gợi ý bị lẻ.")
         if len(str(c["de"])) < 12:
             cb.append(f"Câu {i}: đề rất ngắn, thầy xem lại.")
+    for j, k in enumerate(dl.get("kien_thuc") or [], 1) if isinstance(dl, dict) and isinstance(dl.get("kien_thuc"), list) else []:
+        if _so_dollar_le(str(k)):
+            loi.append(f"Kiến thức {j}: số dấu $ bị lẻ.")
     return loi, cb
 
 
 def chuan(dl):
     ra = {"ten": str(dl.get("ten") or "Luyện tập tự luận").strip(), "lop": dl.get("lop"), "bai": str(dl.get("bai") or "").strip(),
-          "muc": dl.get("muc") if dl.get("muc") in MUC else "tb", "cau": []}
+          "muc": dl.get("muc") if dl.get("muc") in MUC else "tb", "cau": [],
+          "kien_thuc": [str(x).strip() for x in (dl.get("kien_thuc") or []) if str(x).strip()][:10] if isinstance(dl.get("kien_thuc"), list) else []}
     for c in dl.get("cau") or []:
         sb = str(c.get("so_buoc") or "").strip()
         ra["cau"].append({"de": str(c.get("de") or "").strip(), "hinh": str(c.get("hinh") or "").strip(),
@@ -83,9 +87,9 @@ def _tx(s):
     return re.sub(r"(?<!\\)([&%#])", r"\\\1", s or "")
 
 
-def _tien_to(cs):
+def _tien_to(cs, pt=11):
     tat = "\n".join(c.get("hinh") or "" for c in cs)
-    return ("\\documentclass[11pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\\usepackage[T5]{fontenc}\\usepackage{lmodern}\n"
+    return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern}}\n"
             "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,enumitem,adjustbox}\n"
             "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
             + _goi(tat) + "\\usepackage{fancyhdr}\n")
@@ -131,14 +135,15 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
     return t + "\\vspace{5pt}\n"
 
 
-def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False):
+def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0):
     muc = muc or dl["muc"]
-    khoang = {"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)
+    khoang = ({"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)) * he_so_dong
     cs = dl["cau"]
     le = "1.3cm" if tiet_kiem else "2.2cm"
     ten = _tx(dl["ten"])
     chan = f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else ""
-    t = _tien_to(cs) + f"\\usepackage[top={'1.1cm' if tiet_kiem else '2cm'},bottom=1.5cm,left={le},right={le}]{{geometry}}\n"
+    t = _tien_to(cs, co_chu) + f"\\usepackage[top={'1.1cm' if tiet_kiem else '2cm'},bottom=1.5cm,left={le},right={le}]{{geometry}}\n"
     t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n"
           "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{2pt}\n"
           f"\\newlength{{\\gapL}}\\setlength{{\\gapL}}{{{khoang:.2f}cm}}\\newcount\\nR\n"
@@ -151,13 +156,22 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
     t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
           + f"{{\\large\\bfseries {ten.upper()}}}" + (f"\\\\[1pt]{{\\footnotesize Phiếu mức: {MUC[muc][0]}}}" if nhan_muc else "") + f"\\end{{center}}\\vspace{{-4pt}}\n"
           "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
+    kt = dl.get("kien_thuc") or []
+    if kien_thuc and kt:
+        t += ("\\noindent\\fcolorbox{blue!35}{blue!4}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep-2\\fboxrule\\relax}{\\small\\textbf{KIẾN THỨC TRỌNG TÂM}\\par\\vspace{1pt}"
+              "\\begin{itemize}[leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt]\n" + "\n".join("\\item " + k for k in kt) + "\n\\end{itemize}}}\\par\\vspace{6pt}\n")
     i = 1
     while i <= len(cs):
         if song_song and i < len(cs):
             t += _cap_tex(i, cs[i - 1], cs[i], muc, kieu, n_co_dinh, khoang, goi_y); i += 2
         else:
             t += _cau_tex(i, cs[i - 1], muc, kieu, n_co_dinh, khoang, goi_y); i += 1
-    t += "\\fillRules\n\\end{document}\n"
+    t += "\\fillRules\n"
+    for _ in range(max(0, them_trang)):          # độn thêm trang dòng kẻ cho đủ số trang
+        cot = ("\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}"
+               if song_song else "\\expandafter\\rulesLines\\expandafter{\\number\\nR}")
+        t += ("\\clearpage{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -3 " + cot + "\n")
+    t += "\\end{document}\n"
     return t
 
 
@@ -181,7 +195,7 @@ def tex_dap_an(dl, gv=""):
     return t
 
 
-def _bien_dich(tex, ten_pdf, thu_muc):
+def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False):
     from nh_core import tim_pdflatex
     pdfl = tim_pdflatex()
     if not pdfl:
@@ -200,6 +214,9 @@ def _bien_dich(tex, ten_pdf, thu_muc):
             raise RuntimeError("Không biên dịch được: " + " | ".join(loi or ["xem lại mã TikZ / công thức"]))
         dich = os.path.join(thu_muc, ten_pdf)
         shutil.copyfile(pdf, dich)
+        if tra_trang:
+            m = re.search(r"\((\d+) pages?", log)
+            return dich, int(m.group(1)) if m else 1
         return dich
     finally:
         shutil.rmtree(tam, ignore_errors=True)
@@ -224,16 +241,39 @@ def xuat_pdf(dl, **opt):
     out = thu_muc_ra()
     muc = opt.get("muc") if opt.get("muc") in MUC else dl["muc"]
     pb = [m for m in (opt.get("phien_ban") or []) if m in MUC] or [muc]
-    ds = []
+    ds, tin = [], []
+    so_trang = int(opt.get("so_trang") or 0)
+    cs_opt = str(opt.get("co_chu") or "auto")
     for m in pb:
         hau = f" - {MUC[m][0]}" if len(pb) > 1 else ""
-        ds.append(_bien_dich(tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
-                                          opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
-                                          opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song"))), ten + hau + ".pdf", out))
+        def dung(pt, hs, them=0):
+            return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
+                                opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
+                                opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
+                                pt, hs, bool(opt.get("kien_thuc", True)), them)
+        if cs_opt.isdigit():
+            bac = [(int(cs_opt), h) for h in (1.0, 0.85, 0.72, 0.6)] if so_trang else [(int(cs_opt), 1.0)]
+        else:
+            bac = [(11, 1.0), (10, 1.0), (10, 0.85), (9, 0.85), (9, 0.72), (8, 0.72), (8, 0.6)] if so_trang else [(11, 1.0)]
+        chon, cb = None, ""
+        for pt, hs in bac:
+            dich, n = _bien_dich(dung(pt, hs), ten + hau + ".pdf", out, True)
+            chon = (pt, hs, n)
+            if not so_trang or n <= so_trang:
+                break
+        pt, hs, n = chon
+        if so_trang and n > so_trang:
+            cb = f"Nội dung cần {n} trang, vượt {so_trang} trang dù đã thu nhỏ — thầy bớt câu hoặc bỏ khung kiến thức / gợi ý."
+        elif so_trang and n < so_trang and opt.get("dien_cuoi", True):
+            dich, n = _bien_dich(dung(pt, hs, so_trang - n), ten + hau + ".pdf", out, True)
+            if n != so_trang:
+                cb = f"Đã thêm trang dòng kẻ nhưng PDF có {n} trang."
+        ds.append(dich)
+        tin.append({"muc": m, "trang": n, "chu": pt, "canh_bao": cb})
     da = None
     if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
-    return {"pdf": ds[0], "ds": ds, "dap_an": da}
+    return {"pdf": ds[0], "ds": ds, "dap_an": da, "thong_tin": tin}
 
 
 def xem_mot_cau(c, muc="tb"):
@@ -245,7 +285,7 @@ def xem_mot_cau(c, muc="tb"):
 
 
 # ---------------------------------------------------------------- prompt cho AI
-def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu="", song_song=False):
+def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, ghi_chu="", song_song=False, kien_thuc=True):
     t = open(os.path.join(_goc(), "prompt-ai", "prompt_tu_luan.md"), encoding="utf-8").read()
     ten_muc = {"yeu": "YẾU (câu ngắn, một ý, từng bước nhỏ, số đẹp)", "tb": "TRUNG BÌNH (bài cơ bản theo SGK, 2–3 bước)",
                "kha": "KHÁ (cần phối hợp 2 kiến thức, 3–4 bước)", "gioi": "GIỎI (vận dụng cao, nhiều bước, có chỗ phải suy nghĩ)"}.get(muc, "TRUNG BÌNH")
@@ -264,7 +304,9 @@ def prompt(che_do, lop="", bai="", muc="tb", so_cau=6, de_go="", co_tep=False, g
     if ghi_chu.strip():
         nguon += "\nGhi chú của thầy: " + ghi_chu.strip()
     return (t.replace("[[LỚP]]", str(lop or "")).replace("[[BÀI]]", bai or "").replace("[[MỨC]]", muc).replace("[[TÊN MỨC]]", ten_muc)
-             .replace("[[NGUỒN]]", nguon))
+             .replace("[[NGUỒN]]", nguon)
+             .replace("[[KIẾN THỨC]]", "BẮT BUỘC có, gồm 3–8 gạch đầu dòng NGẮN (định nghĩa, công thức, quy tắc, lưu ý hay nhầm) đúng phạm vi bài và vừa sức mức học sinh đã chọn; công thức trong $...$. App in thành khung \"Kiến thức trọng tâm\" ngay trước các câu hỏi."
+                      if kien_thuc else "để danh sách rỗng []"))
 
 
 def trich_json(t):
