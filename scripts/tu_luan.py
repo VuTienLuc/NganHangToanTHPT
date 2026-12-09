@@ -63,6 +63,7 @@ def chuan(dl):
         sb = str(c.get("so_buoc") or "").strip()
         ra["cau"].append({"de": str(c.get("de") or "").strip(), "hinh": str(c.get("hinh") or "").strip(),
                           "phan": str(c.get("phan") or "").strip() if str(c.get("phan") or "").strip() in PHAN else "",
+                          "dong": int(c.get("dong")) if str(c.get("dong") if c.get("dong") is not None else "").strip().isdigit() and 0 <= int(c.get("dong")) <= 40 else "",
                           "do_kho": int(c.get("do_kho")) if str(c.get("do_kho") or "").isdigit() and 1 <= int(c.get("do_kho")) <= 5 else 0,
                           "so_buoc": int(sb) if sb.isdigit() and 1 <= int(sb) <= 12 else 3,
                           "dap_so": str(c.get("dap_so") or "").strip(), "loi_giai": str(c.get("loi_giai") or "").strip(),
@@ -74,7 +75,13 @@ def chuan(dl):
 _NH = {"he": 1.0}      # hệ số nhân số dòng kẻ (dùng để tự lấp đầy đúng số trang)
 
 
+def co_ghi_de(c):
+    return str(c.get("dong") if c.get("dong") is not None else "").strip().isdigit()
+
+
 def so_dong(c, muc, kieu="auto", n_co_dinh=6):
+    if co_ghi_de(c):                       # thầy đã nhập số dòng riêng cho câu này
+        return max(0, min(40, int(c["dong"])))
     if kieu == "khong":
         return 0
     if kieu == "co_dinh":
@@ -84,6 +91,12 @@ def so_dong(c, muc, kieu="auto", n_co_dinh=6):
     de = c.get("de") or ""
     them = de.count("\\item") * 1.5 + (1 if len(de) > 220 else 0) + (1 if len(de) > 400 else 0)
     return max(2, min(34, round((sb * k + them) * _NH["he"])))
+
+
+def so_dong_tu_dong(dl, muc, kieu="auto", n_co_dinh=6):
+    """Số dòng app tự tính cho từng câu (bỏ qua số thầy đã nhập) — để giao diện hiện làm mặc định."""
+    dl = chuan(dl); _NH["he"] = 1.0
+    return [so_dong({**c, "dong": ""}, muc if muc in MUC else dl["muc"], kieu, n_co_dinh) for c in dl["cau"]]
 
 
 def _uoc_cao(c):
@@ -159,12 +172,18 @@ def _o_cap(i, c, muc, goi_y):
 
 def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
     """Hai câu cùng dạng: đề đặt cạnh nhau, bên dưới là hai cột dòng kẻ làm bài."""
-    n = max(so_dong(c1, muc, kieu, n_co_dinh), so_dong(c2, muc, kieu, n_co_dinh))
+    n1, n2 = so_dong(c1, muc, kieu, n_co_dinh), so_dong(c2, muc, kieu, n_co_dinh)
+    if not co_ghi_de(c1) and not co_ghi_de(c2):
+        n1 = n2 = max(n1, n2)
+    elif not co_ghi_de(c1):
+        n1 = max(n1, n2) if False else n1
+    n = max(n1, n2)
     cao = n * khoang + max(_uoc_cao(c1), _uoc_cao(c2)) + 0.3
     ve = lambda a: f"\\begin{{minipage}}[t]{{0.485\\linewidth}}\\vspace{{0pt}}\\raggedright\n{a}\\end{{minipage}}"
     t = f"\\Needspace{{{cao:.1f}cm}}\n\\noindent" + ve(_o_cap(i, c1, muc, goi_y)) + "\\hfill" + ve(_o_cap(i + 1, c2, muc, goi_y)) + "\\par\n"
     if n:
-        t += "\\vspace{3pt}\\nopagebreak\n\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\rulesLines{" + str(n) + "}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\rulesLines{" + str(n) + "}\\end{minipage}\\par\n"
+        t += ("\\vspace{3pt}\\nopagebreak\n\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}" + (f"\\rulesLines{{{n1}}}" if n1 else "")
+              + "\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}" + (f"\\rulesLines{{{n2}}}" if n2 else "") + "\\end{minipage}\\par\n")
     return t + "\\vspace{5pt}\n"
 
 
@@ -320,12 +339,15 @@ def xuat_pdf(dl, **opt):
     if loi:
         raise ValueError("; ".join(loi[:4]))
     ten = _ten_tep(f"{time.strftime('%d-%m-%Y')} {dl['ten']}")
-    out = thu_muc_ra()
+    xt = bool(opt.get("xem_truoc"))
+    if xt:
+        ten = "xem_truoc"
+    out = os.path.join(tempfile.gettempdir(), "tuluan_xem_phieu") if xt else thu_muc_ra()
     muc = opt.get("muc") if opt.get("muc") in MUC else dl["muc"]
     pb = [m for m in (opt.get("phien_ban") or []) if m in MUC] or [muc]
     ds, tin = [], []
     lg_pdf, qr_url, canh_bao_chung = None, (opt.get("qr_url") or "").strip(), []
-    if opt.get("loi_giai") or opt.get("luu_drive"):
+    if (opt.get("loi_giai") or opt.get("luu_drive")) and not xt:
         lg_pdf = _bien_dich(tex_loi_giai(dl, opt.get("gv", "")), ten + " - Lời giải.pdf", out)
         if opt.get("luu_drive"):
             try:
@@ -379,7 +401,7 @@ def xuat_pdf(dl, **opt):
         ds.append(dich)
         tin.append({"muc": m, "trang": n, "chu": pt, "canh_bao": cb})
     da = None
-    if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
+    if opt.get("dap_an") and not xt and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
     return {"pdf": ds[0], "ds": ds, "dap_an": da, "thong_tin": tin, "loi_giai": lg_pdf, "qr_url": qr_url, "canh_bao": canh_bao_chung}
 
