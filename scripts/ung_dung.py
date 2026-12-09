@@ -1200,7 +1200,7 @@ class XuLy(BaseHTTPRequestHandler):
                                             truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")),
                                             phien_ban=d.get("phien_ban") or [], goi_y=bool(d.get("goi_y", True)),
                                             co_dong=d.get("co_dong") or "nho", dong_giua=bool(d.get("dong_giua")), dien_cuoi=bool(d.get("dien_cuoi", True)), song_song=bool(d.get("song_song")),
-                                            so_trang=d.get("so_trang") or 0, co_chu=d.get("co_chu") or "auto", kien_thuc=bool(d.get("kien_thuc", True)))
+                                            so_trang=d.get("so_trang") or 0, co_chu=d.get("co_chu") or "auto", kien_thuc=bool(d.get("kien_thuc", True)), do_kho=bool(d.get("do_kho", True)))
                             return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []))], "thu_muc": os.path.dirname(r["pdf"]), "thong_tin": r.get("thong_tin") or [],
                                                   "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-luu":

@@ -14,7 +14,8 @@ YÊU CẦU
 6. "dap_so": đáp số ngắn; "loi_giai": lời giải ngắn gọn 2–5 dòng cho giáo viên.
 7. "goi_y": danh sách 2–3 gợi ý từ nhẹ đến rõ (chỉ hướng, KHÔNG nêu đáp số) cho học sinh yếu; "loi_sai": một câu nêu lỗi học sinh hay mắc ở câu này; "rubric": cách chấm theo bước, tổng bằng 1 điểm (vd "Lập luận 0,25 đ; biến đổi 0,5 đ; kết luận 0,25 đ").
 8. "kien_thuc": [[KIẾN THỨC]]
-9. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
+9. "do_kho": số nguyên 1–5 (1 = rất dễ, 5 = rất khó) đánh giá độ khó từng câu; app in thành các ngôi sao ★ cạnh số câu. Các câu sắp xếp từ dễ đến khó.
+10. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
 
 ĐỊNH DẠNG JSON (đúng từng khoá)
 ```json
@@ -28,6 +29,7 @@ YÊU CẦU
     {
       "de": "Cho tam giác $ABC$ có … Tính …",
       "hinh": "\\begin{tikzpicture}[scale=0.8] \\draw (0,0)--(4,0)--(1,3)--cycle; \\end{tikzpicture}",
+      "do_kho": 2,
       "so_buoc": 3,
       "dap_so": "…",
       "loi_giai": "…",

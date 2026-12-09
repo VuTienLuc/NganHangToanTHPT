@@ -57,6 +57,7 @@ def chuan(dl):
     for c in dl.get("cau") or []:
         sb = str(c.get("so_buoc") or "").strip()
         ra["cau"].append({"de": str(c.get("de") or "").strip(), "hinh": str(c.get("hinh") or "").strip(),
+                          "do_kho": int(c.get("do_kho")) if str(c.get("do_kho") or "").isdigit() and 1 <= int(c.get("do_kho")) <= 5 else 0,
                           "so_buoc": int(sb) if sb.isdigit() and 1 <= int(sb) <= 12 else 3,
                           "dap_so": str(c.get("dap_so") or "").strip(), "loi_giai": str(c.get("loi_giai") or "").strip(),
                           "goi_y": [str(x).strip() for x in (c.get("goi_y") or []) if str(x).strip()][:3] if isinstance(c.get("goi_y"), list) else [],
@@ -89,20 +90,32 @@ def _tx(s):
 
 def _tien_to(cs, pt=11):
     tat = "\n".join(c.get("hinh") or "" for c in cs)
-    return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern}}\n"
+    return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern,pifont}}\n"
             "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,enumitem,adjustbox}\n"
             "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
             + _goi(tat) + "\\usepackage{fancyhdr}\n")
+
+
+_SAO = {"bat": False}
+
+
+def _sao(c, muc):
+    """Độ khó bằng ký hiệu ★ (1–5): filled = độ khó, còn lại viền mờ."""
+    if not _SAO["bat"]:
+        return ""
+    k = int(c.get("do_kho") or 0) or {"yeu": 1, "tb": 2, "kha": 3, "gioi": 4}.get(muc, 2)
+    k = max(1, min(5, k))
+    return ("\\,{\\footnotesize\\textcolor{orange!85!black}{" + "\\ding{72}" * k + "}" + (f"\\textcolor{{black!28}}{{{'\\ding{73}' * (5 - k)}}}" if k < 5 else "") + "}")
 
 
 def _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y=True):
     hinh = c.get("hinh") or ""
     de = c["de"]
     if hinh:
-        khoi = (f"\\noindent\\begin{{minipage}}[t]{{0.60\\linewidth}}\\vspace{{0pt}}\\textbf{{Câu {i}.}} {de}\\end{{minipage}}\\hfill"
+        khoi = (f"\\noindent\\begin{{minipage}}[t]{{0.60\\linewidth}}\\vspace{{0pt}}\\textbf{{Câu {i}.}}{_sao(c, muc)} {de}\\end{{minipage}}\\hfill"
                 f"\\begin{{minipage}}[t]{{0.37\\linewidth}}\\vspace{{0pt}}\\centering\\begin{{adjustbox}}{{max width=\\linewidth,max height=4.2cm}}{hinh}\\end{{adjustbox}}\\end{{minipage}}\\par\n")
     else:
-        khoi = f"\\noindent\\textbf{{Câu {i}.}} {de}\\par\n"
+        khoi = f"\\noindent\\textbf{{Câu {i}.}}{_sao(c, muc)} {de}\\par\n"
     gy = c.get("goi_y") or []
     gy = gy if (goi_y and muc == "yeu") else gy[:1] if (goi_y and muc == "tb") else []
     if gy:
@@ -114,7 +127,7 @@ def _cau_tex(i, c, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 def _o_cap(i, c, muc, goi_y):
     hinh = c.get("hinh") or ""
-    t = f"\\textbf{{Câu {i}.}} {c['de']}\\par\n"
+    t = f"\\textbf{{Câu {i}.}}{_sao(c, muc)} {c['de']}\\par\n"
     if hinh:
         t += f"\\centering\\begin{{adjustbox}}{{max width=0.9\\linewidth,max height=3.4cm}}{hinh}\\end{{adjustbox}}\\par\n"
     gy = c.get("goi_y") or []
@@ -136,25 +149,26 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 
 def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
-                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0):
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False):
+    _SAO["bat"] = bool(do_kho)
     muc = muc or dl["muc"]
     khoang = ({"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)) * he_so_dong
     cs = dl["cau"]
     le = "1.3cm" if tiet_kiem else "2.2cm"
     ten = _tx(dl["ten"])
     chan = f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else ""
-    t = _tien_to(cs, co_chu) + f"\\usepackage[top={'1.1cm' if tiet_kiem else '2cm'},bottom=1.5cm,left={le},right={le}]{{geometry}}\n"
+    t = _tien_to(cs, co_chu) + f"\\usepackage[top={'1.3cm' if tiet_kiem else '2cm'},bottom=2.4cm,footskip=0.95cm,left={le},right={le}]{{geometry}}\n"
     t += ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + chan + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n"
           "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{2pt}\n"
           f"\\newlength{{\\gapL}}\\setlength{{\\gapL}}{{{khoang:.2f}cm}}\\newcount\\nR\n"
-          + ("\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hbox to\\linewidth{\\color{black!28}\\leaders\\hbox to 3pt{\\rule{1.4pt}{0.3pt}\\hss}\\hfill}\\vskip0pt plus 1fil\\hrule width\\linewidth height 0.35pt}\\penalty0}\n"
+          + ("\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hbox to\\linewidth{\\color{black!22}\\leaders\\hbox to 3pt{\\rule{1.4pt}{0.3pt}\\hss}\\hfill}\\vskip0pt plus 1fil{\\color{black!50}\\hrule width\\linewidth height 0.35pt}}\\penalty0}\n"
              if dong_giua else
-             "\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil\\hrule width\\linewidth height 0.35pt}\\penalty0}\n")
+             "\\newcommand{\\oneRule}{\\nointerlineskip\\vbox to \\gapL{\\vskip0pt plus 1fil{\\color{black!50}\\hrule width\\linewidth height 0.35pt}}\\penalty0}\n")
           + "\\newcommand{\\rulesLines}[1]{\\foreach \\k in {1,...,#1}{\\oneRule}}\n"
           + ("\\newcommand{\\fillRules}{\\par\\ifdim\\pagetotal>2.5cm\\vspace{4pt}{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight-\\pagetotal\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -2 \\ifnum\\nR>1 " + ("\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}" if song_song else "\\expandafter\\rulesLines\\expandafter{\\number\\nR}") + "\\fi\\fi}\n" if dien_cuoi else "\\newcommand{\\fillRules}{}\n")
           + "\\begin{document}\n")
     t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
-          + f"{{\\large\\bfseries {ten.upper()}}}" + (f"\\\\[1pt]{{\\footnotesize Phiếu mức: {MUC[muc][0]}}}" if nhan_muc else "") + f"\\end{{center}}\\vspace{{-4pt}}\n"
+          + f"{{\\large\\bfseries {ten.upper()}}}" + "" + f"\\end{{center}}\\vspace{{-4pt}}\n"
           "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
     kt = dl.get("kien_thuc") or []
     if kien_thuc and kt:
@@ -183,7 +197,7 @@ def rubric_tu_dong(c):
 
 def tex_dap_an(dl, gv=""):
     cs = dl["cau"]
-    t = _tien_to(cs) + "\\usepackage[top=1.2cm,bottom=1.4cm,left=1.4cm,right=1.4cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n"
+    t = _tien_to(cs) + "\\usepackage[top=1.3cm,bottom=2.4cm,footskip=0.95cm,left=1.4cm,right=1.4cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n"
     t += f"\\begin{{center}}{{\\large\\bfseries ĐÁP ÁN – {_tx(dl['ten']).upper()}}}\\end{{center}}\n\\footnotesize\\begin{{multicols}}{{2}}\n"
     for i, c in enumerate(cs, 1):
         t += f"\\textbf{{Câu {i}.}} " + (f"\\textit{{Đáp số:}} {c['dap_so']}. " if c.get("dap_so") else "") + (c.get("loi_giai") or "") + "\\par\n"
@@ -250,7 +264,7 @@ def xuat_pdf(dl, **opt):
             return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                 opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
                                 opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
-                                pt, hs, bool(opt.get("kien_thuc", True)), them)
+                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)))
         if cs_opt.isdigit():
             bac = [(int(cs_opt), h) for h in (1.0, 0.85, 0.72, 0.6)] if so_trang else [(int(cs_opt), 1.0)]
         else:
