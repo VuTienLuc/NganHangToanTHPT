@@ -97,7 +97,7 @@ def _tx(s):
 def _tien_to(cs, pt=11):
     tat = "\n".join(c.get("hinh") or "" for c in cs)
     return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern,pifont,qrcode}}\n"
-            "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,enumitem,adjustbox}\n"
+            "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,adjustbox}\\usepackage[shortlabels]{{enumitem}}\\setlist{{itemsep=0pt,topsep=2pt,parsep=0pt,leftmargin=1.6em}}\n"
             "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
             + _goi(tat) + "\\usepackage{fancyhdr}\n")
 
