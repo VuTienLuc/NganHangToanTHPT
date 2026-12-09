@@ -71,14 +71,28 @@ def chuan(dl):
     return ra
 
 
+_NH = {"he": 1.0}      # hệ số nhân số dòng kẻ (dùng để tự lấp đầy đúng số trang)
+
+
 def so_dong(c, muc, kieu="auto", n_co_dinh=6):
     if kieu == "khong":
         return 0
     if kieu == "co_dinh":
         return max(0, min(30, int(n_co_dinh)))
-    k = MUC.get(muc, MUC["tb"])[1]
+    k = {"yeu": 3.0, "tb": 2.4, "kha": 2.0, "gioi": 1.6}.get(muc, 2.4)
     sb = int(c.get("so_buoc") or 3)
-    return max(2, min(16, round(sb * k) + (1 if len(c.get("de") or "") > 220 else 0)))
+    de = c.get("de") or ""
+    them = de.count("\\item") * 1.5 + (1 if len(de) > 220 else 0) + (1 if len(de) > 400 else 0)
+    return max(2, min(34, round((sb * k + them) * _NH["he"])))
+
+
+def _uoc_cao(c):
+    """Ước chiều cao (cm) khối đề của một câu đặt trong nửa cột — để giữ chỗ trước khi ngắt trang."""
+    de = re.sub(r"\\[a-zA-Z]+|[$\\{}]", "", c.get("de") or "")
+    d = (len(de) / 40 + 1 + (c.get("de") or "").count("\\item")) * 0.5
+    if c.get("hinh"):
+        d += 3.2
+    return d + (0.45 * len(c.get("goi_y") or []) if False else 0.5)
 
 
 def _goi(h):
@@ -146,7 +160,7 @@ def _o_cap(i, c, muc, goi_y):
 def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
     """Hai câu cùng dạng: đề đặt cạnh nhau, bên dưới là hai cột dòng kẻ làm bài."""
     n = max(so_dong(c1, muc, kieu, n_co_dinh), so_dong(c2, muc, kieu, n_co_dinh))
-    cao = n * khoang + 3.6
+    cao = n * khoang + max(_uoc_cao(c1), _uoc_cao(c2)) + 0.3
     ve = lambda a: f"\\begin{{minipage}}[t]{{0.485\\linewidth}}\\vspace{{0pt}}\\raggedright\n{a}\\end{{minipage}}"
     t = f"\\Needspace{{{cao:.1f}cm}}\n\\noindent" + ve(_o_cap(i, c1, muc, goi_y)) + "\\hfill" + ve(_o_cap(i + 1, c2, muc, goi_y)) + "\\par\n"
     if n:
@@ -155,7 +169,8 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 
 def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
-                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True, qr_url=""):
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True, qr_url="", he_n=1.0):
+    _NH["he"] = he_n
     _SAO["bat"] = bool(do_kho)
     muc = muc or dl["muc"]
     khoang = ({"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)) * he_so_dong
@@ -188,14 +203,18 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
     phan_cu, so_phan = "", 0
     while i <= len(cs):
         ph = cs[i - 1].get("phan") or ""
+        if song_song and i < len(cs):
+            khoi = _cap_tex(i, cs[i - 1], cs[i], muc, kieu, n_co_dinh, khoang, goi_y); buoc = 2
+        else:
+            khoi = _cau_tex(i, cs[i - 1], muc, kieu, n_co_dinh, khoang, goi_y); buoc = 1
         if tieu_de_phan and ph and ph != phan_cu:
             ten_p, mo_ta = PHAN[ph]
-            t += ("\\Needspace{7\\baselineskip}\\vspace{2pt}\\noindent\\colorbox{black!8}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep\\relax}{\\small\\textbf{PHẦN " + LA_MA[min(so_phan, 5)] + f". {ten_p}}} \\footnotesize\\textit{{({mo_ta})}}}}}}\\par\\nopagebreak\\vspace{{3pt}}\n")
+            dau, _, ruot = khoi.partition("\n")             # dòng \Needspace của khối: đặt TRƯỚC tiêu đề để tiêu đề không bị bỏ lại cuối trang
+            tieu = ("\\vspace{2pt}\\noindent\\colorbox{black!8}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep\\relax}{\\small\\textbf{PHẦN " + LA_MA[min(so_phan, 5)] + f". {ten_p}}} \\footnotesize\\textit{{({mo_ta})}}}}}}\\par\\nopagebreak\\vspace{{3pt}}\n")
+            mcm = re.search(r"\{([\d.]+)cm\}", dau)
+            khoi = "\\Needspace{" + (f"{float(mcm.group(1)) + 1.2:.1f}" if mcm else "3.8") + "cm}\n" + tieu + ruot
             phan_cu, so_phan = ph, so_phan + 1
-        if song_song and i < len(cs):
-            t += _cap_tex(i, cs[i - 1], cs[i], muc, kieu, n_co_dinh, khoang, goi_y); i += 2
-        else:
-            t += _cau_tex(i, cs[i - 1], muc, kieu, n_co_dinh, khoang, goi_y); i += 1
+        t += khoi; i += buoc
     t += "\\fillRules\n"
     for _ in range(max(0, them_trang)):          # độn thêm trang dòng kẻ cho đủ số trang
         cot = ("\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}"
@@ -258,7 +277,7 @@ def dua_len_drive(pdf_path, ten, script_url, mat_khau=""):
     return kq["url"]
 
 
-def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False):
+def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False, luot=2):
     from nh_core import tim_pdflatex
     pdfl = tim_pdflatex()
     if not pdfl:
@@ -268,7 +287,7 @@ def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False):
     try:
         f = os.path.join(tam, "t.tex"); open(f, "w", encoding="utf-8").write(tex)
         log = ""
-        for _ in range(2):
+        for _ in range(luot):
             r = subprocess.run([pdfl, "-interaction=nonstopmode", "-halt-on-error", "t.tex"], cwd=tam, capture_output=True, text=True, errors="ignore", timeout=240)
             log = r.stdout or ""
         pdf = os.path.join(tam, "t.pdf")
@@ -319,26 +338,42 @@ def xuat_pdf(dl, **opt):
     cs_opt = str(opt.get("co_chu") or "auto")
     for m in pb:
         hau = f" - {MUC[m][0]}" if len(pb) > 1 else ""
-        def dung(pt, hs, them=0):
+        def dung(pt, hs, them=0, he=1.0):
             return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                 opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
                                 opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
-                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)), qr_url if opt.get("in_qr", True) else "")
+                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)), qr_url if opt.get("in_qr", True) else "", he)
         if cs_opt.isdigit():
-            bac = [(int(cs_opt), h) for h in (1.0, 0.85, 0.72, 0.6)] if so_trang else [(int(cs_opt), 1.0)]
+            bac = [(int(cs_opt), h, he) for h, he in ((1.0, 1.0), (1.0, 0.8), (1.0, 0.65), (0.85, 0.65), (0.72, 0.6), (0.6, 0.5))] if so_trang else [(int(cs_opt), 1.0, 1.0)]
         else:
-            bac = [(11, 1.0), (10, 1.0), (10, 0.85), (9, 0.85), (9, 0.72), (8, 0.72), (8, 0.6)] if so_trang else [(11, 1.0)]
+            bac = [(11, 1.0, 1.0), (11, 1.0, 0.8), (11, 1.0, 0.65), (10, 1.0, 1.0), (10, 1.0, 0.8), (10, 1.0, 0.65), (10, 0.85, 0.65),
+                   (9, 0.85, 0.65), (9, 0.72, 0.6), (8, 0.72, 0.6), (8, 0.6, 0.5)] if so_trang else [(11, 1.0, 1.0)]
         chon, cb = None, ""
-        for pt, hs in bac:
-            dich, n = _bien_dich(dung(pt, hs), ten + hau + ".pdf", out, True)
-            chon = (pt, hs, n)
+        for pt, hs, he in bac:
+            dich, n = _bien_dich(dung(pt, hs, 0, he), ten + hau + ".pdf", out, True, 1)
+            chon = (pt, hs, n, he)
             if not so_trang or n <= so_trang:
                 break
-        pt, hs, n = chon
+        pt, hs, n, he = chon
+        if so_trang and n <= so_trang and opt.get("kieu", "auto") == "auto":
+            lo, hi = he, 2.2                      # tăng dần số dòng kẻ để lấp đầy ĐÚNG số trang yêu cầu (không thừa trang, không trống)
+            for _ in range(6):
+                mid = (lo + hi) / 2
+                _, nm = _bien_dich(dung(pt, hs, 0, mid), ten + hau + ".pdf", out, True, 1)
+                if nm <= so_trang:
+                    lo = mid
+                else:
+                    hi = mid
+            he = lo
+            dich, n = _bien_dich(dung(pt, hs, 0, he), ten + hau + ".pdf", out, True)
+            if n > so_trang:
+                he = max(1.0, he * 0.93); dich, n = _bien_dich(dung(pt, hs, 0, he), ten + hau + ".pdf", out, True)
+        elif so_trang:
+            dich, n = _bien_dich(dung(pt, hs, 0, he), ten + hau + ".pdf", out, True)
         if so_trang and n > so_trang:
             cb = f"Nội dung cần {n} trang, vượt {so_trang} trang dù đã thu nhỏ — thầy bớt câu hoặc bỏ khung kiến thức / gợi ý."
         elif so_trang and n < so_trang and opt.get("dien_cuoi", True):
-            dich, n = _bien_dich(dung(pt, hs, so_trang - n), ten + hau + ".pdf", out, True)
+            dich, n = _bien_dich(dung(pt, hs, so_trang - n, he), ten + hau + ".pdf", out, True)
             if n != so_trang:
                 cb = f"Đã thêm trang dòng kẻ nhưng PDF có {n} trang."
         ds.append(dich)
