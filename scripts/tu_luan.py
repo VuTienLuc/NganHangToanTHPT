@@ -96,7 +96,7 @@ def _tx(s):
 
 def _tien_to(cs, pt=11):
     tat = "\n".join(c.get("hinh") or "" for c in cs)
-    return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern,pifont}}\n"
+    return (f"\\documentclass[{pt}pt,a4paper]{{extarticle}}\n\\usepackage[utf8]{{inputenc}}\\usepackage[T5]{{fontenc}}\\usepackage{{lmodern,pifont,qrcode}}\n"
             "\\usepackage{amsmath,amssymb,mathtools,xcolor,multicol,needspace,enumitem,adjustbox}\n"
             "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
             + _goi(tat) + "\\usepackage{fancyhdr}\n")
@@ -155,7 +155,7 @@ def _cap_tex(i, c1, c2, muc, kieu, n_co_dinh, khoang, goi_y=True):
 
 
 def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True, muc=None, goi_y=True, nhan_muc=False, co_dong="nho", dong_giua=False, dien_cuoi=True, song_song=False,
-                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True):
+                 co_chu=11, he_so_dong=1.0, kien_thuc=True, them_trang=0, do_kho=False, tieu_de_phan=True, qr_url=""):
     _SAO["bat"] = bool(do_kho)
     muc = muc or dl["muc"]
     khoang = ({"rong": 1.0, "vua": 0.8, "nho": 0.62}.get(co_dong, 0.62) + (0.06 if muc == "yeu" else 0)) * he_so_dong
@@ -173,9 +173,13 @@ def tex_hoc_sinh(dl, kieu="auto", n_co_dinh=6, gv="", truong="", tiet_kiem=True,
           + "\\newcommand{\\rulesLines}[1]{\\foreach \\k in {1,...,#1}{\\oneRule}}\n"
           + ("\\newcommand{\\fillRules}{\\par\\ifdim\\pagetotal>2.5cm\\vspace{4pt}{\\footnotesize\\itshape\\color{black!55} Phần viết thêm / nháp\\par}\\nopagebreak\\nR=\\numexpr\\dimexpr\\textheight-\\pagetotal\\relax/\\dimexpr\\gapL\\relax\\relax\\advance\\nR by -2 \\ifnum\\nR>1 " + ("\\noindent\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}\\hfill\\begin{minipage}[t]{0.485\\linewidth}\\vspace{0pt}\\expandafter\\rulesLines\\expandafter{\\number\\nR}\\end{minipage}" if song_song else "\\expandafter\\rulesLines\\expandafter{\\number\\nR}") + "\\fi\\fi}\n" if dien_cuoi else "\\newcommand{\\fillRules}{}\n")
           + "\\begin{document}\n")
-    t += ("\\begin{center}" + (f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "")
-          + f"{{\\large\\bfseries {ten.upper()}}}" + "" + f"\\end{{center}}\\vspace{{-4pt}}\n"
-          "\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
+    tieu = ((f"{{\\small\\bfseries {_tx(truong)}}}\\\\[1pt]" if truong.strip() else "") + f"{{\\large\\bfseries {ten.upper()}}}")
+    if qr_url.strip():
+        t += ("\\noindent\\begin{minipage}[c]{0.8\\linewidth}\\centering " + tieu + "\\end{minipage}\\hfill\\begin{minipage}[c]{0.17\\linewidth}\\raggedleft"
+              "\\qrcode[height=1.4cm,level=L]{" + qr_url.strip() + "}\\\\[2pt]{\\tiny Quét xem lời giải}\\end{minipage}\\par\\vspace{5pt}\n")
+    else:
+        t += "\\begin{center}" + tieu + "\\end{center}\\vspace{-4pt}\n"
+    t += ("\\noindent Họ và tên: \\dotfill\\ Lớp: \\makebox[2cm]{\\dotfill}\\ Ngày: \\makebox[2.5cm]{\\dotfill}\\par\\vspace{3pt}\\hrule\\vspace{6pt}\n")
     kt = dl.get("kien_thuc") or []
     if kien_thuc and kt:
         t += ("\\noindent\\fcolorbox{blue!35}{blue!4}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep-2\\fboxrule\\relax}{\\small\\textbf{KIẾN THỨC TRỌNG TÂM}\\par\\vspace{1pt}"
@@ -219,6 +223,39 @@ def tex_dap_an(dl, gv=""):
         t += "\\smallskip\n"
     t += "\\end{multicols}\n" + (f"\\vfill{{\\scriptsize Giáo viên: {_tx(gv)}}}\n" if gv.strip() else "") + "\\end{document}\n"
     return t
+
+
+def tex_loi_giai(dl, gv="", ten_phieu=None):
+    """Bản lời giải cho HỌC SINH xem ở nhà: đề rút gọn + đáp số + lời giải + lưu ý lỗi hay gặp (không có thang chấm)."""
+    cs = dl["cau"]
+    t = _tien_to(cs) + "\\usepackage[top=1.3cm,bottom=2.4cm,footskip=0.95cm,left=1.5cm,right=1.5cm]{geometry}\n\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{3pt}\n"
+    t += ("\\usepackage{fancyhdr}\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {_tx(gv)}}}" if gv.strip() else "")
+          + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n\\begin{document}\n")
+    t += f"\\begin{{center}}{{\\large\\bfseries LỜI GIẢI – {_tx(ten_phieu or dl['ten']).upper()}}}\\end{{center}}\\vspace{{-2pt}}\\hrule\\vspace{{6pt}}\n"
+    kt = dl.get("kien_thuc") or []
+    for i, c in enumerate(cs, 1):
+        t += "\\Needspace{6\\baselineskip}\\noindent\\textbf{Câu " + str(i) + ".}" + _sao(c, dl["muc"]) + " " + c["de"] + "\\par\n"
+        if c.get("hinh"):
+            t += "\\begin{adjustbox}{max width=0.45\\linewidth,max height=3.6cm}" + c["hinh"] + "\\end{adjustbox}\\par\n"
+        if c.get("dap_so"):
+            t += "{\\color{green!40!black}\\textbf{Đáp số:}} " + c["dap_so"] + "\\par\n"
+        t += "\\textit{Lời giải.} " + (c.get("loi_giai") or "(chưa có lời giải)") + "\\par\n"
+        if c.get("loi_sai"):
+            t += "{\\color{red!70!black}\\textit{Lưu ý – lỗi hay gặp:}} " + c["loi_sai"] + "\\par\n"
+        t += "\\vspace{4pt}\\hrule\\vspace{4pt}\n"
+    t += "\\end{document}\n"
+    return t
+
+
+def dua_len_drive(pdf_path, ten, script_url, mat_khau=""):
+    """Gửi PDF cho Google Apps Script (xem apps_script_loi_giai.gs) → trả về link xem file."""
+    import base64, urllib.request
+    dl = json.dumps({"ten": ten, "mat_khau": mat_khau, "base64": base64.b64encode(open(pdf_path, "rb").read()).decode()}).encode()
+    rq = urllib.request.Request(script_url, dl, {"Content-Type": "text/plain;charset=utf-8"})
+    kq = json.loads(urllib.request.urlopen(rq, timeout=120).read().decode("utf-8", "ignore"))
+    if not kq.get("ok"):
+        raise RuntimeError(kq.get("loi") or "Apps Script báo lỗi")
+    return kq["url"]
 
 
 def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False):
@@ -268,6 +305,16 @@ def xuat_pdf(dl, **opt):
     muc = opt.get("muc") if opt.get("muc") in MUC else dl["muc"]
     pb = [m for m in (opt.get("phien_ban") or []) if m in MUC] or [muc]
     ds, tin = [], []
+    lg_pdf, qr_url, canh_bao_chung = None, (opt.get("qr_url") or "").strip(), []
+    if opt.get("loi_giai") or opt.get("luu_drive"):
+        lg_pdf = _bien_dich(tex_loi_giai(dl, opt.get("gv", "")), ten + " - Lời giải.pdf", out)
+        if opt.get("luu_drive"):
+            try:
+                qr_url = dua_len_drive(lg_pdf, os.path.basename(lg_pdf), opt["luu_drive"], opt.get("mat_khau", ""))
+            except Exception as e:
+                canh_bao_chung.append(f"Không đẩy được lên Drive ({e}); mã QR dùng link dự phòng." if qr_url else f"Không đẩy được lên Drive ({e}).")
+        if opt.get("thu_muc_drive") and os.path.isdir(os.path.expanduser(opt["thu_muc_drive"])):
+            shutil.copyfile(lg_pdf, os.path.join(os.path.expanduser(opt["thu_muc_drive"]), os.path.basename(lg_pdf)))
     so_trang = int(opt.get("so_trang") or 0)
     cs_opt = str(opt.get("co_chu") or "auto")
     for m in pb:
@@ -276,7 +323,7 @@ def xuat_pdf(dl, **opt):
             return tex_hoc_sinh(dl, opt.get("kieu", "auto"), opt.get("n_co_dinh", 6), opt.get("gv", ""), opt.get("truong", ""),
                                 opt.get("tiet_kiem", True), m, opt.get("goi_y", True), len(pb) > 1,
                                 opt.get("co_dong", "nho"), bool(opt.get("dong_giua")), opt.get("dien_cuoi", True), bool(opt.get("song_song")),
-                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)))
+                                pt, hs, bool(opt.get("kien_thuc", True)), them, bool(opt.get("do_kho", True)), bool(opt.get("tieu_de_phan", True)), qr_url if opt.get("in_qr", True) else "")
         if cs_opt.isdigit():
             bac = [(int(cs_opt), h) for h in (1.0, 0.85, 0.72, 0.6)] if so_trang else [(int(cs_opt), 1.0)]
         else:
@@ -299,7 +346,7 @@ def xuat_pdf(dl, **opt):
     da = None
     if opt.get("dap_an") and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
-    return {"pdf": ds[0], "ds": ds, "dap_an": da, "thong_tin": tin}
+    return {"pdf": ds[0], "ds": ds, "dap_an": da, "thong_tin": tin, "loi_giai": lg_pdf, "qr_url": qr_url, "canh_bao": canh_bao_chung}
 
 
 def xem_mot_cau(c, muc="tb"):

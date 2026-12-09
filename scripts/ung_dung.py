@@ -1200,8 +1200,10 @@ class XuLy(BaseHTTPRequestHandler):
                                             truong=d.get("truong") or "", tiet_kiem=bool(d.get("tiet_kiem", True)), dap_an=bool(d.get("dap_an")),
                                             phien_ban=d.get("phien_ban") or [], goi_y=bool(d.get("goi_y", True)),
                                             co_dong=d.get("co_dong") or "nho", dong_giua=bool(d.get("dong_giua")), dien_cuoi=bool(d.get("dien_cuoi", True)), song_song=bool(d.get("song_song")),
-                                            so_trang=d.get("so_trang") or 0, co_chu=d.get("co_chu") or "auto", kien_thuc=bool(d.get("kien_thuc", True)), do_kho=bool(d.get("do_kho", True)), tieu_de_phan=bool(d.get("tieu_de_phan", True)))
-                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []))], "thu_muc": os.path.dirname(r["pdf"]), "thong_tin": r.get("thong_tin") or [],
+                                            so_trang=d.get("so_trang") or 0, co_chu=d.get("co_chu") or "auto", kien_thuc=bool(d.get("kien_thuc", True)), do_kho=bool(d.get("do_kho", True)), tieu_de_phan=bool(d.get("tieu_de_phan", True)),
+                                            loi_giai=bool(d.get("loi_giai")), qr_url=d.get("qr_url") or "", in_qr=bool(d.get("in_qr")), luu_drive=d.get("luu_drive") or "",
+                                            mat_khau=d.get("mat_khau") or "", thu_muc_drive=d.get("thu_muc_drive") or "")
+                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []) + ([r["loi_giai"]] if r.get("loi_giai") else []))], "thu_muc": os.path.dirname(r["pdf"]), "thong_tin": r.get("thong_tin") or [], "qr_url": r.get("qr_url") or "", "canh_bao": r.get("canh_bao") or [], "loi_giai": os.path.basename(r["loi_giai"]) if r.get("loi_giai") else "",
                                                   "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-luu":
                             return self.gui(200, {"ok": True, **TL.luu_kho(d["du_lieu"])})
