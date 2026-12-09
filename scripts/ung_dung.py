@@ -1215,6 +1215,8 @@ class XuLy(BaseHTTPRequestHandler):
                             return self.gui(200, {"ok": True, **TL.on_tap(d.get("so") or 5, d.get("lop") or "")})
                         if viec == "tu-luan-yt-luu":
                             return self.gui(200, {"ok": True, "id": TL.yt_luu(d["du_lieu"], d.get("opt") or {}, d.get("ten") or "")})
+                        if viec == "tu-luan-apps-script":
+                            return self.gui(200, {"ok": True, "ma": open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps_script_loi_giai.gs"), encoding="utf-8").read()})
                         if viec == "tu-luan-yt-ds":
                             return self.gui(200, {"ok": True, "ds": TL.yt_ds()})
                         if viec == "tu-luan-yt-mo":

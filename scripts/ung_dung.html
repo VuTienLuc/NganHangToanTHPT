@@ -1629,7 +1629,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <div class="tl-the" style="margin-top:8px;background:#f0fdf4;border-color:#bbf7d0"><b>Lời giải + mã QR cho học sinh xem ở nhà</b>
         <div class="hang" style="margin-top:6px"><label><input type="checkbox" id="tl-lg"> Tạo file “Lời giải” (cho học sinh, khác file đáp án của thầy)</label><label><input type="checkbox" id="tl-qr"> In mã QR ở đầu phiếu</label></div>
         <div class="hang" style="margin-top:6px"><input type="text" id="tl-qr-url" placeholder="Link lời giải trên Drive (file hoặc thư mục, đặt chế độ CHỈ XEM)" style="flex:1;min-width:230px"></div>
-        <div class="hang" style="margin-top:6px"><input type="text" id="tl-as" placeholder="(Tuỳ chọn) URL Apps Script để tự đẩy lên Drive" style="flex:1;min-width:230px"><input type="password" id="tl-mk" placeholder="Mật khẩu script" style="width:130px"></div>
+        <div class="hang" style="margin-top:6px"><input type="text" id="tl-as" placeholder="(Tuỳ chọn) URL Apps Script để tự đẩy lên Drive" style="flex:1;min-width:230px"><input type="password" id="tl-mk" placeholder="Mật khẩu script" style="width:130px"><button id="tl-as-ma" class="nho" title="Sao chép mã Apps Script có sẵn trong ứng dụng để dán vào script.google.com">📋 Sao chép mã Apps Script</button></div>
         <div class="hang" style="margin-top:6px"><input type="text" id="tl-dd" placeholder="(Tuỳ chọn) Thư mục Drive đồng bộ trên máy, vd /Users/tienluc/Google Drive/LoiGiai" style="flex:1;min-width:230px"></div>
         <small style="color:#64748b">Có URL Apps Script → app tự đẩy lời giải lên Drive và in QR trỏ đúng file đó. Không có → QR trỏ về link thầy dán ở trên. Hướng dẫn: scripts/apps_script_loi_giai.gs.</small></div>
       <div class="hang" style="margin-top:6px"><label id="tl-nl" style="display:none"><input type="number" id="tl-n" value="6" min="1" max="30" style="width:56px"> dòng</label>
@@ -5905,6 +5905,8 @@ $("#tl-pdf").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()
   if(!r.ok){$("#tl-kq").textContent="✗ "+r.loi;return}$("#tl-kq").textContent="✓ Đã lưu trong “"+r.thu_muc.split(/[\\/]/).slice(-2).join("/")+"”: "+r.tep.join(", ")+((r.loi_giai?" · có file lời giải":"")+((r.canh_bao||[]).length?" ⚠ "+r.canh_bao.join("; "):"")+((r.thong_tin||[]).length?" · "+r.thong_tin.map(x=>`${x.trang} trang, chữ ${x.chu}pt${x.canh_bao?" ⚠ "+x.canh_bao:""}`).join(" | "):""));tlMoPdf(r.pdf)};
 $("#tl-luu").onclick=async()=>{if(!TL.dl||!TL.dl.cau.length){if(!(await tlNhap()))return}TL.dl.muc=$("#tl-muc").value;const r=await api("/api/thi/tu-luan-luu",{du_lieu:TL.dl});
   $("#tl-kq").textContent=r.ok?`✓ Kho riêng: thêm ${r.them} câu mới${r.bo_qua?`, ${r.bo_qua} câu đã có`:""} (tổng ${r.tong})`:"✗ "+r.loi};
+$("#tl-as-ma").onclick=async()=>{const r=await api("/api/thi/tu-luan-apps-script",{});if(!r.ok){alert(r.loi);return}
+  try{await navigator.clipboard.writeText(r.ma);$("#tl-kq").textContent="📋 Đã sao chép mã Apps Script — dán vào script.google.com (thay hết mã cũ, đổi MAT_KHAU, Triển khai → Ứng dụng web → Bất kỳ ai)."}catch(_){const t=document.createElement("textarea");t.value=r.ma;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();$("#tl-kq").textContent="📋 Đã sao chép mã Apps Script."}};
 /* ===== ⭐ Yêu thích + gộp đề cương ===== */
 const YT={ds:[],sel:[]};
 const tlApDung=o=>{const S=(id,v)=>{if(v!==undefined&&v!==null&&$("#"+id))$("#"+id).value=v},C=(id,v)=>{if(v!==undefined&&$("#"+id))$("#"+id).checked=!!v};
