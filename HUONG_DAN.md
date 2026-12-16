@@ -1070,3 +1070,6 @@ Tích "Tạo file Lời giải" → ra file `… - Lời giải.pdf` cho học s
 - Chỉnh phiếu xong (số dòng từng câu, cỡ chữ, số trang…) → **⭐ Lưu yêu thích**. Lưu cả đề lẫn mọi lựa chọn, ở `du-lieu/tu_luan/yeu_thich/`.
 - **📚 Yêu thích / Gộp đề cương**: ✏️ Mở sửa lại, 🗑 Xoá; tích chọn các phiếu (thứ tự tích = thứ tự trong đề cương) → nhập tiêu đề, tên thầy, trường, năm học → **Gộp**.
 - Đề cương có bìa khung viền (hoặc bìa đơn giản/không bìa), mục lục kèm số trang, chân trang “Giáo viên: tên thầy” + số trang liên tục; tuỳ chọn gộp thêm quyển Lời giải. File lưu ở `de-da-ra/Luyện tập tự luận/Đề cương/`.
+
+## Bộ cài .exe cho Windows
+`Cai dat Ngan hang Toan (Windows).exe` (thư mục gốc kho) = bản đóng gói của `Cai dat tren Windows.bat`: nhấp đúp là cài git, Python, MiKTeX, tải ngân hàng, tạo lối tắt Desktop. Đặt file `SaoLuu_NganHang_*.zip` (và thư mục `bi_mat`) cạnh file .exe. File chưa ký số nên Windows có thể cảnh báo: bấm “Thông tin thêm → Vẫn chạy”. Sửa file .bat xong thì chạy lại `python3 scripts/dong_goi_exe/tao_exe.py` (cần `pip install ziglang`) để tạo lại .exe.
