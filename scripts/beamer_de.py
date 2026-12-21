@@ -283,7 +283,7 @@ def tao_leftnote(thu_muc_de):
 def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3", tat_ca=False, dien_thoai=False, co_chu_dt="14"):
     ds = []
     if dien_thoai:
-        ds += tao_dien_thoai(thu_muc_de, tat_ca, co_chu_dt, in_ra)
+        ds += tao_dien_thoai(thu_muc_de, True, co_chu_dt, in_ra)      # mọi mã đề, đánh số như đề cũ: DienThoai_101, _102…
     if leftnote:
         ds += tao_leftnote(thu_muc_de)
     if beamer:
