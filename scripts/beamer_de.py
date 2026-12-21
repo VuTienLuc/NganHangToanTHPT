@@ -282,13 +282,17 @@ def tao_leftnote(thu_muc_de):
 
 def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3", tat_ca=False, dien_thoai=False, co_chu_dt="14"):
     ds = []
-    if dien_thoai:
-        ds += tao_dien_thoai(thu_muc_de, True, co_chu_dt, in_ra)      # mọi mã đề, đánh số như đề cũ: DienThoai_101, _102…
     if leftnote:
         ds += tao_leftnote(thu_muc_de)
     if beamer:
         ds += tao_beamer(thu_muc_de, "trang", khung_de, tat_ca) + tao_beamer(thu_muc_de, "xanh", khung_de, tat_ca)
     in_ra(f"Đã tạo {len(ds)} file Leftnote/Beamer trong tex/ (biên dịch cùng đề PDF).")
+    if dien_thoai:      # làm SAU CÙNG (Leftnote lấy từ De_*.tex cũ): thay De_101.tex / De_101_LoiGiai.tex bằng bản điện thoại, bỏ các bản đề cũ khác
+        tex = os.path.join(thu_muc_de, "tex")
+        for f in os.listdir(tex):
+            if re.match(r"De_\d+_(TietKiem|LamBai)\.tex$", f):
+                os.remove(os.path.join(tex, f))
+        ds += tao_dien_thoai(thu_muc_de, True, co_chu_dt, in_ra)
     return ds
 
 
@@ -383,8 +387,8 @@ def tao_dien_thoai(thu_muc_de, tat_ca=False, co_chu="14", in_ra=print):
                             than.append(f"\\par\\noindent{{\\small\\color{{blue!50!black}}\\textbf{{Lời giải{dap_t}:}}}} {{\\small {lg}}}\\par\n")
                     than.append("\\medskip\\hrule\\medskip\n")
             than.append("\\end{document}\n")
-            ten = f"DienThoai{'LG' if lg_ else ''}_{ma_de}.tex"
+            ten = f"De_{ma_de}_LoiGiai.tex" if lg_ else f"De_{ma_de}.tex"          # cùng cách đánh số như đề thường → ra De_101.pdf, LoiGiai_101.pdf
             open(os.path.join(tex, ten), "w", encoding="utf-8").write("".join(than))
             ra.append(ten)
-    in_ra(f"Đã tạo {len(ra)} file PDF điện thoại trong tex/ (trang 9,5×17 cm, chữ {co_chu}pt).")
+    in_ra(f"Đã tạo {len(ra)} file đề + lời giải bản điện thoại (De_*, De_*_LoiGiai trong tex/; trang 9,5×17 cm, chữ {co_chu}pt) — thay bản đề thường.")
     return ra
