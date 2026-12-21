@@ -1085,3 +1085,4 @@ Mã nguồn: `scripts/kt_dau_gio.py`.
 - **📽 Beamer cho phiếu luyện tập tự luận**: trong hộp ✍️ Luyện tập tự luận có ô «Beamer trình chiếu». *Kiến thức trọng tâm*: slide tiêu đề + các ý kiến thức, bấm hiện từng ý. *Từng câu*: mỗi câu một slide, 1/3 phía trên là đề (tự co cho vừa khung, hình đặt bên phải), 2/3 phía dưới là bảng đen/xanh/trắng để viết phấn; tick «kèm slide lời giải» để thêm slide lời giải sau mỗi câu. Bấm 📄 Tạo PDF là ra thêm `… - Beamer kiến thức.pdf`, `… - Beamer từng câu.pdf`.
 
 - **🗑 Dọn rác (chỉ giữ ⭐)**: trong 🗂 Thư mục đề, nút «Dọn rác» chuyển MỌI bộ chưa ghim ⭐ vào `de-da-ra/_cu/_don_rac_<giờ>/` (giữ nguyên cấu trúc, không xoá hẳn; hỏi xác nhận kèm số bộ và dung lượng). Muốn lấy lại thì kéo thư mục ra bằng Finder. Muốn giữ bộ nào thì bấm ☆ trước.
+  → Cập nhật: tick cả «Phần kiến thức trọng tâm» và «Từng câu» thì ra MỘT file `… - Beamer trình chiếu.pdf` (tiêu đề → kiến thức → từng câu).
