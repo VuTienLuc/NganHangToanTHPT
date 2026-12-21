@@ -323,6 +323,89 @@ def _bien_dich(tex, ten_pdf, thu_muc, tra_trang=False, luot=2):
         shutil.rmtree(tam, ignore_errors=True)
 
 
+# --------------------------------------------------------------------------- Beamer trình chiếu
+BANG = {"den": ("26,32,30", "230,230,220", "150,150,140"), "xanh": ("20,64,52", "245,245,235", "170,200,185"), "trang": ("250,250,246", "20,20,20", "110,110,110")}
+
+
+def _dau_beamer(dl, gv="", truong="", co_chu=12):
+    cs = dl["cau"]
+    tat = "\n".join(c.get("hinh") or "" for c in cs)
+    return ("\\documentclass[aspectratio=169," + str(co_chu) + "pt]{beamer}\n\\usepackage[utf8]{inputenc}\\usepackage[T5]{fontenc}\\usepackage{lmodern}\n"
+            "\\usefonttheme{serif}\\usepackage{amsmath,amssymb,mathtools,xcolor,adjustbox,pifont}\n"
+            "\\usepackage{tikz}\\usetikzlibrary{calc,arrows.meta,angles,quotes,intersections,patterns,positioning,decorations.markings}\n"
+            + _goi(tat) + "\\setbeamertemplate{navigation symbols}{}\\setbeamertemplate{itemize items}[circle]\n"
+            "\\definecolor{xanhDam}{RGB}{13,71,161}\\setbeamercolor{frametitle}{fg=white,bg=xanhDam}\\setbeamercolor{structure}{fg=xanhDam}\n"
+            "\\setbeamertemplate{frametitle}{\\nointerlineskip\\begin{beamercolorbox}[wd=\\paperwidth,ht=0.7cm,dp=0.2cm,leftskip=0.4cm]{frametitle}{\\bfseries\\insertframetitle}\\end{beamercolorbox}}\n")
+
+
+def _tieu_de_slide(dl, gv, truong):
+    ten = _tx(dl["ten"])
+    t = "\\begin{frame}[plain]\\centering\\vfill\n"
+    if (truong or "").strip():
+        t += "{\\large " + _tx(truong) + "}\\par\\vspace{6pt}\n"
+    t += "{\\Huge\\bfseries\\color{xanhDam} " + ten + "}\\par\\vspace{10pt}\n"
+    if dl.get("bai"):
+        t += "{\\large " + _tx(dl["bai"]) + "}\\par\n"
+    if (gv or "").strip():
+        t += "\\vspace{14pt}{\\normalsize Giáo viên: " + _tx(gv) + "}\\par\n"
+    return t + "\\vfill\\end{frame}\n"
+
+
+def tex_beamer_kt(dl, gv="", truong=""):
+    """Kiến thức trọng tâm: mỗi slide ≤ 5 ý, hiện từng ý một khi bấm."""
+    kt = dl.get("kien_thuc") or []
+    t = _dau_beamer(dl, gv, truong) + "\\begin{document}\n" + _tieu_de_slide(dl, gv, truong)
+    nhom, cur, dem = [], [], 0
+    for k in kt:
+        if cur and (len(cur) >= 5 or dem + len(k) > 380):
+            nhom.append(cur); cur, dem = [], 0
+        cur.append(k); dem += len(k)
+    if cur:
+        nhom.append(cur)
+    for j, g in enumerate(nhom, 1):
+        n = sum(len(x) for x in g)
+        co = "\\LARGE" if n <= 170 else "\\Large" if n <= 300 else "\\large"
+        t += (f"\\begin{{frame}}[t]{{Kiến thức trọng tâm" + (f" ({j}/{len(nhom)})" if len(nhom) > 1 else "") + "}\n\\vspace{4pt}{" + co + "\n"
+              "\\begin{itemize}[<+->]\\setlength{\\itemsep}{10pt}\n" + "\n".join("\\item " + x for x in g) + "\n\\end{itemize}}\n\\end{frame}\n")
+    if not nhom:
+        t += "\\begin{frame}{Kiến thức trọng tâm}Phiếu này chưa có khung kiến thức.\\end{frame}\n"
+    return t + "\\end{document}\n"
+
+
+def _o_de(i, n, c, ten):
+    """Đề câu i nằm trong 1/3 phía trên, tự thu nhỏ cho vừa khung; hình (nếu có) đặt bên phải."""
+    hinh = c.get("hinh") or ""
+    if hinh:
+        ruot = (f"\\begin{{minipage}}[c]{{0.64\\linewidth}}\\textbf{{\\color{{xanhDam}}Câu {i}.}} {c['de']}\\end{{minipage}}\\hfill"
+                f"\\begin{{minipage}}[c]{{0.34\\linewidth}}\\centering\\adjustbox{{max width=\\linewidth,max totalheight=4cm}}{{{hinh}}}\\end{{minipage}}")
+    else:
+        ruot = f"\\textbf{{\\color{{xanhDam}}Câu {i}.}} {c['de']}"
+    return "\\adjustbox{max width=15.2cm,max totalheight=2.55cm}{\\begin{minipage}{15.2cm}\\Large\\raggedright " + ruot + "\\end{minipage}}"
+
+
+def tex_beamer_cau(dl, gv="", truong="", bang="den", loi_giai=False, ty_le_de=0.333):
+    """Mỗi câu một slide: 1/3 trên là đề (tự co cho vừa), 2/3 dưới là bảng để viết phấn. Tuỳ chọn thêm slide lời giải."""
+    bg, chu, nhat = BANG.get(bang, BANG["den"])
+    cs, n = dl["cau"], len(dl["cau"])
+    cao = 9.0 * ty_le_de                                   # trang beamer 16:9 cao 9 cm
+    ten = _tx(dl["ten"])
+    t = _dau_beamer(dl, gv, truong) + "\\begin{document}\n" + _tieu_de_slide(dl, gv, truong)
+    t += f"\\definecolor{{bangNen}}{{RGB}}{{{bg}}}\\definecolor{{bangChu}}{{RGB}}{{{chu}}}\\definecolor{{bangNhat}}{{RGB}}{{{nhat}}}\\definecolor{{go}}{{RGB}}{{120,85,50}}\n"
+    khung = ("\\begin{tikzpicture}[remember picture,overlay]\n"
+             f"\\draw[line width=3pt,go,rounded corners=5pt,fill=bangNen] ([xshift=0.15cm,yshift=-{cao + 0.25:.2f}cm]current page.north west) rectangle ([xshift=-0.15cm,yshift=0.15cm]current page.south east);\n"
+             "\\node[anchor=south east,inner sep=0,text=bangNhat] at ([xshift=-0.45cm,yshift=0.3cm]current page.south east){\\tiny %s \\textbullet\\ Câu %s/%d};\n"
+             "\\node[anchor=north west,inner sep=0] at ([xshift=0.4cm,yshift=-0.2cm]current page.north west){%s};\n")
+    for i, c in enumerate(cs, 1):
+        t += "\\begin{frame}[plain]\n" + khung % (ten[:60], i, n, _o_de(i, n, c, ten)) + "\\end{tikzpicture}\n\\end{frame}\n"
+        if loi_giai and (c.get("loi_giai") or c.get("dap_so")):
+            lg = c.get("loi_giai") or ""
+            ds = f"\\par\\medskip\\textbf{{Đáp số:}} {c['dap_so']}" if c.get("dap_so") else ""
+            t += ("\\begin{frame}[plain]\n" + khung % (ten[:60], i, n, _o_de(i, n, c, ten)) +
+                  f"\\node[anchor=north west,inner sep=0,text=bangChu] at ([xshift=0.5cm,yshift=-{cao + 0.5:.2f}cm]current page.north west){{\\adjustbox{{max width=14.8cm,max totalheight={9 - cao - 1.0:.2f}cm}}{{\\begin{{minipage}}{{14.8cm}}\\large\\raggedright\\textbf{{Lời giải}}\\par\\smallskip {lg}{ds}\\end{{minipage}}}}}};\n"
+                  "\\end{tikzpicture}\n\\end{frame}\n")
+    return t + "\\end{document}\n"
+
+
 def _ten_tep(s):
     return re.sub(r"[^\w\-. ()]", "", s, flags=re.U).strip()[:60] or "Luyen tap"
 
@@ -400,10 +483,19 @@ def xuat_pdf(dl, **opt):
                 cb = f"Đã thêm trang dòng kẻ nhưng PDF có {n} trang."
         ds.append(dich)
         tin.append({"muc": m, "trang": n, "chu": pt, "canh_bao": cb})
+    beamer = []
+    if not xt and (opt.get("beamer_kt") or opt.get("beamer_cau")):
+        gv_, tr_ = opt.get("gv", ""), opt.get("truong", "")
+        if opt.get("beamer_kt") and dl.get("kien_thuc"):
+            beamer.append(_bien_dich(tex_beamer_kt(dl, gv_, tr_), ten + " - Beamer kiến thức.pdf", out))
+        elif opt.get("beamer_kt"):
+            canh_bao_chung.append("Phiếu chưa có khung kiến thức nên không tạo Beamer kiến thức.")
+        if opt.get("beamer_cau"):
+            beamer.append(_bien_dich(tex_beamer_cau(dl, gv_, tr_, opt.get("bang") or "den", bool(opt.get("beamer_lg"))), ten + " - Beamer từng câu.pdf", out))
     da = None
     if opt.get("dap_an") and not xt and any(c["dap_so"] or c["loi_giai"] or c["loi_sai"] for c in dl["cau"]):
         da = _bien_dich(tex_dap_an(dl, opt.get("gv", "")), ten + " - Đáp án.pdf", out)
-    return {"pdf": ds[0], "ds": ds, "dap_an": da, "thong_tin": tin, "loi_giai": lg_pdf, "qr_url": qr_url, "canh_bao": canh_bao_chung}
+    return {"pdf": ds[0], "ds": ds, "dap_an": da, "beamer": beamer, "thong_tin": tin, "loi_giai": lg_pdf, "qr_url": qr_url, "canh_bao": canh_bao_chung}
 
 
 def xem_mot_cau(c, muc="tb"):

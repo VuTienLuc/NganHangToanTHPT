@@ -1081,3 +1081,5 @@ Hai menu mới cạnh «📚 Ôn thi lý thuyết», dùng chung hộp và các 
 Mã nguồn: `scripts/kt_dau_gio.py`.
 - **Beamer gọn**: khi trộn đề, mặc định chỉ xuất Beamer (trắng + xanh) cho **mã đề đầu tiên** (vd 101). Muốn xuất cho mọi mã đề thì tick «Beamer cho mọi mã đề» trong hộp Trộn đề.
 - **📱 Đề + lời giải dạng điện thoại**: tick trong hộp Trộn đề (tự tick ở menu Kiểm tra đầu giờ và Củng cố bài học). Xuất `De_101.pdf` và `LoiGiai_101.pdf` (… cho mọi mã đề) theo đúng cách đánh số cũ nhưng ở dạng điện thoại: trang dọc 9,5×17 cm, một cột, phương án xếp dọc, chữ nhỏ/vừa/to; **thay** bản đề thường (không tạo PDF đề cũ, không tạo bản Tiết kiệm giấy / Phiếu làm bài).
+
+- **📽 Beamer cho phiếu luyện tập tự luận**: trong hộp ✍️ Luyện tập tự luận có ô «Beamer trình chiếu». *Kiến thức trọng tâm*: slide tiêu đề + các ý kiến thức, bấm hiện từng ý. *Từng câu*: mỗi câu một slide, 1/3 phía trên là đề (tự co cho vừa khung, hình đặt bên phải), 2/3 phía dưới là bảng đen/xanh/trắng để viết phấn; tick «kèm slide lời giải» để thêm slide lời giải sau mỗi câu. Bấm 📄 Tạo PDF là ra thêm `… - Beamer kiến thức.pdf`, `… - Beamer từng câu.pdf`.
