@@ -264,13 +264,14 @@ def otlt_ai_nen(d):
         cong_viec["nhat_ky"] += x + "\n"
     ra = {"ok": False}
     try:
-        import on_thi_ly_thuyet as OT, hoi_dong_ai as HD
+        import on_thi_ly_thuyet as OT, hoi_dong_ai as HD, kt_dau_gio as DG
+        che_do = d.get("che_do") or "lt"
         vai = HD.phan_vai()
         if not vai:
             raise RuntimeError("Chưa có khoá API AI — bấm ⚙ Khoá AI… hoặc dùng 📝 Tạo prompt (chép – dán sang ChatGPT / Gemini / Claude).")
-        p = OT.prompt(d.get("cfg") or {})
+        p = OT.prompt(d.get("cfg") or {}) if che_do == "lt" else DG.prompt(che_do, d.get("cfg") or {})
         nha = vai.get("soan")
-        ghi(f"🤖 {HD.ST.TEN_NHA.get(nha, nha)} đang soạn câu hỏi lý thuyết (1–3 phút)…")
+        ghi(f"🤖 {HD.ST.TEN_NHA.get(nha, nha)} đang soạn câu hỏi {'lý thuyết' if che_do == 'lt' else 'kiểm tra đầu giờ' if che_do == 'dg' else 'củng cố bài học'} (1–3 phút)…")
         xk = HD.xoay_cho("soan", nha, ghi=ghi)
         xk.max_tok = max(xk.max_tok, 16000)
         t, cat, _ = xk.goi(p)
@@ -1683,6 +1684,29 @@ class XuLy(BaseHTTPRequestHandler):
                             threading.Thread(target=bien_dich_nen, args=(rel,), daemon=True).start()
                         return self.gui(200, {"ok": True, "nhat_ky": "\n".join(dong), "thu_muc": rel, "bien_dich": dang_bd})
                 except Exception as e:
+                    return self.gui(200, {"ok": False, "loi": str(e)})
+                return self.gui(404, {"loi": "không có"})
+            if u.path.startswith(("/api/dgio/", "/api/ccb/")):      # ⏱ kiểm tra đầu giờ · ✅ củng cố bài học (dùng chung hộp Ôn thi lý thuyết)
+                import kt_dau_gio as DG
+                che_do = "dg" if u.path.startswith("/api/dgio/") else "cc"
+                viec = u.path.rsplit("/", 1)[1]
+                try:
+                    if viec == "prompt":
+                        return self.gui(200, {"ok": True, "noi_dung": DG.prompt(che_do, d.get("cfg") or {})})
+                    if viec == "mau-ds":
+                        return self.gui(200, {"ok": True, "ds": DG.ds_mau(che_do)})
+                    if viec == "mau-luu":
+                        return self.gui(200, {"ok": True, **DG.luu_mau(che_do, d.get("ten_mau") or "", d.get("cfg") or {}, d.get("prompt") or "")})
+                    if viec == "mau-xoa":
+                        return self.gui(200, {"ok": True, "ds": DG.xoa_mau(che_do, d.get("id") or "")})
+                    if viec == "ai":
+                        DG.prompt(che_do, d.get("cfg") or {})
+                        if cong_viec.get("dang_chay"):
+                            return self.gui(200, {"ok": False, "loi": "Đang có việc khác chạy, đợi xong rồi bấm lại."})
+                        cong_viec.update(dang_chay=True, xong=False, nhat_ky="", ket_qua=None)
+                        threading.Thread(target=otlt_ai_nen, args=(dict(d, che_do=che_do),), daemon=True).start()
+                        return self.gui(200, {"ok": True})
+                except ValueError as e:
                     return self.gui(200, {"ok": False, "loi": str(e)})
                 return self.gui(404, {"loi": "không có"})
             if u.path.startswith("/api/otlt/"):      # 📚 ôn thi học kì — lý thuyết (công thức, định nghĩa, tính chất)

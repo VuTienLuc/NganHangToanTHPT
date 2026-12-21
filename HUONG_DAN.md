@@ -1073,3 +1073,9 @@ Tích "Tạo file Lời giải" → ra file `… - Lời giải.pdf` cho học s
 
 ## Bộ cài .exe cho Windows
 `Cai dat Ngan hang Toan (Windows).exe` (thư mục gốc kho) = bản đóng gói của `Cai dat tren Windows.bat`: nhấp đúp là cài git, Python, MiKTeX, tải ngân hàng, tạo lối tắt Desktop. Đặt file `SaoLuu_NganHang_*.zip` (và thư mục `bi_mat`) cạnh file .exe. File chưa ký số nên Windows có thể cảnh báo: bấm “Thông tin thêm → Vẫn chạy”. Sửa file .bat xong thì chạy lại `python3 scripts/dong_goi_exe/tao_exe.py` (cần `pip install ziglang`) để tạo lại .exe.
+
+## ⏱ Kiểm tra đầu giờ · ✅ Củng cố bài học
+Hai menu mới cạnh «📚 Ôn thi lý thuyết», dùng chung hộp và các bước: chọn bài → 📝 Tạo prompt (hoặc ⚡ nhờ AI qua API) → dán kết quả → 📥 Đọc kết quả → 🔀 Trộn nhiều mã đề (PDF đề, lời giải, **Beamer**, đáp án Excel, Word K12Online). Có lưu / mở mẫu riêng cho từng menu.
+- **⏱ Kiểm tra đầu giờ** (10 hoặc 15 phút, học sinh đại trà): mỗi **bài cũ** nhập số câu *kiến thức trọng tâm* + số câu *vận dụng thực tế*; chọn **một bài mới** (đổi “bài cũ” thành “bài mới”) cho 2 câu *tìm hiểu bài*. Báo ⚠ khi quá nhiều câu cho thời gian (10 phút ≤ 8 câu, 15 phút ≤ 12 câu).
+- **✅ Củng cố bài học**: chọn **một bài**, 10 hoặc 15 câu = lý thuyết trọng tâm + thực hành các dạng + vận dụng thực tế (mặc định 3-4-3 và 4-6-5, sửa được). Câu xếp dễ → khó, trộn đề giữ thứ tự câu.
+Mã nguồn: `scripts/kt_dau_gio.py`.
