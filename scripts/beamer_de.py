@@ -17,9 +17,7 @@ def tho(s):
     """Chuỗi thường → an toàn trong LaTeX."""
     return re.sub(r"(?<!\\)([&%#_])", r"\\\1", s or "")
 
-# --------------------------------------------------------------------------- phần đầu Beamer
-def dau_beamer(thu_muc_tex, kieu, tt, ma_de, khung_de="2/3"):
-    """Lấy các gói/macro toán từ file đề (KhaibaoToan, Khaibao, tkz…) nhưng bỏ những gì chỉ dành cho sách in."""
+def _pre_toan():
     pre = r"""\usepackage[utf8]{vietnam}
 \input{Khaibao/KhaibaoToan}
 \input{Khaibao/Khaibao}
@@ -39,6 +37,13 @@ def dau_beamer(thu_muc_tex, kieu, tt, ma_de, khung_de="2/3"):
 """
     if os.environ.get("NH_THAY_VIETNAM"):
         pre = pre.replace("\\usepackage[utf8]{vietnam}", os.environ["NH_THAY_VIETNAM"])
+    return pre
+
+
+# --------------------------------------------------------------------------- phần đầu Beamer
+def dau_beamer(thu_muc_tex, kieu, tt, ma_de, khung_de="2/3"):
+    """Lấy các gói/macro toán từ file đề (KhaibaoToan, Khaibao, tkz…) nhưng bỏ những gì chỉ dành cho sách in."""
+    pre = _pre_toan()
     ten = tho(tt.get("ten_ky_thi") or "")
     mon = tho(tt.get("mon") or "")
     if kieu == "xanh":
@@ -275,11 +280,111 @@ def tao_leftnote(thu_muc_de):
         ra.append(ten)
     return ra
 
-def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3", tat_ca=False):
+def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3", tat_ca=False, dien_thoai=False, co_chu_dt="14"):
     ds = []
+    if dien_thoai:
+        ds += tao_dien_thoai(thu_muc_de, tat_ca, co_chu_dt, in_ra)
     if leftnote:
         ds += tao_leftnote(thu_muc_de)
     if beamer:
         ds += tao_beamer(thu_muc_de, "trang", khung_de, tat_ca) + tao_beamer(thu_muc_de, "xanh", khung_de, tat_ca)
     in_ra(f"Đã tạo {len(ds)} file Leftnote/Beamer trong tex/ (biên dịch cùng đề PDF).")
     return ds
+
+
+# --------------------------------------------------------------------------- PDF cho ĐIỆN THOẠI
+# Trang dọc hẹp 9,5 × 17 cm (≈ 9:16 như màn hình điện thoại), chữ 14pt, một cột, phương án xếp dọc: mở ra là vừa bề ngang, chữ rõ không cần phóng to.
+CO_CHU_DT = {"12": "12pt", "14": "14pt", "16": "17pt"}
+
+
+def dau_dien_thoai(tt, ma_de, co_chu="14", loi_giai=False):
+    ten = tho(tt.get("ten_ky_thi") or "")
+    cc = CO_CHU_DT.get(str(co_chu), "14pt")
+    return (r"\documentclass[" + cc + r",noamsthm]{extarticle}" + "\n"
+            + _pre_toan() + r"""
+\usepackage[paperwidth=9.5cm,paperheight=17cm,left=0.5cm,right=0.5cm,top=0.6cm,bottom=0.9cm,footskip=0.45cm]{geometry}
+\usepackage[shortlabels]{enumitem}\usepackage{needspace}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\fontsize{7}{8}\selectfont\color{black!55}""" + ten + r""" -- Mã đề """ + ma_de + (r" -- Lời giải" if loi_giai else "") + r"""}
+\fancyfoot[R]{\fontsize{7}{8}\selectfont\color{black!55}\thepage}
+\setlist{itemsep=2pt,topsep=2pt,parsep=0pt,leftmargin=1.5em}
+\sloppy\emergencystretch=4em\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\providecommand{\immini}{}\renewcommand{\immini}[3][]{#2\par\centering #3\par\raggedright}
+\newenvironment{itemchoice}{\begin{enumerate}[label=\alph*),leftmargin=1.6em,itemsep=2pt]\let\itemch\item}{\end{enumerate}}
+\NewDocumentEnvironment{listEX}{O{1}}{\begin{itemize}[leftmargin=1.2em]}{\end{itemize}}
+\ExplSyntaxOn
+\NewDocumentEnvironment{enumEX}{O{1)} m}{
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \regex_replace_once:nnN {a} {\c{alph}*} \l_tmpa_tl \regex_replace_once:nnN {A} {\c{Alph}*} \l_tmpa_tl
+  \regex_replace_once:nnN {1} {\c{arabic}*} \l_tmpa_tl \regex_replace_once:nnN {I} {\c{Roman}*} \l_tmpa_tl
+  \exp_args:NV \enumEXbatdau \l_tmpa_tl
+}{\end{enumerate}}
+\ExplSyntaxOff
+\newcommand{\enumEXbatdau}[1]{\begin{enumerate}[label={#1},leftmargin=1.8em]}
+\providecommand{\True}{}\providecommand{\loigiai}[1]{}\providecommand{\dapso}[1]{}
+\newsavebox\hopHinh
+\newcommand{\vuaRong}[1]{\sbox\hopHinh{#1}\ifdim\wd\hopHinh>\linewidth\resizebox{\linewidth}{!}{\usebox\hopHinh}\else\usebox\hopHinh\fi}
+\newcommand{\paDT}[2]{\par\noindent\hangindent=1.6em\hangafter=1 \textbf{#1.}~#2\par}
+\newcommand{\paDS}[2]{\par\noindent\hangindent=1.6em\hangafter=1 \textbf{#1}~#2\par}
+\newcommand{\paDung}[2]{\par\noindent\hangindent=1.6em\hangafter=1 \textbf{\textcolor{red!70!black}{#1.}}~\colorbox{green!15}{#2}\par}
+\begin{document}
+\raggedright
+""")
+
+
+def tao_dien_thoai(thu_muc_de, tat_ca=False, co_chu="14", in_ra=print):
+    tex = os.path.join(thu_muc_de, "tex")
+    du_lieu = json.load(open(os.path.join(tex, "_k12_cau.json"), encoding="utf-8"))
+    try:
+        tt = json.load(open(os.path.join(tex, "_thong_tin_de.json"), encoding="utf-8"))
+    except OSError:
+        tt = {}
+    cac_ma = list(du_lieu.items())
+    if not tat_ca:
+        cac_ma = cac_ma[:1]
+    ra = []
+    for ma_de, ds in cac_ma:
+        for lg_ in (False, True):
+            than = [dau_dien_thoai(tt, ma_de, co_chu, lg_)]
+            than.append(r"{\centering{\bfseries\large " + tho(tt.get("ten_ky_thi") or "") + r"}\par{\small " + tho(tt.get("mon") or "")
+                        + r" -- Mã đề " + ma_de + (r" -- LỜI GIẢI" if lg_ else "") + r"}\par}\vspace{2pt}\hrule\vspace{4pt}" + "\n")
+            if not lg_:
+                than.append(r"{\small Họ và tên: \dotfill\ Lớp: \dotfill}\par\vspace{4pt}" + "\n")
+            so = 0
+            for loai, tieu in PHAN:
+                cac = [c for c in ds if c["loai"] == loai]
+                if not cac:
+                    continue
+                if len({c["loai"] for c in ds}) > 1:
+                    than.append(f"\\par\\medskip{{\\bfseries {tho(tieu)}}}\\par\\smallskip\n")
+                for c in cac:
+                    so += 1
+                    p = tach_cau(c)
+                    de = boc_hinh(p["de"]).strip()
+                    dap = c.get("dap_an") or ""
+                    than.append(f"\\needspace{{5\\baselineskip}}\\noindent\\textbf{{Câu {so}.}} {de}\\par\n")
+                    if loai == "TN" and p["pa"] and len(p["pa"]) == 4:
+                        for j, x in enumerate(p["pa"]):
+                            ten_pa = "ABCD"[j]
+                            than.append(f"\\{'paDung' if lg_ and dap == ten_pa else 'paDT'}{{{ten_pa}}}{{{x}}}\n")
+                    elif loai == "DS" and p["pa"] and len(p["pa"]) == 4:
+                        for j, x in enumerate(p["pa"]):
+                            kq = (" \\textbf{\\textcolor{red!70!black}{[" + ("Đúng" if j < len(dap) and dap[j] == "Đ" else "Sai") + "]}}") if lg_ else ""
+                            than.append(f"\\paDS{{{'abcd'[j]})}}{{{x}{kq}}}\n")
+                    elif loai == "TLN" and lg_:
+                        than.append(f"\\par\\textbf{{\\textcolor{{red!70!black}}{{Đáp số: {tho(dap)}}}}}\\par\n")
+                    if lg_:
+                        lg = boc_hinh(p["lg"] or "")
+                        if p["y_giai"]:
+                            dau, ys, cuoi = p["y_giai"]
+                            lg = boc_hinh(dau) + "\n\\begin{itemchoice}\n" + "\n".join("\\itemch " + boc_hinh(y) for y in ys) + "\n\\end{itemchoice}\n" + boc_hinh(cuoi)
+                        if lg.strip():
+                            dap_t = f" (đáp án {dap})" if loai == "TN" else ""
+                            than.append(f"\\par\\noindent{{\\small\\color{{blue!50!black}}\\textbf{{Lời giải{dap_t}:}}}} {{\\small {lg}}}\\par\n")
+                    than.append("\\medskip\\hrule\\medskip\n")
+            than.append("\\end{document}\n")
+            ten = f"DienThoai{'LG' if lg_ else ''}_{ma_de}.tex"
+            open(os.path.join(tex, ten), "w", encoding="utf-8").write("".join(than))
+            ra.append(ten)
+    in_ra(f"Đã tạo {len(ra)} file PDF điện thoại trong tex/ (trang 9,5×17 cm, chữ {co_chu}pt).")
+    return ra

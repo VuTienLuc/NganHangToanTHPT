@@ -740,11 +740,12 @@ for w in canh_bao:
 print("THU_MUC:" + rel)
 
 # ---- BỘ 4 FILE như phần mềm cũ: Đề/Lời giải (đã có) + Leftnote (lề ghi chú) + Beamer trắng/xanh (sửa bài)
-if mt.get("xuat_leftnote", True) or mt.get("xuat_beamer", True):
+if mt.get("xuat_leftnote", True) or mt.get("xuat_beamer", True) or mt.get("xuat_dien_thoai"):
     import beamer_de
     try:
         beamer_de.xuat(out_goc, leftnote=mt.get("xuat_leftnote", True), beamer=mt.get("xuat_beamer", True),
-                       khung_de=mt.get("beamer_khung_de") or "2/3", tat_ca=bool(mt.get("beamer_tat_ca")))
+                       khung_de=mt.get("beamer_khung_de") or "2/3", tat_ca=bool(mt.get("beamer_tat_ca")),
+                       dien_thoai=bool(mt.get("xuat_dien_thoai")), co_chu_dt=str(mt.get("dien_thoai_co_chu") or "14"))
     except Exception as e:
         print("  ✗ Không tạo được Leftnote/Beamer:", e)
 

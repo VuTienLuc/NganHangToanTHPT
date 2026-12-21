@@ -459,7 +459,7 @@ def bien_dich_thu_muc(thu_muc_de, in_ra=print):
         in_ra(f"  {'✓' if ok else '✗ lỗi (xem tex/' + f[:-4] + '.log)'} {f[:-4]}")
     gop_pdf_ma_de(thu_muc_de, in_ra, pdfl)
     # bản Leftnote (lề ghi chú) và Beamer trình chiếu sửa bài (trắng / xanh) cho từng mã đề
-    phu = sorted(f for f in os.listdir(tex) if re.match(r"(Leftnote|BeamerTrang|BeamerXanh|TrinhChieu)_\d+\.tex$", f))
+    phu = sorted(f for f in os.listdir(tex) if re.match(r"(Leftnote|BeamerTrang|BeamerXanh|TrinhChieu|DienThoai|DienThoaiLG)_\d+\.tex$", f))
     if phu:
         in_ra(f"Biên dịch {len(phu)} file Leftnote / Beamer…")
     for f in phu:
