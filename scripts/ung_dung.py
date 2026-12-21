@@ -841,7 +841,7 @@ def bai_giang_pdf(d, log):
     mt = dict(d.get("mt") or {})
     mt.update({"ten": ten_khong_dau((d.get("slug") or "bai_giang") + "_baigiang", 60), "so_ma_de": len(bo),
                "ma_de_bat_dau": int(d.get("bat_dau") or 101), "moi_ma_de_cau_khac_nhau": len(bo) > 1, "chon_san": bo,
-               "xao_cau": False, "xao_phuong_an": False, "xao_y_dung_sai": False, "xuat_beamer": True, "xuat_leftnote": False,
+               "xao_cau": False, "xao_phuong_an": False, "xao_y_dung_sai": False, "xuat_beamer": True, "beamer_tat_ca": True, "xuat_leftnote": False,
                "xuat_word": False, "xuat_word_k12": False, "xuat_word_de": False, "de_cuong": False})
     mt.pop("tranh_ma", None)
     p = os.path.join(GOC, "du-lieu", "_ma_tran_tam.json")

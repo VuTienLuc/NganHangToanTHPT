@@ -208,7 +208,7 @@ def khung_cau(so, loai, tieu_phan, p, dap_an, xanh):
             fr += (f"\\begin{{frame}}[t,allowframebreaks]{{Lời giải câu {so}}}{{{dap}}}{hu}\n\\large\n{lg}\n\\end{{frame}}\n")
     return fr
 
-def tao_beamer(thu_muc_de, kieu="trang", khung_de="2/3"):
+def tao_beamer(thu_muc_de, kieu="trang", khung_de="2/3", tat_ca=False):
     tex = os.path.join(thu_muc_de, "tex")
     du_lieu = json.load(open(os.path.join(tex, "_k12_cau.json"), encoding="utf-8"))
     try:
@@ -216,7 +216,10 @@ def tao_beamer(thu_muc_de, kieu="trang", khung_de="2/3"):
     except OSError:
         tt = {}
     ra = []
-    for ma_de, ds in du_lieu.items():
+    cac_ma = list(du_lieu.items())
+    if not tat_ca:                      # mặc định chỉ xuất Beamer cho mã đề đầu tiên (vd 101) cho gọn
+        cac_ma = cac_ma[:1]
+    for ma_de, ds in cac_ma:
         than = [dau_beamer(tex, kieu, tt, ma_de, khung_de)]
         than.append(r"""\begin{frame}[plain]\centering\vspace*{1.2cm}
 {\large """ + tho(tt.get("truong") or "") + r"""}\par\bigskip
@@ -272,11 +275,11 @@ def tao_leftnote(thu_muc_de):
         ra.append(ten)
     return ra
 
-def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3"):
+def xuat(thu_muc_de, leftnote=True, beamer=True, in_ra=print, khung_de="2/3", tat_ca=False):
     ds = []
     if leftnote:
         ds += tao_leftnote(thu_muc_de)
     if beamer:
-        ds += tao_beamer(thu_muc_de, "trang", khung_de) + tao_beamer(thu_muc_de, "xanh", khung_de)
+        ds += tao_beamer(thu_muc_de, "trang", khung_de, tat_ca) + tao_beamer(thu_muc_de, "xanh", khung_de, tat_ca)
     in_ra(f"Đã tạo {len(ds)} file Leftnote/Beamer trong tex/ (biên dịch cùng đề PDF).")
     return ds
