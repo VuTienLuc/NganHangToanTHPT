@@ -1500,6 +1500,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <select id="tm-sap" title="Sắp xếp"><option value="moi">Mới nhất</option><option value="cu">Cũ nhất</option><option value="ten">Tên A → Z</option></select>
     <label class="hop" title="Các bộ cùng tên trong một chương/kỳ (… (2), (3)) gộp thành một dòng — mở ra để chọn bản cũ"><input type="checkbox" id="tm-gop" checked> Gộp bản trùng tên</label>
     <button id="tm-sx" title="Sắp xếp thư mục đề cũ vào cấu trúc Lớp → Chương / Kỳ (chỉ di chuyển, hoàn tác được)">🧹 Sắp xếp</button>
+    <button id="tm-rac" title="Chỉ giữ lại các bộ đã ghim ⭐; mọi bộ khác chuyển vào de-da-ra/_cu (không xoá hẳn)">🗑 Dọn rác (chỉ giữ ⭐)</button>
     <button id="tm-goc" title="Mở thư mục de-da-ra trong Finder">📂 de-da-ra</button>
     <button id="tm-dong">Đóng</button></div>
   <div class="tm-than"><nav id="tm-khu"></nav><main id="tm-ds"></main></div>
@@ -3149,6 +3150,10 @@ $("#nut-thu-muc").onclick=()=>moTM();
 $("#tm-dong").onclick=()=>$("#hop-tm").style.display="none";
 $("#tm-goc").onclick=()=>api("/api/mo",{duong_dan:"de-da-ra"});
 $("#tm-sx").onclick=()=>moSapXep();
+$("#tm-rac").onclick=async()=>{const x=await api("/api/thu-muc-de",{viec:"don_rac_xem"});
+  if(!x.so_bo){alert("Không có gì để dọn: mọi bộ đều đã ghim ⭐.");return}
+  if(!confirm(`Dọn ${x.so_bo} bộ chưa ghim ⭐ (khoảng ${(x.kb/1024).toFixed(1)} MB), giữ lại ${x.giu} bộ đã ghim.\n\nCác bộ này được chuyển vào de-da-ra/_cu, không xoá hẳn. Tiếp tục?`))return;
+  const r=await api("/api/thu-muc-de",{viec:"don_rac"});alert(`Đã dọn ${r.so_bo} bộ vào ${r.thu_muc}`);moTM(await api("/api/thu-muc-de",{viec:"ds"}))};
 let tmHen=0;$("#tm-tim").oninput=()=>{clearTimeout(tmHen);tmHen=setTimeout(tmVe,120)};
 $("#tm-tim").onkeydown=e=>{if(e.key==="Escape"&&e.target.value){e.target.value="";tmVe();e.stopPropagation()}
   if(e.key==="Enter"){const c=$("#tm-ds .tm-bo .chip");if(c)c.click()}};

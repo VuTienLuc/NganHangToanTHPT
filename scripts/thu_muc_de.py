@@ -189,3 +189,33 @@ def cat(p):
     d["ghi"].pop(p, None)
     _ghi_tm(d)
     return os.path.relpath(dich, GOC)
+
+
+def don_rac(thuc_hien=False):
+    """Dọn rác: mọi bộ KHÔNG ghim ⭐ chuyển vào de-da-ra/_cu/_don_rac_<giờ>/<đường dẫn cũ> (không xoá). thuc_hien=False → chỉ liệt kê."""
+    tm = _doc_tm()
+    ghim_ = set(tm["ghim"])
+    ds = [b for b in danh_sach()["bo"] if b["p"] not in ghim_]
+    kb = sum(f["kb"] for b in ds for f in b["tep"])
+    if not thuc_hien:
+        return {"so_bo": len(ds), "kb": kb, "ds": [b["p"] for b in ds[:12]], "giu": len(ghim_)}
+    dich_goc = os.path.join(RA, "_cu", time.strftime("_don_rac_%Y%m%d_%H%M%S"))
+    n = 0
+    for b in ds:
+        a = _an_toan(b["p"])
+        rel = os.path.relpath(a, RA)
+        dich = os.path.join(dich_goc, rel)
+        os.makedirs(dich, exist_ok=True)
+        if len(rel.split(os.sep)) == 1:                # thư mục gốc kiểu TrinhChieu/: chỉ chuyển các file kết quả
+            for f in b["tep"]:
+                shutil.move(os.path.join(a, f["ten"]), os.path.join(dich, f["ten"]))
+        else:
+            shutil.rmtree(dich)
+            shutil.move(a, dich)
+        n += 1
+        d = os.path.dirname(a)
+        while os.path.realpath(d) != os.path.realpath(RA) and os.path.isdir(d) and not os.listdir(d):
+            os.rmdir(d); d = os.path.dirname(d)         # gỡ thư mục cha đã rỗng
+    tm["ghi"] = {k: v for k, v in tm["ghi"].items() if k in ghim_}
+    _ghi_tm(tm)
+    return {"so_bo": n, "kb": kb, "thu_muc": os.path.relpath(dich_goc, GOC), "giu": len(ghim_)}

@@ -1074,6 +1074,9 @@ class XuLy(BaseHTTPRequestHandler):
             if u.path == "/api/thu-muc-de":  # cây thư mục đề + sắp xếp thư mục cũ theo lớp / chương / kỳ
                 import sap_xep_de as SX
                 v = d.get("viec") or "xem"
+                if v in ("don_rac_xem", "don_rac"):
+                    import thu_muc_de as TM
+                    return self.gui(200, {"ok": True, **TM.don_rac(v == "don_rac")})
                 if v in ("ds", "ghim", "ghi", "cat"):          # giao diện Thư mục đề theo lớp
                     import thu_muc_de as TM
                     try:
