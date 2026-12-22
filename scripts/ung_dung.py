@@ -1196,7 +1196,9 @@ class XuLy(BaseHTTPRequestHandler):
                         if viec.startswith("tu-luan-vdm-"):      # 📘 phiếu ví dụ mẫu (TB – khá): ví dụ có lời giải | 3 câu tương tự, 2 trang A4
                             import vi_du_mau as VM
                             v = viec[12:]
-                            pv = lambda: VM.prompt(d.get("lop") or "", d.get("bai") or "", d.get("so_dang") or 4, d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "")
+                            pv = lambda: VM.prompt(d.get("lop") or "", d.get("bai") or "", d.get("so_dang") or 4, d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "", d.get("muc") or "tb_kha", bool(d.get("tai_lieu")))
+                            if v == "ai" and d.get("tai_lieu") and not tep and not (d.get("de_go") or "").strip():
+                                raise ValueError("Chế độ lấy từ tài liệu: thầy đính kèm PDF / ảnh hoặc dán đề trước.")
                             if v == "prompt":
                                 return self.gui(200, {"ok": True, "prompt": pv()})
                             if v == "ai":
@@ -1204,7 +1206,12 @@ class XuLy(BaseHTTPRequestHandler):
                                 van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(pv(), tep=tep or None)
                                 return self.gui(200, {"ok": True, "json": van, "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
                             if v == "nhap":
-                                dl = VM.chuan(TL.trich_json(d.get("json") or "")); loi, cb = VM.kiem_tra(dl)
+                                if "Chưa thấy tài liệu" in (d.get("json") or "")[:300] and "{" not in d["json"]:
+                                    raise ValueError("AI báo chưa thấy tài liệu: thầy đính kèm lại PDF / ảnh rồi thử lại.")
+                                js = TL.trich_json(d.get("json") or "")
+                                if d.get("tai_lieu"):
+                                    js["tai_lieu"] = True
+                                dl = VM.chuan(js); loi, cb = VM.kiem_tra(dl)
                                 return self.gui(200, {"ok": not loi, "du_lieu": dl, "canh_bao": cb, "loi": "; ".join(loi[:5])})
                             if v in ("pdf", "xem"):
                                 r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem")

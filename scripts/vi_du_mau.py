@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""📘 PHIẾU VÍ DỤ MẪU (học sinh trung bình – khá): kiến thức trọng tâm → mỗi dạng một hàng 2 cột song song:
+"""📘 PHIẾU VÍ DỤ MẪU (hai mức: trung bình – khá, khá – giỏi): kiến thức trọng tâm → mỗi dạng một hàng 2 cột song song:
 cột TRÁI = ví dụ mẫu có lời giải từng bước, cột PHẢI = 3 câu tương tự có dòng chấm để làm. Ép vừa 2 trang A4.
 
 JSON: {"ten":"…","lop":10,"bai":"…","kien_thuc":["…"],
        "dang":[{"ten":"…","vi_du":{"de":"…","hinh":"","loi_giai":["bước 1","bước 2"],"dap_so":"…"},
                 "tuong_tu":[{"de":"…","hinh":"","dap_so":"…","loi_giai":"…"}, …3 câu]}]}
+
+Chế độ "tai_lieu": mọi câu PHẢI lấy từ PDF / ảnh / đề thầy đưa; mỗi câu có "nguon" (trang, số câu) để thầy đối chiếu,
+tài liệu không đủ thì để thiếu và ghi vào "ghi_chu_ai", không tự chế câu.
 
 Cách ép trang: đo chiều cao thật của từng khối bằng một lần biên dịch, chọn cỡ chữ lớn nhất mà vừa 2 trang với chỗ viết đủ rộng,
 rồi chia đều phần giấy còn lại thành dòng chấm → hai trang luôn đầy, không có hàng nào bị cắt đôi."""
@@ -15,6 +18,9 @@ import tu_luan as TL
 CAO, RONG, KHE = 27.2, 18.8, 0.25                       # phần in được (cm) và khe giữa hai hàng
 COT = 9.1
 NAC = [(12, 2.6), (11, 2.6), (11, 1.95), (10, 1.95), (10, 1.3), (9, 1.3), (8, 1.3), (8, 0.65)]   # (cỡ chữ, chỗ viết tối thiểu mỗi câu – cm)
+
+
+MUC = {"tb_kha": "TRUNG BÌNH – KHÁ", "kha_gioi": "KHÁ – GIỎI"}
 
 
 def _s(v):
@@ -34,10 +40,11 @@ def chuan(dl):
         v = d.get("vi_du") if isinstance(d.get("vi_du"), dict) else {}
         tt = [x if isinstance(x, dict) else {"de": x} for x in (d.get("tuong_tu") if isinstance(d.get("tuong_tu"), list) else [])]
         ds.append({"ten": str(d.get("ten") or "").strip(),
-                   "vi_du": {"de": _s(v.get("de")), "hinh": str(v.get("hinh") or "").strip(), "loi_giai": _buoc(v.get("loi_giai")), "dap_so": _s(v.get("dap_so"))},
-                   "tuong_tu": [{"de": _s(x.get("de")), "hinh": str(x.get("hinh") or "").strip(), "dap_so": _s(x.get("dap_so")), "loi_giai": " ".join(_buoc(x.get("loi_giai")))} for x in tt if _s(x.get("de"))]})
+                   "vi_du": {"de": _s(v.get("de")), "hinh": str(v.get("hinh") or "").strip(), "loi_giai": _buoc(v.get("loi_giai")), "dap_so": _s(v.get("dap_so")), "nguon": str(v.get("nguon") or "").strip()},
+                   "tuong_tu": [{"de": _s(x.get("de")), "hinh": str(x.get("hinh") or "").strip(), "dap_so": _s(x.get("dap_so")), "loi_giai": " ".join(_buoc(x.get("loi_giai"))), "nguon": str(x.get("nguon") or "").strip()} for x in tt if _s(x.get("de"))]})
     kt = dl.get("kien_thuc") if isinstance(dl.get("kien_thuc"), list) else []
-    return {"ten": str(dl.get("ten") or "Phiếu ví dụ mẫu").strip(), "lop": dl.get("lop"), "bai": str(dl.get("bai") or "").strip(), "kien_thuc": [_s(x) for x in kt if _s(x)], "dang": ds}
+    return {"ten": str(dl.get("ten") or "Phiếu ví dụ mẫu").strip(), "lop": dl.get("lop"), "bai": str(dl.get("bai") or "").strip(), "muc": dl.get("muc") if dl.get("muc") in MUC else "tb_kha",
+            "tai_lieu": bool(dl.get("tai_lieu")), "ghi_chu_ai": str(dl.get("ghi_chu_ai") or "").strip(), "kien_thuc": [_s(x) for x in kt if _s(x)], "dang": ds}
 
 
 def kiem_tra(dl):
@@ -70,6 +77,10 @@ def kiem_tra(dl):
             cb.append(f"dạng {i} có {len(d['tuong_tu'])} câu tương tự (mẫu là 3)")
         for k, c in enumerate(d["tuong_tu"], 1):
             soat(f"Dạng {i}, câu {i}.{k}", c)
+    if dl["tai_lieu"]:
+        thieu = [t for i, d in enumerate(dl["dang"], 1) for t, c in [(f"ví dụ {i}", d["vi_du"])] + [(f"{i}.{k}", c) for k, c in enumerate(d["tuong_tu"], 1)] if not c["nguon"]]
+        if thieu:
+            cb.append("chưa rõ lấy từ đâu trong tài liệu: " + ", ".join(thieu) + " — thầy đối chiếu lại")
     return loi, cb
 
 
@@ -260,34 +271,65 @@ def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False):
 
 
 # ---------------------------------------------------------------- prompt + mẫu đã lưu
-def prompt(lop="", bai="", so_dang=4, de_go="", co_tep=False, ghi_chu=""):
+YC_MUC = {
+    "tb_kha": {"dang": "mức thông hiểu đến vận dụng vừa sức", "buoc": "3–5 bước, mỗi bước 1–2 dòng, nêu rõ dùng công thức nào; không nhảy bước",
+               "kt": "4–6 ý NGẮN (định nghĩa, công thức, điều kiện, chỗ hay nhầm)", "vd": "một ví dụ mẫu tiêu biểu, số đẹp",
+               "tt": "câu 1 chỉ đổi số liệu; câu 2 đổi cách hỏi hoặc dấu / hệ số; câu 3 nhích thêm một bước hoặc gắn thực tế đơn giản"},
+    "kha_gioi": {"dang": "mức vận dụng đến vận dụng cao, có ít nhất một dạng phối hợp nhiều kiến thức hoặc chứa tham số", "buoc": "4–6 bước, mỗi bước 1–2 dòng; nêu ý tưởng then chốt (vì sao đặt / biến đổi như vậy), bỏ qua phép tính vụn vặt",
+                 "kt": "4–6 ý NGẮN (công thức, kết quả mở rộng hay dùng, dấu hiệu nhận dạng, bẫy điều kiện)", "vd": "một ví dụ mẫu có chiều sâu, cần suy luận chứ không chỉ thay công thức",
+                 "tt": "câu 1 cùng độ khó với ví dụ; câu 2 đổi giả thiết, thêm tham số hoặc hỏi ngược; câu 3 vận dụng cao hoặc bài toán thực tế cần lập mô hình"}}
+
+
+def prompt(lop="", bai="", so_dang=4, de_go="", co_tep=False, ghi_chu="", muc="tb_kha", tai_lieu=False):
     so_dang = max(1, min(6, int(so_dang or 4)))
-    nguon = f"Lớp {lop or '…'} – {bai or '(xác định theo tài liệu dưới đây)'}, sách Kết nối tri thức với cuộc sống (GDPT 2018)."
-    if co_tep or de_go.strip():
-        nguon += " Bám sát tài liệu của thầy" + (" trong ảnh / PDF đính kèm" if co_tep else "") + "; ví dụ có sẵn thì giữ nguyên số liệu."
-    if de_go.strip():
-        nguon += "\n---\n" + de_go.strip() + "\n---"
-    return f"""Bạn là giáo viên Toán THPT giàu kinh nghiệm. Hãy soạn PHIẾU VÍ DỤ MẪU cho học sinh TRUNG BÌNH – KHÁ: đọc ví dụ có lời giải ở cột trái rồi tự làm 3 câu tương tự ở cột phải. Phiếu in vừa 2 trang A4 nên viết gọn.
+    muc = muc if muc in MUC else "tb_kha"; y = YC_MUC[muc]
+    van = "\n--- VĂN BẢN THẦY DÁN ---\n" + de_go.strip() + "\n--- HẾT ---" if de_go.strip() else ""
+    if tai_lieu:
+        nguon = ("CHỈ DÙNG TÀI LIỆU CỦA THẦY: " + " và ".join(([ "ảnh / PDF đính kèm"] if co_tep or not van else []) + (["văn bản dán bên dưới"] if van else [])) + "."
+                 + (f" Trọng tâm cần lấy: lớp {lop}, {bai}." if bai else "") + van
+                 + """
+
+QUY TẮC BẮT BUỘC VỀ NGUỒN (ưu tiên hơn mọi yêu cầu khác)
+- Đọc HẾT tài liệu trước khi chọn. Mọi đề bài (ví dụ mẫu và câu tương tự) phải là câu CÓ THẬT trong tài liệu, chép đúng số liệu, kí hiệu, yêu cầu. KHÔNG tự chế câu, KHÔNG đổi số, KHÔNG lấy câu từ nơi khác. Chỉ được bỏ số thứ tự câu, bỏ các phương án A, B, C, D (chuyển thành câu hỏi tự luận) hoặc tách lấy một ý của câu nhiều ý.
+- Mỗi câu ghi "nguon": vị trí trong tài liệu, vd "trang 2, Câu 5" hoặc "ảnh 1, Bài 3b".
+- Kiến thức trọng tâm lấy từ phần lí thuyết của tài liệu; tài liệu không có thì chỉ tóm tắt đúng những kiến thức các câu đã chọn cần dùng.
+- Lời giải: tài liệu có lời giải thì theo cách giải đó và trình bày gọn lại; không có thì tự giải. Đáp án trong tài liệu mà sai thì ghi đáp án đúng và nói rõ trong "ghi_chu_ai".
+- Tài liệu không đủ câu: lấy ít câu hơn, bớt dạng (mỗi dạng cần ít nhất 1 ví dụ và 1 câu tương tự) và ghi vào "ghi_chu_ai" còn thiếu gì. Chỗ mờ, không đọc chắc chắn thì bỏ câu đó, không đoán; ghi vào "ghi_chu_ai".
+- Không mở được / không thấy tài liệu: KHÔNG soạn, chỉ trả lời "Chưa thấy tài liệu".""")
+        yc_dang = f'tối đa {so_dang} dạng có trong tài liệu, gom các câu cùng dạng với nhau, xếp từ dễ đến khó; ưu tiên câu ở {y["dang"]}.'
+        yc_vd = "chọn trong tài liệu câu tiêu biểu nhất của dạng (ưu tiên câu đã có lời giải)."
+        yc_tt = "3 câu KHÁC cùng dạng lấy từ tài liệu (không trùng ví dụ, không trùng nhau), xếp từ dễ đến khó; không đủ 3 thì để ít hơn."
+    else:
+        nguon = f"Lớp {lop or '…'} – {bai or '(xác định theo tài liệu dưới đây)'}, sách Kết nối tri thức với cuộc sống (GDPT 2018)."
+        if co_tep or van:
+            nguon += " Tham khảo tài liệu của thầy" + (" trong ảnh / PDF đính kèm" if co_tep else "") + "; ví dụ có sẵn thì giữ nguyên số liệu, thiếu thì soạn thêm." + van
+        yc_dang = f"đúng {so_dang} dạng trọng tâm của bài, xếp từ dễ đến khó, {y['dang']}."
+        yc_vd = y["vd"] + "."
+        yc_tt = f"ĐÚNG 3 câu cùng dạng với ví dụ: {y['tt']}. Đề ngắn, mỗi câu một yêu cầu."
+    ng = ', "nguon": "trang …, câu …"' if tai_lieu else ""
+    cau = f'{{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": "…"{ng}}}'
+    dau = ' "tai_lieu": true, "ghi_chu_ai": "",\n' if tai_lieu else ""
+    return f"""Bạn là giáo viên Toán THPT giàu kinh nghiệm. Hãy soạn PHIẾU VÍ DỤ MẪU cho học sinh {MUC[muc]}: đọc ví dụ có lời giải ở cột trái rồi tự làm 3 câu tương tự ở cột phải. Phiếu in vừa 2 trang A4 nên viết gọn.
 
 NGUỒN: {nguon}
 {('GHI CHÚ CỦA THẦY: ' + ghi_chu.strip()) if ghi_chu.strip() else ''}
 YÊU CẦU
-1. "kien_thuc": 4–6 ý NGẮN (định nghĩa, công thức, điều kiện, chỗ hay nhầm) đủ để làm các dạng bên dưới.
-2. "dang": đúng {so_dang} dạng trọng tâm của bài, xếp từ dễ đến khó, mức thông hiểu đến vận dụng vừa sức.
-3. "vi_du": một ví dụ mẫu tiêu biểu, số đẹp. "loi_giai" là danh sách 3–5 bước, mỗi bước 1–2 dòng, nêu rõ dùng công thức nào; không gộp nhảy bước, không ghi chữ "Bước 1" (app tự đánh B1, B2…).
-4. "tuong_tu": ĐÚNG 3 câu cùng dạng với ví dụ: câu 1 chỉ đổi số liệu; câu 2 đổi cách hỏi hoặc dấu / hệ số; câu 3 nhích thêm một bước hoặc gắn thực tế đơn giản. Đề ngắn, mỗi câu một yêu cầu.
+1. "kien_thuc": {y['kt']} đủ để làm các dạng bên dưới.
+2. "dang": {yc_dang}
+3. "vi_du": {yc_vd} "loi_giai" là danh sách {y['buoc']}; không ghi chữ "Bước 1" (app tự đánh B1, B2…).
+4. "tuong_tu": {yc_tt}
 5. Mỗi câu tương tự có "dap_so" và "loi_giai" thật ngắn (1–2 dòng, cho giáo viên). Tự giải lại để chắc chắn đáp số đúng.
 6. Công thức viết LaTeX trong $...$ (số dấu $ chẵn). Trong JSON mọi dấu gạch chéo ngược viết đôi: \\\\frac, \\\\sqrt.
-7. Cần hình thì viết TikZ đầy đủ \\\\begin{{tikzpicture}} … \\\\end{{tikzpicture}} vào "hinh" (rộng tối đa 5 cm); không cần thì để "".
+7. Cần hình thì viết TikZ đầy đủ \\\\begin{{tikzpicture}} … \\\\end{{tikzpicture}} vào "hinh" (rộng tối đa 5 cm){'; hình trong tài liệu thì vẽ lại cho đúng' if tai_lieu else ''}; không cần thì để "".
 8. Chỉ trả về MỘT khối JSON hợp lệ, không giải thích thêm.
 
 ```json
-{{"ten": "Phiếu ví dụ mẫu – tên bài", "lop": {lop or 10}, "bai": "{bai or 'Bài … : tên bài'}",
- "kien_thuc": ["…", "…"],
+{{"ten": "Phiếu ví dụ mẫu – tên bài", "lop": {lop or 10}, "bai": "{bai or 'Bài … : tên bài'}", "muc": "{muc}",
+{dau} "kien_thuc": ["…", "…"],
  "dang": [
   {{"ten": "tên dạng toán ngắn",
-   "vi_du": {{"de": "…", "hinh": "", "loi_giai": ["…", "…", "…"], "dap_so": "…"}},
-   "tuong_tu": [{{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": "…"}}, {{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": "…"}}, {{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": "…"}}]}}
+   "vi_du": {{"de": "…", "hinh": "", "loi_giai": ["…", "…", "…"], "dap_so": "…"{ng}}},
+   "tuong_tu": [{cau}, {cau}, {cau}]}}
  ]}}
 ```"""
 
@@ -311,7 +353,7 @@ def ds():
         if f.endswith(".json"):
             try:
                 x = json.load(open(os.path.join(_kho(), f), encoding="utf-8"))
-                ra.append({"tep": f, "ten": x.get("ten"), "lop": x.get("lop"), "so_dang": len(x.get("dang") or []), "tao": x.get("tao") or ""})
+                ra.append({"tep": f, "ten": x.get("ten"), "lop": x.get("lop"), "muc": MUC.get(x.get("muc"), MUC["tb_kha"]).lower(), "so_dang": len(x.get("dang") or []), "tao": x.get("tao") or ""})
             except (OSError, ValueError):
                 pass
     return sorted(ra, key=lambda x: x["tao"], reverse=True)
