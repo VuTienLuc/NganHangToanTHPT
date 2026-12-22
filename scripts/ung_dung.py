@@ -1214,7 +1214,8 @@ class XuLy(BaseHTTPRequestHandler):
                                 dl = VM.chuan(js); loi, cb = VM.kiem_tra(dl)
                                 return self.gui(200, {"ok": not loi, "du_lieu": dl, "canh_bao": cb, "loi": "; ".join(loi[:5])})
                             if v in ("pdf", "xem"):
-                                r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem", bool(d.get("dong_ke", True)))
+                                r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem", bool(d.get("dong_ke", True)),
+                                            dap_so=bool(d.get("dap_so", True)), in_qr=bool(d.get("in_qr")), qr_url=d.get("qr_url") or "", luu_drive=d.get("luu_drive") or "", mat_khau=d.get("mat_khau") or "", thu_muc_drive=d.get("thu_muc_drive") or "")
                                 return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r["ds"]], "trang": r["trang"], "chu": r["chu"], "canh_bao": r["canh_bao"], "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                             if v == "luu":
                                 VM.luu(d["du_lieu"]); return self.gui(200, {"ok": True, "ds": VM.ds()})

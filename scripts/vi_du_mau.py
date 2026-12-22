@@ -41,7 +41,7 @@ def chuan(dl):
         tt = [x if isinstance(x, dict) else {"de": x} for x in (d.get("tuong_tu") if isinstance(d.get("tuong_tu"), list) else [])]
         ds.append({"ten": str(d.get("ten") or "").strip(),
                    "vi_du": {"de": _s(v.get("de")), "hinh": str(v.get("hinh") or "").strip(), "loi_giai": _buoc(v.get("loi_giai")), "dap_so": _s(v.get("dap_so")), "nguon": str(v.get("nguon") or "").strip()},
-                   "tuong_tu": [{"de": _s(x.get("de")), "hinh": str(x.get("hinh") or "").strip(), "dap_so": _s(x.get("dap_so")), "loi_giai": " ".join(_buoc(x.get("loi_giai"))), "nguon": str(x.get("nguon") or "").strip()} for x in tt if _s(x.get("de"))]})
+                   "tuong_tu": [{"de": _s(x.get("de")), "hinh": str(x.get("hinh") or "").strip(), "dap_so": _s(x.get("dap_so")), "loi_giai": _buoc(x.get("loi_giai")), "nguon": str(x.get("nguon") or "").strip()} for x in tt if _s(x.get("de"))]})
     kt = dl.get("kien_thuc") if isinstance(dl.get("kien_thuc"), list) else []
     return {"ten": str(dl.get("ten") or "Phiếu ví dụ mẫu").strip(), "lop": dl.get("lop"), "bai": str(dl.get("bai") or "").strip(), "muc": dl.get("muc") if dl.get("muc") in MUC else "tb_kha",
             "tai_lieu": bool(dl.get("tai_lieu")), "ghi_chu_ai": str(dl.get("ghi_chu_ai") or "").strip(), "kien_thuc": [_s(x) for x in kt if _s(x)], "dang": ds}
@@ -112,10 +112,25 @@ def _dau(dl, pt):
             "\\newcommand{\\cham}[1]{\\nointerlineskip\\cleaders\\vbox to 0.65cm{\\vfil\\hbox to\\hsize{\\color{black!55}\\dotfill}}\\vskip#1\\relax\\nointerlineskip\\hbox{}}\n")
 
 
-def _khoi_dau(dl, truong):
-    t = "\\begin{minipage}{\\textwidth}{\\centering" + (f"{{\\small\\bfseries {TL._tx(truong)}}}\\par" if (truong or "").strip() else "")
+def _qr(url):
+    return "\\qrcode[height=1.8cm,level=L]{" + re.sub(r"([%#])", r"\\\1", url) + "}"
+
+
+def _dap_so_nguoc(dl):
+    """Dải đáp số in ngược ở cuối phiếu: làm xong mới xoay tờ giấy để dò."""
+    ds = [f"\\mbox{{\\textbf{{{i}.{k}.}}~{c['dap_so']}}}" for i, d in enumerate(dl["dang"], 1) for k, c in enumerate(d["tuong_tu"], 1) if c["dap_so"]]
+    if not ds:
+        return ""
+    return ("\\rotatebox{180}{\\begin{minipage}{\\textwidth}\\footnotesize\\raggedright{\\color{black!45}\\hrule}\\vspace{2pt}\\textbf{Đáp số} \\textit{(làm xong mới xoay tờ giấy để dò)}:\\quad "
+            + " \\quad\n".join(ds) + "\\end{minipage}}")
+
+
+def _khoi_dau(dl, truong, qr=""):
+    rong = "\\dimexpr\\textwidth-2.5cm\\relax" if qr else "\\textwidth"
+    t = "\\begin{minipage}{\\textwidth}\\begin{minipage}[c]{" + rong + "}{\\centering" + (f"{{\\small\\bfseries {TL._tx(truong)}}}\\par" if (truong or "").strip() else "")
     t += f"{{\\large\\bfseries\\color{{xanhDam}} {TL._tx(dl['ten'])}}}\\par" + (f"{{\\small {TL._tx(dl['bai'])}}}\\par" if dl["bai"] and dl["bai"].lower() not in dl["ten"].lower() else "") + "}\n"
-    t += "\\vspace{4pt}{\\small Họ và tên: \\dotfill\\ Lớp: \\makebox[2.2cm]{\\dotfill}}\\par\n"
+    t += "\\vspace{4pt}{\\small Họ và tên: \\dotfill\\ Lớp: \\makebox[2.2cm]{\\dotfill}}\\end{minipage}"
+    t += ("\\hfill\\begin{minipage}[c]{2.2cm}\\centering " + _qr(qr) + "\\\\[1pt]{\\tiny Quét xem lời giải}\\end{minipage}" if qr else "") + "\\par\n"
     if dl["kien_thuc"]:
         t += ("\\vspace{4pt}\\fcolorbox{xanhDam!60}{xanhDam!5}{\\begin{minipage}{\\dimexpr\\textwidth-9pt\\relax}\\textbf{\\color{xanhDam}KIẾN THỨC TRỌNG TÂM}"
               + ("\\setlength{\\multicolsep}{1pt}\\begin{multicols}{2}\\raggedcolumns" if len(dl["kien_thuc"]) >= 4 else "") + "\\begin{itemize}\n" + "\n".join("\\item " + k for k in dl["kien_thuc"]) + "\n\\end{itemize}"
@@ -127,25 +142,25 @@ def _thanh(i, d):
     return ("\\colorbox{xanhDam}{\\begin{minipage}{\\dimexpr\\textwidth-8pt\\relax}\\color{white}\\textbf{Dạng " + f"{i}. {TL._tx(d['ten'])}" + "}\\hfill{\\small Ví dụ mẫu \\textbar\\ Luyện tập tương tự}\\end{minipage}}")
 
 
-def tex_do(dl, pt, truong):
+def tex_do(dl, pt, truong, qr="", cuoi=""):
     """Tài liệu chỉ để ĐO: in ra log chiều cao (pt) của từng khối."""
     t = _dau(dl, pt) + "\\newsavebox\\hop\\newcommand{\\doCao}[1]{\\typeout{CAO #1 \\the\\dimexpr\\ht\\hop+\\dp\\hop\\relax}}\n\\begin{document}\n"
     def do(ten, nd):
         return f"\\typeout{{KHOI {ten}}}\\sbox\\hop{{{nd}}}\\doCao{{{ten}}}\n"
     mp = lambda nd: f"\\begin{{minipage}}[t]{{{COT}cm}}\\vspace{{0pt}}{nd}\\end{{minipage}}"
-    t += do("dau", _khoi_dau(dl, truong))
+    t += do("dau", _khoi_dau(dl, truong, qr)) + (do("cuoi", cuoi) if cuoi else "")
     for i, d in enumerate(dl["dang"], 1):
         t += do(f"thanh{i}", _thanh(i, d)) + do(f"trai{i}", mp(_trai(i, d))) + do(f"phai{i}", mp(_phai(i, d)))
     return t + "x\\end{document}\n"
 
 
-def tex_phieu(dl, pt, truong, gv, trang, dong_ke=True):
+def tex_phieu(dl, pt, truong, gv, trang, dong_ke=True, qr="", cuoi=""):
     """trang = [[(i, cao_hang, cho_viet, thua_trai)…] mỗi trang]"""
     tat = "" if dong_ke else "\\renewcommand{\\cham}[1]{\\vskip#1\\relax\\nointerlineskip\\hbox{}}\n"      # tắt dòng kẻ: vẫn chừa đúng chỗ trống để viết
     t = _dau(dl, pt) + tat + ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {TL._tx(gv)}}}" if (gv or "").strip() else "")
          + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n\\begin{document}\n")
     for p, hang in enumerate(trang):
-        t += "\\newpage\n" if p else _khoi_dau(dl, truong) + f"\\par\\nointerlineskip\\vspace{{{KHE}cm}}\n"
+        t += "\\newpage\n" if p else _khoi_dau(dl, truong, qr) + f"\\par\\nointerlineskip\\vspace{{{KHE}cm}}\n"
         for i, H, viet, thua in hang:
             d = dl["dang"][i - 1]
             trai = _trai(i, d)
@@ -154,6 +169,22 @@ def tex_phieu(dl, pt, truong, gv, trang, dong_ke=True):
             cot = lambda nd: f"\\begin{{minipage}}[t][{H:.3f}cm][t]{{{COT}cm}}\\vspace{{0pt}}{nd}\\end{{minipage}}"
             t += ("\\nointerlineskip" + _thanh(i, d) + "\\par\\nointerlineskip\\vspace{3pt}\n\\hbox to\\textwidth{" + cot(trai) + "\\hfil{\\color{xanhDam!50}\\vrule width 0.5pt}\\hfil "
                   + cot(_phai(i, d, viet)) + f"}}\\par\\nointerlineskip\\vspace{{{KHE}cm}}\n")
+    return t + (cuoi + "\\par\n" if cuoi else "") + "\\end{document}\n"
+
+
+def tex_loi_giai(dl, gv=""):
+    """Lời giải đầy đủ các câu tương tự cho HỌC SINH xem trên điện thoại (qua mã QR): khổ hẹp, một cột, chữ to."""
+    cs = [c for d in dl["dang"] for c in d["tuong_tu"]]
+    t = TL._tien_to(cs, 12) + ("\\usepackage[paperwidth=10.5cm,paperheight=18.5cm,margin=0.6cm,bottom=1.1cm,footskip=0.6cm]{geometry}\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{3pt}\\emergencystretch=3em\n"
+         "\\definecolor{xanhDam}{RGB}{13,71,161}\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {TL._tx(gv)}}}" if (gv or "").strip() else "")
+         + "\\fancyfoot[R]{\\scriptsize\\thepage}\n\\begin{document}\\raggedright\n")
+    t += f"{{\\centering\\textbf{{\\color{{xanhDam}}LỜI GIẢI}}\\par\\textbf{{{TL._tx(dl['ten'])}}}\\par}}\\vspace{{4pt}}\n"
+    for i, d in enumerate(dl["dang"], 1):
+        t += f"\\Needspace{{6\\baselineskip}}\\colorbox{{xanhDam}}{{\\begin{{minipage}}{{\\dimexpr\\textwidth-2\\fboxsep\\relax}}\\color{{white}}\\textbf{{Dạng {i}. {TL._tx(d['ten'])}}}\\end{{minipage}}}}\\par\n"
+        for k, c in enumerate(d["tuong_tu"], 1):
+            t += f"\\Needspace{{4\\baselineskip}}\\textbf{{\\color{{xanhDam}}Câu {i}.{k}.}} {c['de']}{_hinh(c, 4)}\\par\\textit{{\\color{{green!40!black}}Lời giải.}}\\par\\nopagebreak\n"
+            t += "".join(f"{b}\\par\n" for b in c["loi_giai"]) or "(chưa có lời giải)\\par\n"
+            t += (f"\\textbf{{Đáp số:}} {c['dap_so']}\\par\n" if c["dap_so"] else "") + "\\vspace{2pt}{\\color{black!25}\\hrule}\\vspace{4pt}\n"
     return t + "\\end{document}\n"
 
 
@@ -164,7 +195,7 @@ def tex_dap_an(dl, gv=""):
     for i, d in enumerate(dl["dang"], 1):
         t += f"\\Needspace{{3\\baselineskip}}\\textbf{{\\color{{blue!60!black}}Dạng {i}. {TL._tx(d['ten'])}}}\\par\n"
         for k, c in enumerate(d["tuong_tu"], 1):
-            t += f"\\textbf{{{i}.{k}.}} {c['loi_giai']}" + (f" \\textbf{{ĐS:}} {c['dap_so']}" if c["dap_so"] else "") + "\\par\n"
+            t += f"\\textbf{{{i}.{k}.}} {' '.join(c['loi_giai'])}" + (f" \\textbf{{ĐS:}} {c['dap_so']}" if c["dap_so"] else "") + "\\par\n"
     return t + "\\end{multicols}" + (f"{{\\scriptsize Giáo viên: {TL._tx(gv)}}}" if (gv or "").strip() else "") + "\\end{document}\n"
 
 
@@ -184,14 +215,14 @@ def _chay(tex, luot=1):
     return (p if os.path.exists(p) else None), log, tam
 
 
-def _do(dl, pt, truong):
-    p, log, tam = _chay(tex_do(dl, pt, truong))
+def _do(dl, pt, truong, qr="", cuoi=""):
+    p, log, tam = _chay(tex_do(dl, pt, truong, qr, cuoi))
     shutil.rmtree(tam, ignore_errors=True)
     if not p:
         khoi = re.findall(r"KHOI (\w+)", log)
         k = khoi[-1] if khoi else ""
         so = re.sub(r"\D", "", k)
-        noi = "phần đầu / kiến thức trọng tâm" if k == "dau" else f"dạng {so}, " + ("ví dụ mẫu" if k.startswith("trai") else "câu tương tự" if k.startswith("phai") else "tên dạng") if so else "phần khai báo"
+        noi = "phần đầu / kiến thức trọng tâm" if k == "dau" else "đáp số các câu tương tự" if k == "cuoi" else f"dạng {so}, " + ("ví dụ mẫu" if k.startswith("trai") else "câu tương tự" if k.startswith("phai") else "tên dạng") if so else "phần khai báo"
         loi = [x for x in log.splitlines() if x.startswith("!")][:2]
         raise RuntimeError(f"Lỗi LaTeX ở {noi}: " + " | ".join(loi or ["xem lại công thức / hình"]))
     return {a: float(b) / 28.4528 for a, b in re.findall(r"CAO (\w+) ([\d.]+)pt", log)}
@@ -203,10 +234,12 @@ def _xep(dl, h, viet_min, so_trang=2):
     can = []
     for i, d in enumerate(dl["dang"], 1):
         can.append((h[f"thanh{i}"] + 0.11 + KHE, max(h[f"trai{i}"], h[f"phai{i}"] + viet_min * len(d["tuong_tu"])) + 0.1))
-    cho = [CAO - h["dau"] - KHE - 0.15, CAO - 0.15]
     tot = None
     for c in range(1, n + 1):
         nhom = [list(range(c)), list(range(c, n))]
+        cho = [CAO - h["dau"] - KHE - 0.15, CAO - 0.15]
+        if "cuoi" in h:
+            cho[1 if nhom[1] else 0] -= h["cuoi"] + 0.05          # chừa chỗ cho dải đáp số ở cuối phiếu
         du = [cho[p] - sum(sum(can[i]) for i in g) for p, g in enumerate(nhom)]
         if min(du) < 0:
             continue
@@ -226,7 +259,41 @@ def _xep(dl, h, viet_min, so_trang=2):
     return trang
 
 
-def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False, dong_ke=True):
+def _lam_loi_giai(dl, gv, out, ten, xem_truoc, qr_url, luu_drive, mat_khau, thu_muc_drive, cb):
+    """Tạo file lời giải cho học sinh, đưa lên Drive nếu có cấu hình → (link cho mã QR, [file])."""
+    if qr_url and not re.match(r"https?://\S+$", qr_url):
+        raise ValueError("Link lời giải cho mã QR phải bắt đầu bằng http:// hoặc https:// và không có khoảng trắng.")
+    if xem_truoc:                                           # xem trước: không đẩy file lên Drive, chỉ giữ đúng chỗ mã QR
+        return qr_url or "https://drive.google.com/", []
+    thieu = [f"{i}.{k}" for i, d in enumerate(dl["dang"], 1) for k, c in enumerate(d["tuong_tu"], 1) if not c["loi_giai"]]
+    if thieu:
+        cb.append("câu " + ", ".join(thieu) + " chưa có lời giải trong file quét QR")
+    p, log, tam = _chay(tex_loi_giai(dl, gv), 2)
+    try:
+        if not p:
+            raise RuntimeError("File lời giải bị lỗi LaTeX: " + " | ".join([x for x in log.splitlines() if x.startswith("!")][:2]))
+        f = os.path.join(out, ten + " - Lời giải.pdf"); shutil.copyfile(p, f)
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)
+    da_len = False
+    if luu_drive:
+        try:
+            qr_url = TL.dua_len_drive(f, os.path.basename(f), luu_drive, mat_khau); da_len = True
+        except Exception as e:
+            cb.append(f"không đẩy được lời giải lên Drive ({e})" + ("; mã QR dùng link dự phòng" if qr_url else ""))
+    if thu_muc_drive:
+        if os.path.isdir(os.path.expanduser(thu_muc_drive)):
+            shutil.copyfile(f, os.path.join(os.path.expanduser(thu_muc_drive), os.path.basename(f))); da_len = True
+        else:
+            cb.append("không thấy thư mục Drive trên máy: " + thu_muc_drive)
+    if not qr_url:
+        cb.append("chưa có link lời giải nên phiếu KHÔNG in mã QR")
+    elif not da_len:
+        cb.append("nhớ tải file “Lời giải” lên đúng link của mã QR thì học sinh mới xem được")
+    return qr_url, [f]
+
+
+def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False, dong_ke=True, dap_so=True, in_qr=False, qr_url="", luu_drive="", mat_khau="", thu_muc_drive=""):
     dl = chuan(dl)
     loi, _ = kiem_tra(dl)
     if loi:
@@ -234,27 +301,29 @@ def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False, dong
     nac = [x for x in NAC if co_chu == "auto" or x[0] == int(co_chu)]
     if co_chu != "auto":
         nac = [(int(co_chu), v) for v in (2.6, 1.95, 1.3, 0.65)]
+    out = os.path.join(tempfile.gettempdir(), "vdm_xem") if xem_truoc else os.path.join(os.path.dirname(TL.thu_muc_ra()), "Phiếu ví dụ mẫu")
+    os.makedirs(out, exist_ok=True)
+    ten = TL._ten_tep(time.strftime("%d-%m-%Y ") + dl["ten"].replace("–", "-"))
+    cuoi, ds, cb = _dap_so_nguoc(dl) if dap_so else "", [], []
+    qr, ds_lg = _lam_loi_giai(dl, gv, out, ten, xem_truoc, (qr_url or "").strip(), (luu_drive or "").strip(), mat_khau, (thu_muc_drive or "").strip(), cb) if in_qr else ("", [])
     do, trang = {}, None
     for pt, v in nac:
         if pt not in do:
-            do[pt] = _do(dl, pt, truong)
+            do[pt] = _do(dl, pt, truong, qr, cuoi)
         trang = _xep(dl, do[pt], v)
         if trang:
             break
     if not trang:
         raise ValueError("Nội dung quá dài, không ép vừa 2 trang A4 được: thầy bớt một dạng, rút gọn lời giải mẫu" + ("" if co_chu == "auto" else ", hoặc chọn cỡ chữ Tự chọn") + ".")
-    p, log, tam = _chay(tex_phieu(dl, pt, truong, gv, trang, dong_ke), 2)
+    p, log, tam = _chay(tex_phieu(dl, pt, truong, gv, trang, dong_ke, qr, cuoi), 2)
     try:
         if not p:
             raise RuntimeError("Không biên dịch được: " + " | ".join([x for x in log.splitlines() if x.startswith("!")][:2]))
         m = re.search(r"\((\d+) pages?", log); so = int(m.group(1)) if m else 0
-        out = os.path.join(tempfile.gettempdir(), "vdm_xem") if xem_truoc else os.path.join(os.path.dirname(TL.thu_muc_ra()), "Phiếu ví dụ mẫu")
-        os.makedirs(out, exist_ok=True)
-        ten = TL._ten_tep(time.strftime("%d-%m-%Y ") + dl["ten"].replace("–", "-"))
         dich = os.path.join(out, ten + ".pdf"); shutil.copyfile(p, dich)
     finally:
         shutil.rmtree(tam, ignore_errors=True)
-    ds, cb = [dich], []
+    ds = [dich] + ds_lg
     if pt <= 9:
         cb.append(f"nhiều nội dung nên chữ chỉ còn {pt}pt; bớt một dạng thì chữ to hơn")
     if len(trang) == 1:
@@ -308,7 +377,7 @@ QUY TẮC BẮT BUỘC VỀ NGUỒN (ưu tiên hơn mọi yêu cầu khác)
         yc_vd = y["vd"] + "."
         yc_tt = f"ĐÚNG 3 câu cùng dạng với ví dụ: {y['tt']}. Đề ngắn, mỗi câu một yêu cầu."
     ng = ', "nguon": "trang …, câu …"' if tai_lieu else ""
-    cau = f'{{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": "…"{ng}}}'
+    cau = f'{{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": ["…", "…"]{ng}}}'
     dau = ' "tai_lieu": true, "ghi_chu_ai": "",\n' if tai_lieu else ""
     return f"""Bạn là giáo viên Toán THPT giàu kinh nghiệm. Hãy soạn PHIẾU VÍ DỤ MẪU cho học sinh {MUC[muc]}: đọc ví dụ có lời giải ở cột trái rồi tự làm 3 câu tương tự ở cột phải. Phiếu in vừa 2 trang A4 nên viết gọn.
 
@@ -319,7 +388,7 @@ YÊU CẦU
 2. "dang": {yc_dang}
 3. "vi_du": {yc_vd} "loi_giai" là danh sách {y['buoc']}; không ghi chữ "Bước 1" (app tự đánh B1, B2…).
 4. "tuong_tu": {yc_tt}
-5. Mỗi câu tương tự có "dap_so" và "loi_giai" thật ngắn (1–2 dòng, cho giáo viên). Tự giải lại để chắc chắn đáp số đúng.
+5. Mỗi câu tương tự có "dap_so" và "loi_giai" là danh sách 2–4 bước ngắn, đủ để học sinh tự đối chiếu khi quét mã QR (không chỉ ghi kết quả). Tự giải lại để chắc chắn đáp số đúng.
 6. Công thức viết LaTeX trong $...$ (số dấu $ chẵn). Trong JSON mọi dấu gạch chéo ngược viết đôi: \\\\frac, \\\\sqrt.
 7. Cần hình thì viết TikZ đầy đủ \\\\begin{{tikzpicture}} … \\\\end{{tikzpicture}} vào "hinh" (rộng tối đa 5 cm){'; hình trong tài liệu thì vẽ lại cho đúng' if tai_lieu else ''}; không cần thì để "".
 8. Chỉ trả về MỘT khối JSON hợp lệ, không giải thích thêm.

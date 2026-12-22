@@ -1683,7 +1683,14 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
     <div class="tl-the"><b>3. Xem trước nội dung</b><div id="vd-ds" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div></div>
     <div class="tl-the"><b>4. In phiếu</b>
       <div class="hang" style="margin-top:6px"><input type="text" id="vd-truong" placeholder="Tên trường (đầu phiếu)" style="flex:1;min-width:150px"><input type="text" id="vd-gv" placeholder="Tên giáo viên (chân trang)" style="flex:1;min-width:150px">
-        <label>Cỡ chữ <select id="vd-cc"><option value="auto">Tự chọn (lớn nhất mà vừa 2 trang)</option><option value="12">12pt</option><option value="11">11pt</option><option value="10">10pt</option><option value="9">9pt</option></select></label><label title="Bỏ tích: phần làm bài để giấy trắng, không in dòng chấm"><input type="checkbox" id="vd-ke" checked> In dòng kẻ làm bài</label><label><input type="checkbox" id="vd-da" checked> Kèm file đáp án cho thầy</label></div></div>
+        <label>Cỡ chữ <select id="vd-cc"><option value="auto">Tự chọn (lớn nhất mà vừa 2 trang)</option><option value="12">12pt</option><option value="11">11pt</option><option value="10">10pt</option><option value="9">9pt</option></select></label><label title="Bỏ tích: phần làm bài để giấy trắng, không in dòng chấm"><input type="checkbox" id="vd-ke" checked> In dòng kẻ làm bài</label><label><input type="checkbox" id="vd-da" checked> Kèm file đáp án cho thầy</label></div>
+      <div class="hang" style="margin-top:6px"><b style="font-size:12.5px">Giúp tự học:</b><label title="Đáp số các câu tương tự in ngược ở cuối trang 2, làm xong mới xoay giấy để dò"><input type="checkbox" id="vd-ds-n" checked> Đáp số in ngược cuối phiếu</label>
+        <label title="Tạo thêm file Lời giải đầy đủ (khổ điện thoại) và in mã QR ở đầu phiếu"><input type="checkbox" id="vd-qr"> Mã QR xem lời giải đầy đủ</label></div>
+      <div id="vd-qr-o" hidden style="margin-top:6px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0">
+        <div class="hang"><input type="text" id="vd-qr-url" aria-label="Link lời giải trên Drive" placeholder="Link lời giải trên Drive (file hoặc thư mục, đặt CHỈ XEM)" style="flex:1;min-width:230px"></div>
+        <div class="hang" style="margin-top:6px"><input type="text" id="vd-as" aria-label="URL Apps Script" placeholder="(Tuỳ chọn) URL Apps Script để tự đẩy lên Drive" style="flex:1;min-width:230px"><input type="password" id="vd-mk" aria-label="Mật khẩu script" placeholder="Mật khẩu script" autocomplete="off" style="width:130px;padding:5px 8px;border:1px solid var(--vien);border-radius:7px;font:inherit"></div>
+        <div class="hang" style="margin-top:6px"><input type="text" id="vd-dd" aria-label="Thư mục Drive trên máy" placeholder="(Tuỳ chọn) Thư mục Drive đồng bộ trên máy" style="flex:1;min-width:230px"></div>
+        <small style="color:#475569">Dùng chung cài đặt với hộp ✍️ Luyện tập tự luận. Có Apps Script → QR mở thẳng đúng file. Chỉ có link thư mục → học sinh quét rồi tự chọn file theo tên phiếu.</small></div></div>
     <div class="tl-the"><b>Mẫu đã lưu</b><div id="vd-mau" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div></div>
   </div>
   <div class="chan"><button id="vd-xem" class="nho">👁 Xem trước</button><button id="vd-pdf" class="chinh">📄 Tạo PDF</button><button id="vd-luu" class="nho">💾 Lưu mẫu</button><span id="vd-kq" role="status" style="font-size:12px;color:#475569"></span></div>
@@ -6037,16 +6044,18 @@ function vdVe(){const ds=(VD.dl&&VD.dl.dang)||[],kt=(VD.dl&&VD.dl.kien_thuc)||[]
 async function vdNhap(){const r=await vdApi("nhap",{json:$("#vd-json").value,tai_lieu:vdTaiLieu()});if(r.du_lieu){VD.dl=r.du_lieu;vdVe()}
   vdKq(r.ok?`✓ Đã nhập ${VD.dl.dang.length} dạng`+((r.canh_bao||[]).length?" · lưu ý: "+r.canh_bao.join("; "):""):"✗ "+(r.loi||"lỗi"),!r.ok);return r.ok}
 async function vdIn(v){if(!VD.dl||!VD.dl.dang.length){if(!(await vdNhap()))return}
-  vdKq(v==="xem"?"Đang dựng bản xem trước…":"Đang tạo PDF…");const r=await vdApi(v,{du_lieu:VD.dl,gv:$("#vd-gv").value,truong:$("#vd-truong").value,co_chu:$("#vd-cc").value,dap_an:$("#vd-da").checked,dong_ke:$("#vd-ke").checked});
+  vdKq(v==="xem"?"Đang dựng bản xem trước…":"Đang tạo PDF…");const r=await vdApi(v,{du_lieu:VD.dl,gv:$("#vd-gv").value,truong:$("#vd-truong").value,co_chu:$("#vd-cc").value,dap_an:$("#vd-da").checked,dong_ke:$("#vd-ke").checked,dap_so:$("#vd-ds-n").checked,in_qr:$("#vd-qr").checked,qr_url:$("#vd-qr-url").value.trim(),luu_drive:$("#vd-as").value.trim(),mat_khau:$("#vd-mk").value,thu_muc_drive:$("#vd-dd").value.trim()});
   if(!r.ok){vdKq("✗ "+r.loi,true);return}
   vdKq((v==="xem"?"👁 Xem trước (chưa lưu file)":"✓ Đã lưu trong “de-da-ra/Phiếu ví dụ mẫu”: "+r.tep.join(", "))+` · ${r.trang} trang, chữ ${r.chu}pt`+(r.canh_bao.length?" ⚠ "+r.canh_bao.join("; "):""));tlMoPdf(r.pdf)}
 function vdMau(ds){$("#vd-mau").innerHTML=(ds||[]).map((x,i)=>`<div class="tl-cau"><div style="flex:1;min-width:0"><b>${esc(x.ten)}</b><br><small style="color:#64748b">lớp ${x.lop||"?"} · ${x.muc} · ${x.so_dang} dạng · ${x.tao}</small></div><button class="nho" data-mo-mau="${i}">✏️ Mở</button><button class="nho" data-bo-mau="${i}" style="color:#b91c1c">🗑 Bỏ</button></div>`).join("")||'<small style="color:#64748b">Chưa lưu mẫu nào.</small>';
   document.querySelectorAll("[data-mo-mau]").forEach(b=>b.onclick=async()=>{const r=await vdApi("mo",{tep_mau:ds[+b.dataset.moMau].tep});if(!r.ok){vdKq("✗ "+r.loi,true);return}VD.dl=r.du_lieu;$("#vd-muc").value=VD.dl.muc;vdGhi();vdKq("✏️ Đã mở “"+VD.dl.ten+"”")});
   document.querySelectorAll("[data-bo-mau]").forEach(b=>b.onclick=async()=>{const x=ds[+b.dataset.boMau];if(!confirm("Bỏ mẫu “"+x.ten+"” khỏi danh sách?"))return;vdMau((await vdApi("bo",{tep_mau:x.tep})).ds)})}
-$("#nut-vdm").onclick=async()=>{$("#hop-vdm").style.display="flex";["gv","truong"].forEach(k=>{if(!$("#vd-"+k).value)$("#vd-"+k).value=$("#tl-"+k).value||localStorage.getItem("nh_vd_"+k)||""});if(!$("#vd-chuong").options.length)tlChuong("vd");vdVe();vdMau((await vdApi("ds")).ds)};
+$("#nut-vdm").onclick=async()=>{$("#hop-vdm").style.display="flex";["gv","truong"].forEach(k=>{if(!$("#vd-"+k).value)$("#vd-"+k).value=$("#tl-"+k).value||localStorage.getItem("nh_vd_"+k)||""});["qr-url","as","mk","dd"].forEach(k=>{$("#vd-"+k).value=$("#tl-"+k).value});if(!$("#vd-chuong").options.length)tlChuong("vd");vdVe();vdMau((await vdApi("ds")).ds)};
 ["gv","truong"].forEach(k=>$("#vd-"+k).addEventListener("change",()=>{try{localStorage.setItem("nh_vd_"+k,$("#vd-"+k).value)}catch(_){}}));
-try{$("#vd-ke").checked=localStorage.getItem("nh_vd_ke")!=="0"}catch(_){}
-$("#vd-ke").onchange=()=>{try{localStorage.setItem("nh_vd_ke",$("#vd-ke").checked?"1":"0")}catch(_){}};
+const vdHienQr=()=>{$("#vd-qr-o").hidden=!$("#vd-qr").checked};
+["ke","ds-n","qr"].forEach(k=>{const e=$("#vd-"+k);try{const v=localStorage.getItem("nh_vd_"+k);if(v!==null)e.checked=v==="1"}catch(_){}
+  e.onchange=()=>{try{localStorage.setItem("nh_vd_"+k,e.checked?"1":"0")}catch(_){}vdHienQr()}});vdHienQr();
+["qr-url","as","mk","dd"].forEach(k=>$("#vd-"+k).addEventListener("change",()=>{const t=$("#tl-"+k);t.value=$("#vd-"+k).value;t.dispatchEvent(new Event("change"))}));
 $("#vd-dong").onclick=()=>$("#hop-vdm").style.display="none";
 $("#vd-lop").onchange=()=>tlChuong("vd");$("#vd-chuong").onchange=()=>tlBai("vd");$("#vd-nhap").onclick=vdNhap;$("#vd-xem").onclick=()=>vdIn("xem");$("#vd-pdf").onclick=()=>vdIn("pdf");
 $("#vd-cp").onclick=async()=>{if(!vdCoNguon())return;const r=await vdApi("prompt",vdThamSo());if(!r.ok){vdKq("✗ "+r.loi,true);return}
