@@ -1086,3 +1086,6 @@ Mã nguồn: `scripts/kt_dau_gio.py`.
 
 - **🗑 Dọn rác (chỉ giữ ⭐)**: trong 🗂 Thư mục đề, nút «Dọn rác» chuyển MỌI bộ chưa ghim ⭐ vào `de-da-ra/_cu/_don_rac_<giờ>/` (giữ nguyên cấu trúc, không xoá hẳn; hỏi xác nhận kèm số bộ và dung lượng). Muốn lấy lại thì kéo thư mục ra bằng Finder. Muốn giữ bộ nào thì bấm ☆ trước.
   → Cập nhật: tick cả «Phần kiến thức trọng tâm» và «Từng câu» thì ra MỘT file `… - Beamer trình chiếu.pdf` (tiêu đề → kiến thức → từng câu).
+- **👩‍🏫 PDF giáo viên (phiếu tự luận)**: tick «Tạo file giáo viên» → thêm `… - Giáo viên.pdf`: mỗi câu có nhận xét bài, lời giải, lỗi hay gặp, hướng dẫn mở rộng, các câu hỏi khác cùng dạng (có đáp số). Tick TRƯỚC khi chép prompt / cho AI soạn thì AI viết luôn; phiếu cũ thì bấm «🤖 AI bổ sung…» hoặc «📋 Chép prompt bổ sung» (dán khối `bo_sung` trả về vào khung mục 3 → Nhập). Đáp số do AI viết: đọc lại trước khi dùng.
+- **Phiếu học sinh mặc định ép vừa 2 trang A4**: bớt dòng kẻ trước, giảm cỡ chữ sau (11 → 8pt); quá nhiều câu thì bỏ gợi ý, thu hình và bớt cả số dòng nhập tay (có báo). Chọn «Tự do» nếu không muốn ép.
+- **Beamer lời giải vắn tắt**: slide lời giải dùng khoá `giai_tat` (mỗi bước một dòng, ghi tắt như viết bảng); câu chưa có thì dùng lời giải thường và có báo.

@@ -17,6 +17,8 @@ YÊU CẦU
 9. "do_kho": số nguyên 1–5 (1 = rất dễ, 5 = rất khó) đánh giá độ khó từng câu; app in thành các ngôi sao ★ cạnh số câu. Các câu sắp xếp từ dễ đến khó.
 10. "phan": chỉ dùng khi đề yêu cầu PHIẾU TỔNG HỢP; nhận một trong: co_ban, van_dung, thuc_te, nang_cao. Nếu không phải phiếu tổng hợp thì bỏ khoá này.
 11. Mức học sinh: Yếu = câu ngắn một ý, số đẹp, từng bước nhỏ; Trung bình = bài cơ bản như SGK; Khá = phối hợp 2 kiến thức; Giỏi = vận dụng cao, nhiều bước.
+12. [[GIẢI TẮT]]
+13. [[GIÁO VIÊN]]
 
 ĐỊNH DẠNG JSON (đúng từng khoá)
 ```json
@@ -35,6 +37,7 @@ YÊU CẦU
       "so_buoc": 3,
       "dap_so": "…",
       "loi_giai": "…",
+      "giai_tat": ["ĐK: $x\\ge 0$", "$PT\\Leftrightarrow x^2-3x+2=0$", "$\\Leftrightarrow x=1;\\ x=2$ (nhận)"],[[MẪU GV]]
       "goi_y": ["Em nhớ lại công thức …", "Thử áp dụng cho …"],
       "loi_sai": "Hay quên điều kiện …",
       "rubric": "Lập luận 0,25 đ; tính toán 0,5 đ; kết luận 0,25 đ"

@@ -1186,15 +1186,26 @@ class XuLy(BaseHTTPRequestHandler):
                     try:
                         tep = [(x.get("mime") or "image/jpeg", x["base64"]) for x in (d.get("tep") or []) if x.get("base64")][:12]
                         pr = lambda: TL.prompt(d.get("che_do") or "theo_bai", d.get("lop") or "", d.get("bai") or "", d.get("muc") or "tb", int(d.get("so_cau") or 6),
-                                               d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "", bool(d.get("song_song")), bool(d.get("kien_thuc", True)), bool(d.get("tong_hop")))
+                                               d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "", bool(d.get("song_song")), bool(d.get("kien_thuc", True)), bool(d.get("tong_hop")), bool(d.get("pdf_gv")))
                         if viec == "tu-luan-prompt":
                             return self.gui(200, {"ok": True, "prompt": pr()})
                         if viec == "tu-luan-ai":
                             import sinh_tuong_tu as ST
                             van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(pr(), tep=tep or None)
                             return self.gui(200, {"ok": True, "json": van, "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                        if viec == "tu-luan-bs-prompt":
+                            return self.gui(200, {"ok": True, "prompt": TL.prompt_bo_sung(d["du_lieu"])})
+                        if viec == "tu-luan-bs-ai":              # AI viết thêm phần giáo viên + lời giải ghi tắt cho phiếu đang mở
+                            import sinh_tuong_tu as ST
+                            van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(TL.prompt_bo_sung(d["du_lieu"]))
+                            return self.gui(200, {"ok": True, "du_lieu": TL.tron_bo_sung(d["du_lieu"], TL.trich_json(van)), "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
                         if viec == "tu-luan-nhap":
-                            dl = TL.chuan(TL.trich_json(d.get("json") or "")); loi, cb = TL.kiem_tra(dl)
+                            js = TL.trich_json(d.get("json") or "")
+                            if isinstance(js.get("bo_sung"), list) and not js.get("cau"):
+                                if not (d.get("du_lieu") or {}).get("cau"):
+                                    raise ValueError("Đây là khối bổ sung: hãy nhập phiếu gốc trước rồi mới dán khối này.")
+                                js = TL.tron_bo_sung(d["du_lieu"], js)
+                            dl = TL.chuan(js); loi, cb = TL.kiem_tra(dl)
                             return self.gui(200, {"ok": not loi, "du_lieu": dl, "loi_ds": loi[:12], "canh_bao": cb[:10], "loi": ("Dữ liệu chưa đúng: " + "; ".join(loi[:5])) if loi else ""})
                         if viec == "tu-luan-xem-cau":
                             p = TL.xem_mot_cau(d["cau"], d.get("muc") or "tb")
@@ -1209,8 +1220,8 @@ class XuLy(BaseHTTPRequestHandler):
                                             so_trang=d.get("so_trang") or 0, co_chu=d.get("co_chu") or "auto", kien_thuc=bool(d.get("kien_thuc", True)), do_kho=bool(d.get("do_kho", True)), tieu_de_phan=bool(d.get("tieu_de_phan", True)),
                                             loi_giai=bool(d.get("loi_giai")), qr_url=d.get("qr_url") or "", in_qr=bool(d.get("in_qr")), luu_drive=d.get("luu_drive") or "",
                                             mat_khau=d.get("mat_khau") or "", thu_muc_drive=d.get("thu_muc_drive") or "", xem_truoc=(viec == "tu-luan-xem-phieu"),
-                                            beamer_kt=bool(d.get("beamer_kt")), beamer_cau=bool(d.get("beamer_cau")), beamer_lg=bool(d.get("beamer_lg")), bang=d.get("bang") or "den")
-                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []) + ([r["loi_giai"]] if r.get("loi_giai") else []) + r.get("beamer", []))], "thu_muc": os.path.dirname(r["pdf"]), "thong_tin": r.get("thong_tin") or [], "qr_url": r.get("qr_url") or "", "canh_bao": r.get("canh_bao") or [], "loi_giai": os.path.basename(r["loi_giai"]) if r.get("loi_giai") else "",
+                                            beamer_kt=bool(d.get("beamer_kt")), beamer_cau=bool(d.get("beamer_cau")), beamer_lg=bool(d.get("beamer_lg")), bang=d.get("bang") or "den", pdf_gv=bool(d.get("pdf_gv")))
+                            return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in (r["ds"] + ([r["dap_an"]] if r["dap_an"] else []) + ([r["loi_giai"]] if r.get("loi_giai") else []) + ([r["giao_vien"]] if r.get("giao_vien") else []) + r.get("beamer", []))], "thu_muc": os.path.dirname(r["pdf"]), "thong_tin": r.get("thong_tin") or [], "qr_url": r.get("qr_url") or "", "canh_bao": r.get("canh_bao") or [], "loi_giai": os.path.basename(r["loi_giai"]) if r.get("loi_giai") else "",
                                                   "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                         if viec == "tu-luan-luu":
                             return self.gui(200, {"ok": True, **TL.luu_kho(d["du_lieu"])})
