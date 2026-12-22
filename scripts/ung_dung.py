@@ -1193,6 +1193,29 @@ class XuLy(BaseHTTPRequestHandler):
                             import sinh_tuong_tu as ST
                             van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(pr(), tep=tep or None)
                             return self.gui(200, {"ok": True, "json": van, "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                        if viec.startswith("tu-luan-vdm-"):      # 📘 phiếu ví dụ mẫu (TB – khá): ví dụ có lời giải | 3 câu tương tự, 2 trang A4
+                            import vi_du_mau as VM
+                            v = viec[12:]
+                            pv = lambda: VM.prompt(d.get("lop") or "", d.get("bai") or "", d.get("so_dang") or 4, d.get("de_go") or "", bool(tep or d.get("co_tep")), d.get("ghi_chu") or "")
+                            if v == "prompt":
+                                return self.gui(200, {"ok": True, "prompt": pv()})
+                            if v == "ai":
+                                import sinh_tuong_tu as ST
+                                van, cat, k_ = ST.XoayKhoa(ghi=lambda x: None, timeout=300, max_tok=16000).goi(pv(), tep=tep or None)
+                                return self.gui(200, {"ok": True, "json": van, "nha": ST.TEN_NHA.get(k_["nha"], k_["nha"])})
+                            if v == "nhap":
+                                dl = VM.chuan(TL.trich_json(d.get("json") or "")); loi, cb = VM.kiem_tra(dl)
+                                return self.gui(200, {"ok": not loi, "du_lieu": dl, "canh_bao": cb, "loi": "; ".join(loi[:5])})
+                            if v in ("pdf", "xem"):
+                                r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem")
+                                return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r["ds"]], "trang": r["trang"], "chu": r["chu"], "canh_bao": r["canh_bao"], "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
+                            if v == "luu":
+                                VM.luu(d["du_lieu"]); return self.gui(200, {"ok": True, "ds": VM.ds()})
+                            if v == "mo":
+                                return self.gui(200, {"ok": True, "du_lieu": VM.mo(d["tep_mau"])})
+                            if v == "bo":
+                                VM.bo(d["tep_mau"])
+                            return self.gui(200, {"ok": True, "ds": VM.ds()})
                         if viec == "tu-luan-bs-prompt":
                             return self.gui(200, {"ok": True, "prompt": TL.prompt_bo_sung(d["du_lieu"])})
                         if viec == "tu-luan-bs-ai":              # AI viết thêm phần giáo viên + lời giải ghi tắt cho phiếu đang mở
