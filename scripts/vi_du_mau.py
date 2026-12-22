@@ -139,16 +139,17 @@ def tex_do(dl, pt, truong):
     return t + "x\\end{document}\n"
 
 
-def tex_phieu(dl, pt, truong, gv, trang):
+def tex_phieu(dl, pt, truong, gv, trang, dong_ke=True):
     """trang = [[(i, cao_hang, cho_viet, thua_trai)…] mỗi trang]"""
-    t = _dau(dl, pt) + ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {TL._tx(gv)}}}" if (gv or "").strip() else "")
+    tat = "" if dong_ke else "\\renewcommand{\\cham}[1]{\\vskip#1\\relax\\nointerlineskip\\hbox{}}\n"      # tắt dòng kẻ: vẫn chừa đúng chỗ trống để viết
+    t = _dau(dl, pt) + tat + ("\\pagestyle{fancy}\\fancyhf{}\\renewcommand{\\headrulewidth}{0pt}" + (f"\\fancyfoot[L]{{\\scriptsize Giáo viên: {TL._tx(gv)}}}" if (gv or "").strip() else "")
          + "\\fancyfoot[R]{\\scriptsize Trang \\thepage}\n\\begin{document}\n")
     for p, hang in enumerate(trang):
         t += "\\newpage\n" if p else _khoi_dau(dl, truong) + f"\\par\\nointerlineskip\\vspace{{{KHE}cm}}\n"
         for i, H, viet, thua in hang:
             d = dl["dang"][i - 1]
             trai = _trai(i, d)
-            if thua > 2.2:                              # lời giải mẫu ngắn hơn cột phải → phần dưới để ghi chú
+            if thua > 2.2 and dong_ke:                              # lời giải mẫu ngắn hơn cột phải → phần dưới để ghi chú
                 trai += f"\\vspace{{0.2cm}}{{\\small\\itshape\\color{{black!60}}Ghi nhớ của em:}}\\par\\cham{{{int((thua - 0.8) / 0.65) * 0.65:.3f}cm}}"
             cot = lambda nd: f"\\begin{{minipage}}[t][{H:.3f}cm][t]{{{COT}cm}}\\vspace{{0pt}}{nd}\\end{{minipage}}"
             t += ("\\nointerlineskip" + _thanh(i, d) + "\\par\\nointerlineskip\\vspace{3pt}\n\\hbox to\\textwidth{" + cot(trai) + "\\hfil{\\color{xanhDam!50}\\vrule width 0.5pt}\\hfil "
@@ -225,7 +226,7 @@ def _xep(dl, h, viet_min, so_trang=2):
     return trang
 
 
-def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False):
+def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False, dong_ke=True):
     dl = chuan(dl)
     loi, _ = kiem_tra(dl)
     if loi:
@@ -242,7 +243,7 @@ def xuat(dl, gv="", truong="", co_chu="auto", dap_an=True, xem_truoc=False):
             break
     if not trang:
         raise ValueError("Nội dung quá dài, không ép vừa 2 trang A4 được: thầy bớt một dạng, rút gọn lời giải mẫu" + ("" if co_chu == "auto" else ", hoặc chọn cỡ chữ Tự chọn") + ".")
-    p, log, tam = _chay(tex_phieu(dl, pt, truong, gv, trang), 2)
+    p, log, tam = _chay(tex_phieu(dl, pt, truong, gv, trang, dong_ke), 2)
     try:
         if not p:
             raise RuntimeError("Không biên dịch được: " + " | ".join([x for x in log.splitlines() if x.startswith("!")][:2]))

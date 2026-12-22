@@ -1214,7 +1214,7 @@ class XuLy(BaseHTTPRequestHandler):
                                 dl = VM.chuan(js); loi, cb = VM.kiem_tra(dl)
                                 return self.gui(200, {"ok": not loi, "du_lieu": dl, "canh_bao": cb, "loi": "; ".join(loi[:5])})
                             if v in ("pdf", "xem"):
-                                r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem")
+                                r = VM.xuat(d["du_lieu"], d.get("gv") or "", d.get("truong") or "", d.get("co_chu") or "auto", bool(d.get("dap_an", True)), v == "xem", bool(d.get("dong_ke", True)))
                                 return self.gui(200, {"ok": True, "tep": [os.path.basename(x) for x in r["ds"]], "trang": r["trang"], "chu": r["chu"], "canh_bao": r["canh_bao"], "pdf": _b64.b64encode(open(r["pdf"], "rb").read()).decode()})
                             if v == "luu":
                                 VM.luu(d["du_lieu"]); return self.gui(200, {"ok": True, "ds": VM.ds()})
