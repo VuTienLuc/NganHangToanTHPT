@@ -350,6 +350,12 @@ YC_MUC = {
                  "tt": "câu 1 cùng độ khó với ví dụ; câu 2 đổi giả thiết, thêm tham số hoặc hỏi ngược; câu 3 vận dụng cao hoặc bài toán thực tế cần lập mô hình"}}
 
 
+YC_THCS = {
+    8: "KHÔNG dùng hệ phương trình, công thức nghiệm phương trình bậc hai, tỉ số lượng giác, góc nội tiếp (học ở lớp 9 trở lên).",
+    9: "KHÔNG dùng kiến thức lớp 10 trở lên: vectơ, định lí côsin / sin trong tam giác thường, xét dấu tam thức bậc hai, đạo hàm, kí hiệu khoảng / đoạn cho tập nghiệm (viết $x\\ge 1$, không viết $[1;+\\infty)$).",
+}
+
+
 def prompt(lop="", bai="", so_dang=4, de_go="", co_tep=False, ghi_chu="", muc="tb_kha", tai_lieu=False):
     so_dang = max(1, min(6, int(so_dang or 4)))
     muc = muc if muc in MUC else "tb_kha"; y = YC_MUC[muc]
@@ -379,10 +385,14 @@ QUY TẮC BẮT BUỘC VỀ NGUỒN (ưu tiên hơn mọi yêu cầu khác)
     ng = ', "nguon": "trang …, câu …"' if tai_lieu else ""
     cau = f'{{"de": "…", "hinh": "", "dap_so": "…", "loi_giai": ["…", "…"]{ng}}}'
     dau = ' "tai_lieu": true, "ghi_chu_ai": "",\n' if tai_lieu else ""
-    return f"""Bạn là giáo viên Toán THPT giàu kinh nghiệm. Hãy soạn PHIẾU VÍ DỤ MẪU cho học sinh {MUC[muc]}: đọc ví dụ có lời giải ở cột trái rồi tự làm 3 câu tương tự ở cột phải. Phiếu in vừa 2 trang A4 nên viết gọn.
+    so_lop = int(lop) if str(lop).isdigit() else 0
+    thcs = ("\nPHẠM VI LỚP " + str(so_lop) + " (THCS): chỉ dùng kiến thức học sinh đã học đến hết bài này. " + YC_THCS[so_lop]
+            + " Câu chữ ngắn, dễ hiểu với học sinh THCS. Bài hình: vẽ hình, mỗi bước chứng minh ghi rõ căn cứ trong ngoặc; câu chỉ yêu cầu chứng minh thì để \"dap_so\" là \"\".") if so_lop in YC_THCS else ""
+    cap = "THCS" if 6 <= so_lop <= 9 else "THPT"
+    return f"""Bạn là giáo viên Toán {cap} giàu kinh nghiệm. Hãy soạn PHIẾU VÍ DỤ MẪU cho học sinh {MUC[muc]}: đọc ví dụ có lời giải ở cột trái rồi tự làm 3 câu tương tự ở cột phải. Phiếu in vừa 2 trang A4 nên viết gọn.
 
 NGUỒN: {nguon}
-{('GHI CHÚ CỦA THẦY: ' + ghi_chu.strip()) if ghi_chu.strip() else ''}
+{('GHI CHÚ CỦA THẦY: ' + ghi_chu.strip()) if ghi_chu.strip() else ''}{thcs}
 YÊU CẦU
 1. "kien_thuc": {y['kt']} đủ để làm các dạng bên dưới.
 2. "dang": {yc_dang}
