@@ -1077,7 +1077,7 @@ Tích "Tạo file Lời giải" → ra file `… - Lời giải.pdf` cho học s
 ## ⏱ Kiểm tra đầu giờ · ✅ Củng cố bài học
 Hai menu mới cạnh «📚 Ôn thi lý thuyết», dùng chung hộp và các bước: chọn bài → 📝 Tạo prompt (hoặc ⚡ nhờ AI qua API) → dán kết quả → 📥 Đọc kết quả → 🔀 Trộn nhiều mã đề (PDF đề, lời giải, **Beamer**, đáp án Excel, Word K12Online). Có lưu / mở mẫu riêng cho từng menu.
 - **⏱ Kiểm tra đầu giờ** (10 hoặc 15 phút, học sinh đại trà): mỗi **bài cũ** nhập số câu *kiến thức trọng tâm* + số câu *vận dụng thực tế*; chọn **một bài mới** (đổi “bài cũ” thành “bài mới”) cho 2 câu *tìm hiểu bài*. Báo ⚠ khi quá nhiều câu cho thời gian (10 phút ≤ 8 câu, 15 phút ≤ 12 câu).
-- **✅ Củng cố bài học**: chọn **một bài**, 10 hoặc 15 câu = lý thuyết trọng tâm + thực hành các dạng + vận dụng thực tế (mặc định 3-4-3 và 4-6-5, sửa được). Câu xếp dễ → khó, trộn đề giữ thứ tự câu.
+- **✅ Củng cố bài học**: chọn **một bài** hoặc **gộp nhiều bài** (tối đa 12, được khác lớp; sửa số câu từng bài hoặc bấm ⚖ Chia đều), 10–40 câu = lý thuyết trọng tâm + thực hành các dạng + vận dụng thực tế (mặc định 3-4-3 và 4-6-5, sửa được). Câu xếp dễ → khó, trộn đề giữ thứ tự câu.
 Mã nguồn: `scripts/kt_dau_gio.py`.
 - **Beamer gọn**: khi trộn đề, mặc định chỉ xuất Beamer (trắng + xanh) cho **mã đề đầu tiên** (vd 101). Muốn xuất cho mọi mã đề thì tick «Beamer cho mọi mã đề» trong hộp Trộn đề.
 - **📱 Đề + lời giải dạng điện thoại**: tick trong hộp Trộn đề (tự tick ở menu Kiểm tra đầu giờ và Củng cố bài học). Xuất `De_101.pdf` và `LoiGiai_101.pdf` (… cho mọi mã đề) theo đúng cách đánh số cũ nhưng ở dạng điện thoại: trang dọc 9,5×17 cm, một cột, phương án xếp dọc, chữ nhỏ/vừa/to; **thay** bản đề thường (không tạo PDF đề cũ, không tạo bản Tiết kiệm giấy / Phiếu làm bài).
