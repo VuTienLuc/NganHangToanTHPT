@@ -29,7 +29,7 @@ def danh_muc(pham_vi):
         b = k.split("?")[1].split("-")[0]
         if b != bai:
             bai = b
-            dong.append(f"- Bài {b}. {t['lesson_name']}")
+            dong.append(f"- Bài {so_bai_sgk(k, id_map)}. {t['lesson_name']}" + (f" (trong mã ghi bài {b})" if so_bai_sgk(k, id_map) != int(b) else ""))
         dong.append(f"    - `{kc}?{b}-{k.split('-')[1]}` {t['type_name'].strip()}")
     return "\n".join(dong), len(ds)
 
@@ -228,10 +228,10 @@ def danh_sach_dang():
         m = re.match(r"(\d)([A-Z])(\d+)\?(\d+)-(\d+)$", k)
         if m:
             ra.append({"k": k, "lop": lop_tu_so(m.group(1)), "mon": m.group(2), "chuong": int(m.group(3)),
-                       "bai": int(m.group(4)), "dang": int(m.group(5)), "ten_chuong": t.get("chap_name", "").strip(),
+                       "bai": so_bai_sgk(k, id_map), "dang": int(m.group(5)), "ten_chuong": t.get("chap_name", "").strip(),
                        "ten_bai": t.get("lesson_name", "").strip(), "ten_dang": t.get("type_name", "").strip()})
     ra.sort(key=lambda d: (d["lop"], 0, 0, d["bai"], d["dang"]) if d["lop"] <= 9 else   # THCS: theo thứ tự bài SGK
-                          (d["lop"], "DHC".find(d["mon"]), d["chuong"], d["bai"], d["dang"]))
+                          (d["lop"], "DHC".find(d["mon"]), d["chuong"], d["bai"], d["k"].split("-")[0], d["dang"]))
     return ra
 
 def lop_thcs(lop):

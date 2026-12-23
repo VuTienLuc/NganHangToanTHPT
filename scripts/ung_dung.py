@@ -724,8 +724,8 @@ def du_lieu_cay():
             kho[c["dang_key"]][c["loai"]][i] += 1
             if not ls.get(c["ma"]):
                 moi[c["dang_key"]][c["loai"]][i] += 1
-    # Lớp 4, 5 (tư duy theo SGK KNTT), 8, 9 (SGK KNTT): hiện đủ mục lục kể cả dạng chưa có câu (= 0)
-    for ten_f in ("toan4_tuduy", "toan5_tuduy", "toan8_kntt", "toan9_kntt"):
+    # Lớp 4, 5 (tư duy theo SGK KNTT), 8, 9 (SGK KNTT), chuyên đề 10, 11: hiện đủ mục lục kể cả dạng chưa có câu (= 0)
+    for ten_f in ("toan4_tuduy", "toan5_tuduy", "toan8_kntt", "toan9_kntt", "toan10_chuyende_kntt", "toan11_chuyende_kntt"):
         try:
             src = json.load(open(os.path.join(GOC, "du-lieu", f"{ten_f}.json"), encoding="utf-8"))
         except Exception:
@@ -741,12 +741,12 @@ def du_lieu_cay():
             continue
         t = id_map.get(k, {})
         ds.append({"k": k, "lop": lop_tu_so(m.group(1)), "mon": m.group(2), "chuong": int(m.group(3)),
-                   "bai": int(m.group(4)), "dang": int(m.group(5)),
+                   "bai": so_bai_sgk(k, id_map), "dang": int(m.group(5)),
                    "ten_chuong": t.get("chap_name") or f"Chương {m.group(3)} ({k[:3]})",
                    "ten_bai": t.get("lesson_name") or f"Bài {m.group(4)}",
                    "ten_dang": t.get("type_name") or f"Dạng {m.group(5)}", "kho": v, "moi": moi[k]})
     ds.sort(key=lambda d: (d["lop"], 0, 0, d["bai"], d["dang"]) if d["lop"] <= 9 else   # THCS: theo thứ tự bài SGK
-                          (d["lop"], "DHC".find(d["mon"]), d["chuong"], d["bai"], d["dang"]))
+                          (d["lop"], "DHC".find(d["mon"]), d["chuong"], d["bai"], d["k"].split("-")[0], d["dang"]))
     ch = cau_hinh()
     mac_dinh = {"so_gd": "SỞ GD&ĐT TP. HỒ CHÍ MINH", "truong": "TRƯỜNG THPT NGUYỄN HỮU CẢNH",
                 "nam_hoc": "NĂM HỌC 2026 -- 2027", "thoi_gian": "90 phút", "giao_vien": "Vũ Tiến Lực"}

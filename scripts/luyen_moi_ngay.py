@@ -15,7 +15,7 @@ Dùng: python3 luyen_moi_ngay.py cau_hinh.json [--bien-dich]
 import html, json, os, random, re, shutil, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nh_core import GOC, doc, ghi, cau_hinh, tai_id_map, lop_tu_so, thu_muc_xuat  # noqa: E402
+from nh_core import GOC, doc, ghi, cau_hinh, tai_id_map, lop_tu_so, so_bai_sgk, thu_muc_xuat  # noqa: E402
 import phieu_tu_luan  # noqa: E402
 from phieu_bai_hoc import thoat, ten_tep, ten_ngan, thuoc, hop_le, khoa_noi_dung  # noqa: E402
 
@@ -53,7 +53,7 @@ def chia_ngay(cac_dang, so_dang_ngay, id_map):
     ra = []
     for i, ds in enumerate(ngay, 1):
         t = id_map.get(ds[0], {})
-        so_bai = int(re.match(r".*\?(\d+)", ds[0]).group(1))
+        so_bai = so_bai_sgk(ds[0], id_map)
         ra.append({"so": i, "dang": ds, "bai": f"Bài {so_bai}. {(t.get('lesson_name') or '').strip()}",
                    "chuong": (t.get("chap_name") or "").strip(),
                    "ten_dang": [(id_map.get(d, {}).get("type_name") or d).strip() for d in ds]})

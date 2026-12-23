@@ -252,6 +252,11 @@ def tai_id_map():
         p = os.path.join(KHO_GOC, "id_map.json")
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
+def so_bai_sgk(k, id_map):
+    """Số bài để HIỂN THỊ: số in trong sách (so_sgk) nếu có, không thì số bài trong mã."""
+    return int((id_map.get(k) or {}).get("so_sgk") or re.match(r".*\?(\d+)", k).group(1))
+
+
 def duong_dan_dang(info, id_map):
     """Thư mục/tên file chứa câu theo dạng."""
     if not info["dang_key"]:
@@ -265,6 +270,15 @@ def duong_dan_dang(info, id_map):
         f = f"{k[:3]}-{info['bai']}-{info['dang']}_{ten_khong_dau(ten['type_name'], 45)}.tex"
     else:
         f = f"{k[:3]}-{info['bai']}-{info['dang']}.tex"
+    # Đổi tên chương / tên dạng trong danh mục không được làm kho tách đôi: dạng đã có file thì ghi tiếp vào đúng file đó
+    goc = os.path.join(GOC, "cau-hoi", lop)
+    if not os.path.exists(os.path.join(goc, chuong, f)):
+        cu = sorted(glob.glob(os.path.join(goc, k[:3] + "_*", f"{k[:3]}-{info['bai']}-{info['dang']}_*.tex")))
+        if cu:
+            chuong, f = os.path.basename(os.path.dirname(cu[0])), os.path.basename(cu[0])
+        elif not os.path.isdir(os.path.join(goc, chuong)):
+            tm = sorted(glob.glob(os.path.join(goc, k[:3] + "_*")))
+            chuong = os.path.basename(tm[0]) if tm else chuong
     return os.path.join(lop, chuong, f)
 
 # ---------------------------------------------------------------- xuất Excel (không cần cài openpyxl)

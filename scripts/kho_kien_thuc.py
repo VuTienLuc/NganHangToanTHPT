@@ -7,7 +7,7 @@ KHO KIẾN THỨC TRỌNG TÂM — mỗi bài một file du-lieu/kien_thuc/<mã 
 Phiếu bài học tự lấy kiến thức: đúng tổ hợp đã lưu → nếu không có thì ghép các bài trong phạm vi.
 """
 import os, re, collections
-from nh_core import GOC, tai_id_map, lop_tu_so
+from nh_core import GOC, tai_id_map, lop_tu_so, so_bai_sgk
 
 THU_MUC = os.path.join(GOC, "du-lieu", "kien_thuc")
 
@@ -31,7 +31,7 @@ def cac_bai(id_map=None):
             continue
         b = k.split("-")[0]
         x = ra.setdefault(b, {"ten_bai": (v.get("lesson_name") or "").strip(), "ten_chuong": (v.get("chap_name") or "").strip(),
-                              "lop": lop_tu_so(m.group(1)), "chuong": b[:-len(b.split("?")[1]) - 1], "so_bai": int(m.group(4)), "dang": []})
+                              "lop": lop_tu_so(m.group(1)), "chuong": b[:-len(b.split("?")[1]) - 1], "so_bai": so_bai_sgk(k, id_map), "dang": []})
         x["dang"].append(k)
     return ra
 

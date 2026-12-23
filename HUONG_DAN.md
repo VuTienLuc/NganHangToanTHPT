@@ -1094,3 +1094,9 @@ Mã nguồn: `scripts/kt_dau_gio.py`.
   → Bỏ tích «In dòng kẻ làm bài» ở mục 4: không in dòng chấm, để giấy trắng cho học sinh viết (vẫn 2 trang; máy nhớ lựa chọn).
   → Giúp tự học (mục 4): «Đáp số in ngược cuối phiếu» (mặc định bật) và «Mã QR xem lời giải đầy đủ»: tạo thêm `… - Lời giải.pdf` khổ điện thoại + mã QR ở đầu phiếu. Dùng chung link / Apps Script / thư mục Drive với hộp Luyện tập tự luận. Không có Apps Script và không có thư mục đồng bộ thì phải tự tải file Lời giải lên Drive. «Xem trước» không đẩy gì lên Drive.
   → Có lớp 8, 9 (chương / bài theo `toan8_kntt.json`, `toan9_kntt.json`): prompt giới hạn đúng kiến thức THCS (vd lớp 8 không dùng hệ phương trình, lớp 9 không dùng kí hiệu khoảng / đoạn), bài hình ghi căn cứ từng bước. Lấy từ tài liệu cũng nên chọn đúng lớp để áp giới hạn này.
+
+## Chuyên đề học tập Toán 10, 11 (Kết nối tri thức)
+- Danh mục: `du-lieu/toan10_chuyende_kntt.json` (3 chuyên đề, Bài 1–8), `du-lieu/toan11_chuyende_kntt.json` (3 chuyên đề, Bài 1–12). Sửa / thêm dạng ở CUỐI danh sách rồi chạy `python3 scripts/them_thcs.py` và `python3 scripts/lap_chi_muc.py`.
+- Số bài trên ứng dụng theo sách (`so_sgk`); số bài trong MÃ giữ như cũ vì kho đã có câu: `0C2?1` = Bài 3, `0C2?2` = Bài 4, `0C3?1…4` = Bài 5–8, `1C1?4` và `1C1?5` = Bài 4, `1C1?8` = Bài 5, `1C2?1…3` = Bài 8–10, `1C3?1…2` = Bài 11–12.
+- Ôn tập cuối chuyên đề: tích cả chuyên đề. Câu conic và nhị thức mức SGK vẫn ở `0H9?5` và `0D8?3`.
+- Bộ câu khởi đầu (63 câu) chờ nhập: `ai-nhap/2026-12-23_10-11_chuyen_de_kntt.tex`.

@@ -32,7 +32,8 @@ BANG_MAU = {
 # Tên chương chuẩn SGK Kết nối tri thức cho một số mã chương bị viết tắt / lệch trong id_map cũ
 TEN_CHUONG_CHUAN = {
     "0C1": "Chuyên đề 1. Hệ phương trình bậc nhất ba ẩn",
-    "0C2": "Chuyên đề 2. Phương pháp quy nạp toán học",
+    "0C2": "Chuyên đề 2. Phương pháp quy nạp toán học. Nhị thức Newton",
+    "0C3": "Chuyên đề 3. Ba đường conic và ứng dụng",
     "0D2": "Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
     "0D7": "Bất phương trình bậc hai một ẩn",
     "0H9": "Phương pháp tọa độ trong mặt phẳng Oxy",
