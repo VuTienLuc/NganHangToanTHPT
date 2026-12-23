@@ -4,7 +4,7 @@ giống menu «Ôn thi lý thuyết» (dùng chung hộp #hop-ot, chung bước 
 
   • Kiểm tra đầu giờ (10–15 phút, học sinh đại trà): BÀI CŨ  = kiến thức trọng tâm (công thức, định nghĩa, tính chất)
     + bài tập vận dụng THỰC TẾ vừa sức;  BÀI MỚI = 2 câu để học sinh TÌM HIỂU bài (tình huống, khám phá, dự đoán).
-  • Củng cố bài học (10 hoặc 15 câu, một bài): lý thuyết trọng tâm → thực hành các dạng → vận dụng.
+  • Củng cố bài học (10–40 câu, một bài hoặc gộp nhiều bài): lý thuyết trọng tâm → thực hành các dạng → vận dụng.
 """
 import os, re, json, time
 import kho_kien_thuc
@@ -152,50 +152,96 @@ Trước khi trả lời, tự giải lại từng câu: đúng một `\\True`, 
     return re.sub(r"\n{3,}", "\n\n", p.replace("Đủ số câu như đề", "Đủ số câu từng bài như bảng"))
 
 
+def chia_o(hang, cot):
+    """Chia bảng bài × phần: tổng mỗi hàng = số câu của bài, tổng mỗi cột = số câu của phần, các ô gần tỉ lệ nhất."""
+    n = sum(hang)
+    o = [[h * c // n for c in cot] for h in hang]
+    rh = [h - sum(d) for h, d in zip(hang, o)]
+    rc = [c - sum(d[k] for d in o) for k, c in enumerate(cot)]
+    thu_tu = sorted(((-(h * c % n), i, k) for i, h in enumerate(hang) for k, c in enumerate(cot)))
+    while sum(rh):
+        for _, i, k in thu_tu:
+            if rh[i] and rc[k]:
+                o[i][k] += 1; rh[i] -= 1; rc[k] -= 1
+    return o
+
+
 def prompt_cung_co(cfg):
+    """Củng cố MỘT bài hoặc GỘP NHIỀU BÀI (mỗi bài một số câu) trong cùng một đề."""
     cfg = cfg or {}
-    cac = kho_kien_thuc.cac_bai(tai_id_map())
-    ds = [x.get("bai") for x in cfg.get("bai") or [] if x.get("bai")]
-    if len(ds) != 1:
-        raise ValueError("Củng cố bài học: chọn đúng MỘT bài.")
-    b = ds[0]
-    if b not in cac:
-        raise ValueError(f"Không tìm thấy bài {b}.")
-    x = cac[b]
-    n = 15 if _int(cfg.get("tong"), 10) >= 15 else 10
-    mac = chia_cung_co(n)
-    lt, th, vd = (_int(cfg.get(k), m, 0, n) for k, m in zip(("lt", "th", "vd"), mac))
+    im = tai_id_map(); cac = kho_kien_thuc.cac_bai(im)
+    chon = {}
+    for x in cfg.get("bai") or []:
+        if x.get("bai"):
+            if x["bai"] not in cac:
+                raise ValueError(f"Không tìm thấy bài {x['bai']}.")
+            chon[x["bai"]] = _int(x.get("so"), 0)
+    if not chon:
+        raise ValueError("Củng cố bài học: chọn ít nhất một bài.")
+    if len(chon) > 12:
+        raise ValueError("Gộp tối đa 12 bài trong một đề củng cố.")
+    n = _int(cfg.get("tong"), 10, 5, 40)
+    ds = list(chon)
+    if len(ds) == 1:
+        chon[ds[0]] = n
+    if any(v < 1 for v in chon.values()):
+        raise ValueError("Mỗi bài cần ít nhất 1 câu: tăng tổng số câu hoặc bớt bài.")
+    if sum(chon.values()) != n:
+        raise ValueError(f"Số câu các bài cộng lại là {sum(chon.values())}, phải đủ {n} câu.")
+    lt, th, vd = (_int(cfg.get(k), m, 0, n) for k, m in zip(("lt", "th", "vd"), chia_cung_co(n)))
     if lt + th + vd != n:
         raise ValueError(f"Lý thuyết {lt} + thực hành {th} + vận dụng {vd} = {lt + th + vd}, phải đủ {n} câu.")
-    ten = (cfg.get("ten") or "").strip() or f"CỦNG CỐ BÀI {x['so_bai']}. {x['ten_bai'].upper()}"
-    chung, dm, so_dm = _chung([b])
-    g = _kt_gon(b) if cfg.get("kem_kt", True) else ""
+    gop = len(ds) > 1
+    ten_bai = lambda b: f"Toán {cac[b]['lop']} — Bài {cac[b]['so_bai']}. {cac[b]['ten_bai']}"
+    x = cac[ds[0]]
+    ten = (cfg.get("ten") or "").strip() or (f"CỦNG CỐ {len(ds)} BÀI HỌC" if gop else f"CỦNG CỐ BÀI {x['so_bai']}. {x['ten_bai'].upper()}")
+    chung, dm, so_dm = _chung(ds)
+    kt = [(b, _kt_gon(b)) for b in ds] if cfg.get("kem_kt", True) else []
+    kt = [(b, g) for b, g in kt if g]
     ghi = (cfg.get("ghi_chu") or "").strip()
-    im = tai_id_map()
-    dang = "\n".join(f"  - `{d}` {(im.get(d) or {}).get('type_name', '').strip()}" for d in x["dang"])
-    p = _mo_dau(ten, n, f"**củng cố bài học** «Toán {x['lop']} — Bài {x['so_bai']}. {x['ten_bai']}» ({x['ten_chuong']}) sau khi học xong, giúp học sinh **nắm chắc lý thuyết → làm thạo các dạng → biết vận dụng**.") + f"""
+    dang_cua = lambda b: "\n".join(f"  - `{d}` {(im.get(d) or {}).get('type_name', '').strip()}" for d in cac[b]["dang"])
+    if gop:
+        mo_ta = f"**củng cố gộp {len(ds)} bài** đã học, giúp học sinh **nắm chắc lý thuyết → làm thạo các dạng → biết vận dụng và nối kiến thức giữa các bài**."
+        o = chia_o([chon[b] for b in ds], [lt, th, vd])
+        bang_bai = f"""
+## Số câu từng bài (đúng bảng)
+| Bài | Mã bài | A. Lý thuyết | B. Thực hành | C. Vận dụng | Cộng |
+|---|---|---|---|---|---|
+""" + "\n".join(f"| {ten_bai(b)} | `{b}` | {d[0]} | {d[1]} | {d[2]} | **{sum(d)}** |" for b, d in zip(ds, o)) + f"\n| **Cộng** | | **{lt}** | **{th}** | **{vd}** | **{n}** |\n"
+        yc_ab = f"""1. Phần A hỏi công thức / định nghĩa / tính chất quan trọng nhất của **từng bài**; chú ý các khái niệm, công thức **dễ nhầm giữa các bài**; không lặp ý.
+2. Phần B rải trên các dạng khác nhau của mỗi bài (không dồn vào một dạng). Các dạng của từng bài:
+""" + "\n".join(f"- {ten_bai(b)}\n{dang_cua(b)}" for b in ds)
+        yc_c = "\n   Khi hợp lý, câu vận dụng **phối hợp kiến thức của hai bài trong bảng** (tính vào bài chính, mã dạng theo bài chính); không gượng ép, không dùng kiến thức ngoài các bài này và bài trước đó."
+        thu_tu = f"A → B → C; trong mỗi phần xếp lần lượt theo thứ tự bài như bảng"
+        cua, dem = "các bài", f"đủ {lt} + {th} + {vd} câu và đủ số câu từng bài"
+    else:
+        mo_ta = f"**củng cố bài học** «{ten_bai(ds[0])}» ({x['ten_chuong']}) sau khi học xong, giúp học sinh **nắm chắc lý thuyết → làm thạo các dạng → biết vận dụng**."
+        bang_bai = ""
+        yc_ab = f"""1. Phần A phủ đều các công thức / định nghĩa / tính chất quan trọng nhất của bài; không lặp ý.
+2. Phần B **phủ đều các dạng bài** (mỗi dạng chính có ít nhất một câu; dạng quan trọng có thể 2 câu): các dạng của bài này là
+{dang_cua(ds[0])}"""
+        yc_c, thu_tu, cua, dem = "", "A → B → C", "bài", f"đủ {lt} + {th} + {vd} câu"
+    p = _mo_dau(ten, n, mo_ta) + f"""
 ## Cấu trúc {n} câu (đúng bảng, xếp theo thứ tự này)
 | Phần | Số câu | Mức | Nội dung |
 |---|---|---|---|
 | A. Lý thuyết trọng tâm | **{lt}** | N, H | công thức, định nghĩa, tính chất, điều kiện, nhận dạng; phương án nhiễu là cách nhớ sai hay gặp |
-| B. Thực hành | **{th}** | H (một số V) | bài tập chuẩn của **từng dạng** trong bài, tăng dần độ khó, 1–3 bước, số liệu đẹp |
-| C. Vận dụng | **{vd}** | V | bài toán **thực tế / liên môn** (đời sống, vật lí, kinh tế, đo đạc…) cần mô hình hoá rồi dùng kiến thức của bài, 2–4 bước |
-
+| B. Thực hành | **{th}** | H (một số V) | bài tập chuẩn của **từng dạng** trong {cua}, tăng dần độ khó, 1–3 bước, số liệu đẹp |
+| C. Vận dụng | **{vd}** | V | bài toán **thực tế / liên môn** (đời sống, vật lí, kinh tế, đo đạc…) cần mô hình hoá rồi dùng kiến thức của {cua}, 2–4 bước |
+{bang_bai}
 ## Yêu cầu nội dung
-1. Phần A phủ đều các công thức / định nghĩa / tính chất quan trọng nhất của bài; không lặp ý.
-2. Phần B **phủ đều các dạng bài** (mỗi dạng chính có ít nhất một câu; dạng quan trọng có thể 2 câu): các dạng của bài này là
-{dang}
-3. Phần C đề gắn tình huống thật, **đủ dữ kiện**, số liệu hợp lý, ngắn gọn; lời giải có bước “mô hình hoá”.
-4. Trong mỗi phần, câu **dễ → khó**. Tổng thể học sinh trung bình làm tốt A, B; khá giỏi làm tốt C.
+{yc_ab}
+3. Phần C đề gắn tình huống thật, **đủ dữ kiện**, số liệu hợp lý, ngắn gọn; lời giải có bước “mô hình hoá”.{yc_c}
+4. Trong mỗi phần, câu **dễ → khó**{' trong từng bài' if gop else ''}. Tổng thể học sinh trung bình làm tốt A, B; khá giỏi làm tốt C.
 5. Lời giải có thêm **“Mẹo / lỗi hay gặp:”** một dòng cho câu thực hành và vận dụng.
 
 {QUY_TAC_PA}
 {_khoi_dot(cfg)}{('## Yêu cầu thêm của giáo viên' + chr(10) + ghi + chr(10)) if ghi else ''}
 {DINH_DANG}
 
-""" + chung + (f"# KIẾN THỨC CỦA BÀI (tham khảo — bám sát, có thể bổ sung theo SGK)\n{g}\n\n" if g else "") + f"""# KẾT QUẢ TRẢ VỀ
-Một khối mã duy nhất ```latex … ``` chứa đúng {n} câu theo thứ tự A → B → C. Dòng đầu khối: `% nguồn: {ten}`. Không lời dẫn ngoài khối mã.
-Trước khi trả lời, tự giải lại từng câu: đúng một `\\True`, các phương án nhiễu thật sự sai, đủ {lt} + {th} + {vd} câu.
+""" + chung + ((f"# KIẾN THỨC CỦA {'CÁC BÀI' if gop else 'BÀI'} (tham khảo — bám sát, có thể bổ sung theo SGK)\n" + "\n\n".join((f"### `{b}` — {ten_bai(b)}\n" if gop else "") + g for b, g in kt) + "\n\n") if kt else "") + f"""# KẾT QUẢ TRẢ VỀ
+Một khối mã duy nhất ```latex … ``` chứa đúng {n} câu theo thứ tự {thu_tu}. Dòng đầu khối: `% nguồn: {ten}`. Không lời dẫn ngoài khối mã.
+Trước khi trả lời, tự giải lại từng câu: đúng một `\\True`, các phương án nhiễu thật sự sai, {dem}.
 
 # DANH MỤC DẠNG ({so_dm} dạng) — chỉ dùng các mã dưới đây
 {dm}"""
