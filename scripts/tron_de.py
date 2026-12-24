@@ -565,6 +565,11 @@ if TIET_KIEM:
                 "\\renewcommand{\\immini}[3][]{{\\tieudehinh #2}\\par\\nopagebreak{\\centering #3\\par}}"]
     mau = mau.replace("\\begin{document}", "\n".join(gon) + "\n\\begin{document}", 1)
 
+elif int(mt.get("co_chu_pdf") or mt.get("co_chu") or 12) == 14:
+    # A4 CHỮ 14: lớp book chỉ có 10–12pt → dùng extbook (gói extsizes, cùng gói với bản điện thoại)
+    mau = re.sub(r"\\documentclass\[\d+pt,([^\]]*)\]\{book\}", lambda m: f"\\documentclass[14pt,{m.group(1)}]{{extbook}}", mau, count=1)
+    mau = mau.replace("\\setstretch{1.1}", "\\setstretch{1.05}").replace("\\setlength{\\parskip}{6pt}", "\\setlength{\\parskip}{4pt}")
+
 KEM_PHIEU = bool(mt.get("kem_phieu_omr"))          # 🧾 in kèm phiếu trả lời chấm camera ở nửa trên trang 1 mỗi mã đề
 if KEM_PHIEU:
     import phieu_omr

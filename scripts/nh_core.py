@@ -420,6 +420,11 @@ def gop_pdf_ma_de(thu_muc_de, in_ra=print, pdfl=None):
         ds = sorted(f for f in os.listdir(thu_muc_de) if re.fullmatch(tien_to + r"_\d+\.pdf", f))
         if len(ds) < 2:
             continue
+        try:                                               # bản điện thoại: gửi từng mã đề, không gộp để in A4
+            if "paperwidth=9.5cm" in open(os.path.join(tex, ds[0].replace(tien_to + "_", "De_", 1)[:-4] + tex_duoi + ".tex"), encoding="utf-8").read(6000):
+                continue
+        except OSError:
+            pass
         trang = []
         for f in ds:
             ma = re.search(r"_(\d+)\.pdf$", f).group(1)

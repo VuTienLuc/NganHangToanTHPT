@@ -299,6 +299,7 @@ footer .gian{flex:1}
 .mtb:has(input:checked){border-color:var(--nhan);box-shadow:0 0 0 3px var(--nhan-nhat)}
 .mtb-mau{display:flex;gap:4px}.mtb-mau i{width:22px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.12)}
 @media (max-width:900px){.mtb-ds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#hop-tron label[hidden]{display:none!important}
 #hop-ot .hang[hidden],#hop-ot label[hidden]{display:none!important}
 #hop-pnc,#hop-ot,#hop-kt15,#hop-phbl{position:fixed;inset:0;background:rgba(17,24,39,.4);display:none;align-items:center;justify-content:center;z-index:13}
 #hop-pnc .noi,#hop-ot .noi,#hop-kt15 .noi,#hop-phbl .noi{background:#fff;border-radius:14px;width:min(1200px,97vw);height:min(94vh,1000px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.28)}
@@ -928,7 +929,7 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <label>Số mã đề<input type="number" id="tron-so" value="4" min="1" max="40"></label>
       <label>Mã đề bắt đầu<input type="number" id="tron-bat-dau" value="101"></label>
       <label>Thứ tự câu<select id="tron-thu-tu"><option value="ngau_nhien">Đảo câu trong từng phần</option><option value="giu_nguyen">Giữ thứ tự như file</option><option value="do_kho">Đảo rồi xếp theo độ khó</option></select></label>
-      <label>Cỡ chữ (PDF và Word)<select id="tron-co"><option value="12">12 – bình thường</option><option value="11">11 – tiết kiệm giấy</option><option value="10">10 – siêu tiết kiệm</option></select></label>
+      <label title="PDF: áp dụng khi Bản PDF là «A4 – cỡ chữ ở ô trên»">Cỡ chữ (Word và PDF A4)<select id="tron-co"><option value="12">12 – bình thường</option><option value="11">11 – tiết kiệm giấy</option><option value="10">10 – siêu tiết kiệm</option></select></label>
       <label>Công thức trong Word<select id="tron-ct"><option value="equation">Equation của Word</option><option value="svg">Ảnh SVG thẳng hàng chữ</option></select></label>
       <label>&nbsp;<span class="hop"><input type="checkbox" id="tron-hai-cot"> PDF in 2 cột (cỡ 10/11)</span></label>
     </div>
@@ -943,8 +944,8 @@ tr.gop-h td{background:#dbeafe;text-align:left;font-weight:700;padding:8px 12px;
       <label class="hop" title="Nửa trên trang 1 mỗi mã đề in sẵn phiếu trả lời chấm bằng camera (app Chấm Phiếu VTL): mã đề đã ghi và tô sẵn, tên bài in vào phiếu, phần đề bắt đầu bên dưới cách một khoảng trắng để máy nhận đúng 4 ô vuông. Áp dụng khi đề có tối đa 20 câu TN · 6 câu Đúng/Sai · 6 câu trả lời ngắn."><input type="checkbox" class="kem-phieu-cb" id="tron-phieu"> 🧾 Kèm phiếu trả lời chấm camera</label>
       <label class="hop"><input type="checkbox" id="tron-beamer" checked> Beamer sửa bài (trắng + xanh)</label>
       <label class="hop" title="Mặc định chỉ xuất Beamer cho mã đề đầu (vd 101) để file gọn; tick để xuất cho mọi mã đề"><input type="checkbox" id="tron-beamer-all"> Beamer cho mọi mã đề</label>
-      <label class="hop" title="Đề và lời giải cho MỌI mã đề ở dạng điện thoại: trang dọc 9,5×17 cm, chữ to, phương án xếp dọc. Tên file như cũ (De_101.pdf, LoiGiai_101.pdf) và THAY bản đề thường (không tạo PDF đề cũ)"><input type="checkbox" id="tron-dt"> 📱 Đề + lời giải dạng điện thoại (thay bản thường)</label>
-      <label class="hop">Chữ <select id="tron-dt-co"><option value="12">nhỏ</option><option value="14" selected>vừa</option><option value="16">to</option></select></label>
+      <label class="hop" style="font-weight:600;white-space:nowrap" title="Chọn MỘT bản cho đề và lời giải (tên file đều là De_101.pdf, LoiGiai_101.pdf)">Bản PDF <select id="tron-ban"><option value="a4">🖨 A4 – cỡ chữ ở ô trên</option><option value="a4_14">🖨 A4 – chữ 14</option><option value="dt">📱 Điện thoại</option></select></label>
+      <label class="hop" id="tron-dt-co-o" hidden>Chữ trên điện thoại <select id="tron-dt-co"><option value="12">nhỏ</option><option value="14" selected>vừa</option><option value="16">to</option></select></label>
     </div>
   </div>
   <div class="nut"><button id="tron-chay" class="chinh">Trộn đề</button><button id="tron-dong">Đóng</button></div>
@@ -2465,18 +2466,23 @@ $("#tep-tron").onchange=async e=>{
   const so=(TEP_TRON.noi_dung.match(/\\begin\{(ex|bt)\}/g)||[]).length;
   $("#tron-ten").textContent=`${f.name} (${so} câu)`;
   $("#tron-so").value=$("#so_ma_de").value; $("#tron-bat-dau").value=$("#ma_de_bat_dau").value;
-  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;
+  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;tronBan(false);
   $("#tron-pdf").disabled=!DL.pdflatex; if(!DL.pdflatex) $("#tron-pdf").checked=false;
   $("#hop-tron").style.display="flex";
 };
+// Bản PDF: kiểm tra đầu giờ / củng cố chỉ chọn 1 trong 2 (A4 chữ 14 · điện thoại) và nhớ lựa chọn; menu khác có thêm A4 theo ô cỡ chữ
+let TRON_HAI_BAN=false;
+function tronBan(hai){TRON_HAI_BAN=hai;const s=$("#tron-ban"),o=s.querySelector('option[value="a4"]');o.hidden=o.disabled=hai;
+  let v="a4";if(hai){v="dt";try{v=localStorage.getItem("nh_tron_ban")||v}catch(_){}}s.value=v;$("#tron-dt-co-o").hidden=v!=="dt"}
+$("#tron-ban").onchange=()=>{const v=$("#tron-ban").value;$("#tron-dt-co-o").hidden=v!=="dt";if(TRON_HAI_BAN)try{localStorage.setItem("nh_tron_ban",v)}catch(_){}};
 $("#tron-dong").onclick=()=>$("#hop-tron").style.display="none";
 $("#tron-chay").onclick=async()=>{
   const mt=maTran(), b=$("#tron-chay");
-  const co=+$("#tron-co").value;
+  const co=+$("#tron-co").value,a14=$("#tron-ban").value==="a4_14";
   Object.assign(mt,{so_ma_de:+$("#tron-so").value,ma_de_bat_dau:+$("#tron-bat-dau").value,sap_xep:$("#tron-thu-tu").value,
     xao_cau:$("#tron-thu-tu").value!=="giu_nguyen",xao_phuong_an:$("#tron-xao-pa").checked,xao_y_dung_sai:$("#tron-xao-y").checked,
-    co_chu:co,tiet_kiem:co<12,hai_cot:co<12&&$("#tron-hai-cot").checked,xuat_word_de:$("#tron-word").checked,
-    xuat_word_k12:$("#tron-k12").checked,k12_thu_tu:$("#k12_thu_tu").value,word_cong_thuc:$("#tron-ct").value,de_cuong:$("#tron-de-cuong").checked,xuat_leftnote:$("#tron-leftnote").checked,kem_phieu_omr:kemPhieu(),xuat_beamer:$("#tron-beamer").checked,beamer_tat_ca:$("#tron-beamer-all").checked,xuat_dien_thoai:$("#tron-dt").checked,dien_thoai_co_chu:$("#tron-dt-co").value,beamer_khung_de:$("#beamer_khung_de").value,moi_ma_de_cau_khac_nhau:false});
+    co_chu:co,co_chu_pdf:a14?14:co,tiet_kiem:!a14&&co<12,hai_cot:!a14&&co<12&&$("#tron-hai-cot").checked,xuat_word_de:$("#tron-word").checked,
+    xuat_word_k12:$("#tron-k12").checked,k12_thu_tu:$("#k12_thu_tu").value,word_cong_thuc:$("#tron-ct").value,de_cuong:$("#tron-de-cuong").checked,xuat_leftnote:$("#tron-leftnote").checked,kem_phieu_omr:kemPhieu(),xuat_beamer:$("#tron-beamer").checked,beamer_tat_ca:$("#tron-beamer-all").checked,xuat_dien_thoai:$("#tron-ban").value==="dt",dien_thoai_co_chu:$("#tron-dt-co").value,beamer_khung_de:$("#beamer_khung_de").value,moi_ma_de_cau_khac_nhau:false});
   if(TEP_TRON.them) Object.assign(mt,TEP_TRON.them);
   b.disabled=true;b.textContent="Đang trộn…";
   try{
@@ -2649,7 +2655,7 @@ $("#ot-tron").onclick=()=>{if(!otSanSang())return;
   if(OT.mode==="cc")TEP_TRON.them.thoi_gian=(n=>n<=10?15:n<=15?20:Math.ceil(n*1.25/5)*5)(+$("#ot-tong-cc").value)+" phút";
   $("#tron-ten").textContent=`${TEP_TRON.ten} (${OT.cau.length} câu trắc nghiệm · ${MD.nhan})`;
   $("#tron-so").value=$("#so_ma_de").value;$("#tron-bat-dau").value=$("#ma_de_bat_dau").value;
-  $("#tron-co").value=$("#kho_in").value;$("#tron-ct").value=$("#word_cong_thuc").value;$("#tron-thu-tu").value=OT.mode==="lt"?"ngau_nhien":"giu_nguyen";$("#tron-beamer").checked=true;$("#tron-dt").checked=OT.mode!=="lt";
+  $("#tron-co").value=$("#kho_in").value;$("#tron-ct").value=$("#word_cong_thuc").value;$("#tron-thu-tu").value=OT.mode==="lt"?"ngau_nhien":"giu_nguyen";$("#tron-beamer").checked=true;tronBan(OT.mode!=="lt");
   $("#tron-pdf").disabled=!DL.pdflatex;$("#tron-pdf").checked=!!DL.pdflatex;$("#tron-k12").checked=true;$("#tron-xao-pa").checked=true;
   $("#hop-ot").style.display="none";$("#hop-tron").style.display="flex"};
 $("#ot-tim").oninput=otVeDs;$("#ot-dan").oninput=otLuu;$("#ot-ten").oninput=otLuu;$("#ot-ti-le").oninput=()=>{$("#ot-pv").hidden=true;otLuu()};
@@ -2923,7 +2929,7 @@ $("#kt15-tron").onclick=()=>{
     mon:`TOÁN – Lớp ${lops.join(", ")||KT15.lop}`,thoi_gian:tg}};
   $("#tron-ten").textContent=`${TEP_TRON.ten} (${KT15.cau.length} câu · ${tg})`;
   $("#tron-so").value=$("#kt15-so-de").value;$("#tron-bat-dau").value=$("#kt15-bat-dau").value;
-  $("#tron-co").value=$("#kho_in").value;$("#tron-ct").value=$("#word_cong_thuc").value;$("#tron-thu-tu").value="ngau_nhien";
+  $("#tron-co").value=$("#kho_in").value;$("#tron-ct").value=$("#word_cong_thuc").value;$("#tron-thu-tu").value="ngau_nhien";tronBan(false);
   $("#tron-pdf").disabled=!DL.pdflatex;$("#tron-pdf").checked=!!DL.pdflatex;
   $("#hop-kt15").style.display="none";$("#hop-tron").style.display="flex";
 };
@@ -3085,7 +3091,7 @@ $("#ng-tron").onclick=()=>{
   TEP_TRON={ten:ngTenTep(),noi_dung:ngNoiDung(),them:Object.assign(ten?{ten_ky_thi:ten.toUpperCase()}:{},{mon:`TOÁN – Lớp ${$("#ng-lop").value}`})};
   $("#tron-ten").textContent=`${TEP_TRON.ten} (${NG.cau.length} câu · đề từ nguồn ngoài)`;
   $("#tron-so").value=$("#so_ma_de").value; $("#tron-bat-dau").value=$("#ma_de_bat_dau").value;
-  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;
+  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;tronBan(false);
   $("#tron-pdf").disabled=!DL.pdflatex; $("#tron-pdf").checked=!!DL.pdflatex; $("#tron-beamer").checked=true;
   $("#hop-ng").style.display="none"; $("#hop-tron").style.display="flex";
 };
@@ -4806,7 +4812,7 @@ $("#hka-kq").onclick=e=>{
   TEP_TRON={ten,noi_dung:m.json,them:{ten_ky_thi:($("#hk-ten").value.trim()||"ĐỀ ÔN THI HỌC KÌ")+(hkLop().bo.length>1?` (${hkBo().ten})`:""),mon:`TOÁN – Lớp ${HK_LOP}`}};
   $("#tron-ten").textContent=`${ten} (${m.so_khoi} câu · đề AI ôn thi Toán ${HK_LOP})`;
   $("#tron-so").value=$("#so_ma_de").value; $("#tron-bat-dau").value=$("#ma_de_bat_dau").value;
-  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;
+  $("#tron-co").value=$("#kho_in").value; $("#tron-ct").value=$("#word_cong_thuc").value;tronBan(false);
   $("#tron-pdf").disabled=!DL.pdflatex; if(!DL.pdflatex) $("#tron-pdf").checked=false;
   $("#hop-tron").style.display="flex";
 };
